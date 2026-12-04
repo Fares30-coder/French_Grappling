@@ -47,7 +47,7 @@ describe('worker', () => {
     expect(seen).toEqual(['/x']);
   });
 
-  it.each(['/', '/carte', '/bibliotheque/', '/mentions-legales', '/confidentialite'])(
+  it.each(['/', '/carte', '/bibliotheque/', '/a-propos', '/mentions-legales', '/confidentialite'])(
     'answers 200 for the public page %s',
     async (path) => {
       const res = await worker.fetch(new Request(`https://tatamap.fr${path}`), env().env);

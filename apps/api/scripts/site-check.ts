@@ -40,7 +40,14 @@ async function main(): Promise<void> {
     techniqueDetailSchema.parse(await json(`techniques/${t.slug}.json`));
 
   // Prerendered pages (src/site/prerender.ts): the shell, the home and one page per technique.
-  const pages = ['_shell.html', 'index.html', 'bibliotheque.html', 'carte.html', 'sitemap.xml'];
+  const pages = [
+    '_shell.html',
+    'index.html',
+    'bibliotheque.html',
+    'carte.html',
+    'a-propos.html',
+    'sitemap.xml',
+  ];
   for (const t of list.techniques) pages.push(`techniques/${t.slug}.html`);
   for (const page of pages) await readFile(join(dist, page), 'utf8');
   if (!(await readFile(join(dist, 'index.html'), 'utf8')).includes('data-prerender'))

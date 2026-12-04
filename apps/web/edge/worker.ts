@@ -19,7 +19,14 @@ type Env = {
 };
 
 /** Public client routes of the deployed site (src/router.tsx), trailing slash removed. */
-const PAGES = new Set(['/', '/bibliotheque', '/carte', '/mentions-legales', '/confidentialite']);
+const PAGES = new Set([
+  '/',
+  '/bibliotheque',
+  '/carte',
+  '/a-propos',
+  '/mentions-legales',
+  '/confidentialite',
+]);
 const TECHNIQUE = /^\/techniques\/([a-z0-9-]{1,100})$/;
 
 /**

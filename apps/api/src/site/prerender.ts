@@ -1,4 +1,8 @@
 import {
+  ABOUT_DESCRIPTION,
+  ABOUT_LEAD,
+  ABOUT_SECTIONS,
+  ABOUT_TITLE,
   CATEGORIES,
   CATEGORY_LABELS_FR,
   CHAIN_TYPE_LABELS_FR,
@@ -82,7 +86,7 @@ function fill(template: string, origin: string, page: Page): string {
 }
 
 const nav =
-  '<nav><a href="/">Tatamap</a> · <a href="/bibliotheque">Bibliothèque</a> · <a href="/carte">Carte des positions</a></nav>';
+  '<nav><a href="/">Tatamap</a> · <a href="/bibliotheque">Bibliothèque</a> · <a href="/carte">Carte des positions</a> · <a href="/a-propos">À propos</a></nav>';
 
 const CATEGORY_PLURALS_FR: Record<(typeof CATEGORIES)[number], string> = {
   submission: 'Soumissions',
@@ -152,6 +156,18 @@ function mapPage(graph: Graph): Page {
   };
 }
 
+function aboutPage(): Page {
+  const sections = ABOUT_SECTIONS.map(
+    (s) => `<h2>${e(s.title)}</h2>${s.paragraphs.map((x) => `<p>${e(x)}</p>`).join('')}`,
+  );
+  return {
+    path: '/a-propos',
+    title: `${ABOUT_TITLE} · Tatamap`,
+    description: ABOUT_DESCRIPTION,
+    body: `${nav}<h1>${e(ABOUT_TITLE)}</h1><p>${e(ABOUT_LEAD)}</p>${sections.join('')}`,
+  };
+}
+
 function techniquePage(t: TechniqueDetail, list: TechniqueList): Page {
   const route = t.endPosition
     ? `<p>Départ : ${e(t.startPosition.name)}. Arrivée : ${e(t.endPosition.name)}.</p>`
@@ -190,6 +206,7 @@ const FILE: Record<string, string> = {
   '/': 'index.html',
   '/bibliotheque': 'bibliotheque.html',
   '/carte': 'carte.html',
+  '/a-propos': 'a-propos.html',
 };
 
 export function prerenderPages(input: PrerenderInput): PrerenderedPages {
@@ -198,6 +215,7 @@ export function prerenderPages(input: PrerenderInput): PrerenderedPages {
     homePage(list, graph),
     libraryPage(list),
     mapPage(graph),
+    aboutPage(),
     ...details.map((t) => techniquePage(t, list)),
   ];
   const out: PrerenderedPages = new Map();
@@ -212,6 +230,7 @@ export function renderSitemap(origin: string, list: TechniqueList): string {
     '/',
     '/bibliotheque',
     '/carte',
+    '/a-propos',
     ...list.techniques.map((t) => techniqueUrl(t.slug)),
   ];
   const urls = paths.map((p) => `  <url><loc>${e(`${origin}${p}`)}</loc></url>`).join('\n');

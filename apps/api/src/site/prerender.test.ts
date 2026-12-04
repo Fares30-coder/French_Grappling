@@ -71,6 +71,7 @@ describe('prerenderPages', () => {
       'index.html',
       'bibliotheque.html',
       'carte.html',
+      'a-propos.html',
       'techniques/ciseau.html',
     ]);
   });
@@ -95,6 +96,7 @@ describe('prerenderPages', () => {
       expect(html).toContain('href="/techniques/kimura"');
     }
     expect(pages().get('carte.html')).toContain('Les jambes croisées.');
+    expect(pages().get('a-propos.html')).toContain('<h2>Comment les animations sont faites</h2>');
   });
 
   it('refuses a template without the expected title or root', () => {
@@ -110,6 +112,6 @@ describe('renderSitemap', () => {
     expect(xml).toContain('<loc>https://tatamap.fr/</loc>');
     expect(xml).toContain('<loc>https://tatamap.fr/carte</loc>');
     expect(xml).toContain('<loc>https://tatamap.fr/techniques/kimura</loc>');
-    expect(xml.match(/<url>/g)).toHaveLength(5);
+    expect(xml.match(/<url>/g)).toHaveLength(6);
   });
 });
