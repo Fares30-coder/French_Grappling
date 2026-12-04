@@ -18,6 +18,7 @@
       "!/models/*",
       "!/ads.txt",
       "!/robots.txt",
+      "!/sitemap.xml",
       "!/.well-known/*",
       "!/favicon.svg",
       "!/apple-touch-icon.png"

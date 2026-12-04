@@ -1,3 +1,4 @@
+export * from './about';
 export * from './admin/auth';
 export * from './admin/common';
 export * from './admin/position';

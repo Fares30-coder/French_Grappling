@@ -1,6 +1,6 @@
 // Usage: pnpm site:check [distDir]
 // Checks a site build (default apps/web/dist) before deployment (ADR 0006 D4): every JSON file
-// matches its schema, at least one technique is published, no admin code, API route or source map is in dist/.
+// matches its schema, at least one technique is published, the pages are prerendered, no admin code, API route or source map is in dist/.
 import { readFileSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
@@ -39,6 +39,20 @@ async function main(): Promise<void> {
   for (const t of list.techniques)
     techniqueDetailSchema.parse(await json(`techniques/${t.slug}.json`));
 
+  // Prerendered pages (src/site/prerender.ts): the shell, the home and one page per technique.
+  const pages = [
+    '_shell.html',
+    'index.html',
+    'bibliotheque.html',
+    'carte.html',
+    'a-propos.html',
+    'sitemap.xml',
+  ];
+  for (const t of list.techniques) pages.push(`techniques/${t.slug}.html`);
+  for (const page of pages) await readFile(join(dist, page), 'utf8');
+  if (!(await readFile(join(dist, 'index.html'), 'utf8')).includes('data-prerender'))
+    throw new Error('index.html is not the prerendered home page');
+
   const leaks: string[] = [];
   for await (const file of walk(dist)) {
     if (/\.(woff2?|png|glb|ico)$/.test(file)) continue;
@@ -47,7 +61,9 @@ async function main(): Promise<void> {
   }
   if (leaks.length > 0)
     throw new Error(`Admin/API code or source maps found in ${leaks.length} file(s) of dist/`);
-  console.log(`Site check passed: ${list.techniques.length} techniques, no admin code in dist/`);
+  console.log(
+    `Site check passed: ${list.techniques.length} techniques, ${pages.length} prerendered files, no admin code in dist/`,
+  );
 }
 
 main().catch((error: unknown) => {

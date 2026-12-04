@@ -19,7 +19,14 @@ type Env = {
 };
 
 /** Public client routes of the deployed site (src/router.tsx), trailing slash removed. */
-const PAGES = new Set(['/', '/bibliotheque', '/carte', '/mentions-legales', '/confidentialite']);
+const PAGES = new Set([
+  '/',
+  '/bibliotheque',
+  '/carte',
+  '/a-propos',
+  '/mentions-legales',
+  '/confidentialite',
+]);
 const TECHNIQUE = /^\/techniques\/([a-z0-9-]{1,100})$/;
 
 /**
@@ -37,18 +44,33 @@ async function pageStatus(path: string, origin: string, env: Env): Promise<200 |
   return data.ok ? 200 : 404;
 }
 
+/** Percent-decoded path (`/%5Fshell` → `/_shell`); the raw path when it is malformed. */
+function decodedPath(path: string): string {
+  try {
+    return decodeURIComponent(path);
+  } catch {
+    return path;
+  }
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === CSP_REPORT_PATH) return handleCspReport(request);
-    let asset = await env.ASSETS.fetch(request);
+    // The empty shell is not a page of its own.
+    const isShell = /^\/_shell(\.html)?(\/|$)/i.test(decodedPath(url.pathname));
+    let asset = isShell ? new Response(null, { status: 404 }) : await env.ASSETS.fetch(request);
     let status = asset.status;
     // SPA fallback done here, not by the assets layer (not_found_handling: "none"): the Worker only
     // sees navigations, so a missing /assets, /data or /models file stays a real 404 instead of
-    // index.html (cached as immutable under /assets). Client routes are resolved by the app; the
+    // the page (cached as immutable under /assets). Client routes are resolved by the app; the
     // status tells crawlers whether the page exists.
     if (asset.status === 404 && (request.method === 'GET' || request.method === 'HEAD')) {
-      asset = await env.ASSETS.fetch(new Request(new URL('/', url), request));
+      // _shell.html: the Vite index.html before the prerender (index.html is the home page).
+      // Method only: copied conditional headers could turn the page into a bare 304.
+      asset = await env.ASSETS.fetch(
+        new Request(new URL('/_shell', url), { method: request.method }),
+      );
       status = asset.ok ? await pageStatus(url.pathname, url.origin, env) : asset.status;
     }
     if (!asset.headers.get('Content-Type')?.includes('text/html')) return asset;

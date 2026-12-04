@@ -1,6 +1,11 @@
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { techniqueSlugParamsSchema } from '@tatamap/shared';
+import {
+  graphSchema,
+  techniqueDetailSchema,
+  techniqueListSchema,
+  techniqueSlugParamsSchema,
+} from '@tatamap/shared';
 import {
   findPositionsWithCounts,
   findPublicTags,
@@ -11,6 +16,7 @@ import { toGraph, toPositionList, toTagList, toTechniqueList } from '../catalog/
 import type { PrismaClient } from '../generated/prisma/client';
 import { findPublishedTechnique } from '../techniques/technique-repository';
 import { toTechniqueDetail } from '../techniques/to-technique-detail';
+import { prerenderPages, renderSitemap } from './prerender';
 
 export type SiteExportResult = { techniques: number; positions: number; tags: number };
 
@@ -51,4 +57,35 @@ export async function exportSite(
   await write('graph.json', toGraph(positions, publishedEdges));
   await write('tags.json', toTagList(tags));
   return { techniques: list.techniques.length, positions: positions.length, tags: tags.length };
+}
+
+/** Copy of the empty index.html: the Worker serves it for the routes that are not prerendered. */
+export const SHELL_FILE = '_shell.html';
+
+/**
+ * Writes the prerendered pages and sitemap.xml into `dist` from the JSON already exported into
+ * `dist/data/v1`. Keeps the Vite index.html as `_shell.html` first (re-runnable: once index.html
+ * is the prerendered home, the shell is the template).
+ */
+export async function writePrerenderedSite(dist: string, origin: string): Promise<number> {
+  const shellPath = join(dist, SHELL_FILE);
+  const template = await readFile(shellPath, 'utf8').catch(() =>
+    readFile(join(dist, 'index.html'), 'utf8'),
+  );
+  await writeFile(shellPath, template);
+  const data = join(dist, 'data/v1');
+  const json = async (name: string) =>
+    JSON.parse(await readFile(join(data, name), 'utf8')) as unknown;
+  const list = techniqueListSchema.parse(await json('techniques.json'));
+  const graph = graphSchema.parse(await json('graph.json'));
+  const details = await Promise.all(
+    list.techniques.map(async (t) =>
+      techniqueDetailSchema.parse(await json(`techniques/${t.slug}.json`)),
+    ),
+  );
+  const pages = prerenderPages({ template, list, details, graph, origin });
+  await mkdir(join(dist, 'techniques'), { recursive: true });
+  for (const [file, html] of pages) await writeFile(join(dist, file), html);
+  await writeFile(join(dist, 'sitemap.xml'), renderSitemap(origin, list));
+  return pages.size;
 }

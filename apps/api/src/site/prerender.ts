@@ -1,0 +1,242 @@
+import {
+  ABOUT_DESCRIPTION,
+  ABOUT_LEAD,
+  ABOUT_SECTIONS,
+  ABOUT_TITLE,
+  CATEGORIES,
+  CATEGORY_LABELS_FR,
+  CHAIN_TYPE_LABELS_FR,
+  GI_MODE_LABELS_FR,
+  type Graph,
+  LEVEL_LABELS_FR,
+  POSITION_ROLE_LABELS_FR,
+  type TechniqueDetail,
+  type TechniqueList,
+  type TechniqueSummary,
+} from '@tatamap/shared';
+
+// Static HTML of the public pages (ADR 0006): the app is a client-rendered SPA, so without this
+// every URL serves an empty <div id="root"> and crawlers (search, AdSense review) see no content.
+// Each page gets its title, description, canonical URL and its text inside #root; the app replaces
+// that markup when it starts (createRoot, not hydration), so it only has to say the same thing.
+
+export type PrerenderInput = {
+  /** dist/index.html of the Vite build. */
+  template: string;
+  list: TechniqueList;
+  details: ReadonlyArray<TechniqueDetail>;
+  graph: Graph;
+  /** e.g. https://tatamap.fr, no trailing slash. */
+  origin: string;
+};
+
+/** File path in dist/ (served without the .html by the assets layer) → HTML. */
+export type PrerenderedPages = Map<string, string>;
+
+const TITLE = '<title>Tatamap</title>';
+const ROOT = '<div id="root"></div>';
+
+export const HOME_TITLE = 'Tatamap · Le jiu-jitsu en 3D et en français';
+export const HOME_DESCRIPTION =
+  'Techniques de jiu-jitsu brésilien et de grappling en français, décomposées étape par étape en 3D orientable, et la carte des positions qui les relie.';
+
+export function escapeHtml(text: string): string {
+  return (
+    text
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#39;')
+      // The Worker turns this placeholder into the response's CSP nonce: never let content carry it.
+      .replaceAll('__CSP_NONCE__', '&#95;_CSP_NONCE__')
+  );
+}
+
+const e = escapeHtml;
+const techniqueUrl = (slug: string) => `/techniques/${slug}`;
+const link = (t: Pick<TechniqueSummary, 'slug' | 'name'>) =>
+  `<a href="${techniqueUrl(t.slug)}">${e(t.name)}</a>`;
+const items = (list: ReadonlyArray<string>) =>
+  `<ul>${list.map((i) => `<li>${i}</li>`).join('')}</ul>`;
+const summaryLine = (t: TechniqueSummary) =>
+  [CATEGORY_LABELS_FR[t.category], LEVEL_LABELS_FR[t.level], GI_MODE_LABELS_FR[t.gi]].join(' · ');
+
+/** Same wording as TechniquePage, so the static and the rendered description agree. */
+export const techniqueDescription = (t: TechniqueDetail) =>
+  `${t.name} : ${t.steps.length} étapes animées en 3D, points clés et erreurs fréquentes.`;
+
+type Page = { path: string; title: string; description: string; body: string };
+
+function fill(template: string, origin: string, page: Page): string {
+  if (!template.includes(TITLE) || !template.includes(ROOT))
+    throw new Error('index.html no longer has the <title> or the #root expected by the prerender');
+  const url = `${origin}${page.path}`;
+  // data-prerender: removed by the app at start-up (bootstrap.tsx), which renders its own <title>
+  // and description; the canonical and Open Graph tags stay.
+  const head = [
+    `<title data-prerender>${e(page.title)}</title>`,
+    `<meta name="description" content="${e(page.description)}" data-prerender>`,
+    `<link rel="canonical" href="${e(url)}">`,
+    `<meta property="og:type" content="website">`,
+    `<meta property="og:site_name" content="Tatamap">`,
+    `<meta property="og:locale" content="fr_FR">`,
+    `<meta property="og:title" content="${e(page.title)}">`,
+    `<meta property="og:description" content="${e(page.description)}">`,
+    `<meta property="og:url" content="${e(url)}">`,
+  ].join('\n    ');
+  const body = `<div id="root"><main class="mx-auto flex max-w-[1180px] flex-col gap-5 px-4 py-10 md:px-16">${page.body}</main></div>`;
+  return template.replace(TITLE, () => head).replace(ROOT, () => body);
+}
+
+const nav =
+  '<nav><a href="/">Tatamap</a> · <a href="/bibliotheque">Bibliothèque</a> · <a href="/carte">Carte des positions</a> · <a href="/a-propos">À propos</a></nav>';
+
+const CATEGORY_PLURALS_FR: Record<(typeof CATEGORIES)[number], string> = {
+  submission: 'Soumissions',
+  pass: 'Passages de garde',
+  sweep: 'Renversements',
+  escape: 'Sorties',
+  takedown: 'Projections',
+};
+
+function byCategory(list: TechniqueList): string {
+  return CATEGORIES.map((c) => {
+    const ts = list.techniques.filter((t) => t.category === c);
+    if (ts.length === 0) return '';
+    return `<h2>${e(CATEGORY_PLURALS_FR[c])}</h2>${items(ts.map(link))}`;
+  }).join('');
+}
+
+function homePage(list: TechniqueList, graph: Graph): Page {
+  const body = [
+    nav,
+    '<h1>Le jiu-jitsu, en 3D et en français</h1>',
+    "<p>Chaque technique décomposée étape par étape, à regarder sous tous les angles. Soumissions, renversements, prises du dos : tout part d'une position et mène à une autre.</p>",
+    '<h2>3D orientable</h2><p>Tourne autour de la technique, ralentis-la, rejoue chaque étape.</p>',
+    '<h2>En français</h2><p>Des explications claires, étape par étape, avec les points clés et les erreurs fréquentes.</p>',
+    "<h2>La carte des positions</h2><p>Vois comment tout s'enchaîne : chaque position est un lieu, chaque technique un chemin.</p>",
+    `<p>${list.techniques.length} techniques animées, ${graph.nodes.length} positions reliées.</p>`,
+    byCategory(list),
+    "<h2>Pour les clubs</h2><p>Montre la technique sous tous les angles, sur l'écran du dojo ou le téléphone de tes élèves, puis laisse-les la revoir à la maison.</p>",
+  ].join('');
+  return { path: '/', title: HOME_TITLE, description: HOME_DESCRIPTION, body };
+}
+
+function libraryPage(list: TechniqueList): Page {
+  const rows = list.techniques.map((t) => {
+    const route = t.endPosition
+      ? `${e(t.startPosition.name)} → ${e(t.endPosition.name)}`
+      : `depuis ${e(t.startPosition.name)}`;
+    return `${link(t)} : ${e(summaryLine(t))}, ${route}, ${t.stepCount} étapes`;
+  });
+  return {
+    path: '/bibliotheque',
+    title: 'Bibliothèque · Tatamap',
+    description: `Les ${list.techniques.length} techniques de jiu-jitsu brésilien de Tatamap : soumissions, passages de garde, renversements et sorties, animés en 3D et expliqués en français.`,
+    body: `${nav}<h1>Bibliothèque</h1>${items(rows)}`,
+  };
+}
+
+function mapPage(graph: Graph): Page {
+  const sections = graph.nodes.map((p) => {
+    const from = graph.edges.filter((edge) => edge.from === p.slug);
+    const to = graph.edges.filter((edge) => edge.to === p.slug);
+    return [
+      `<h2>${e(p.name)}</h2>`,
+      `<p>${e(POSITION_ROLE_LABELS_FR[p.role])}. ${e(p.description)}</p>`,
+      from.length
+        ? `<h3>Depuis cette position</h3>${items(from.map((x) => link(x.technique)))}`
+        : '',
+      to.length ? `<h3>Pour y arriver</h3>${items(to.map((x) => link(x.technique)))}` : '',
+    ].join('');
+  });
+  return {
+    path: '/carte',
+    title: 'Carte des positions · Tatamap',
+    description:
+      'La carte des positions du jiu-jitsu brésilien : chaque position est un lieu, chaque technique un chemin de l’une à l’autre.',
+    body: `${nav}<h1>Carte des positions</h1>${sections.join('')}`,
+  };
+}
+
+function aboutPage(): Page {
+  const sections = ABOUT_SECTIONS.map(
+    (s) => `<h2>${e(s.title)}</h2>${s.paragraphs.map((x) => `<p>${e(x)}</p>`).join('')}`,
+  );
+  return {
+    path: '/a-propos',
+    title: `${ABOUT_TITLE} · Tatamap`,
+    description: ABOUT_DESCRIPTION,
+    body: `${nav}<h1>${e(ABOUT_TITLE)}</h1><p>${e(ABOUT_LEAD)}</p>${sections.join('')}`,
+  };
+}
+
+function techniquePage(t: TechniqueDetail, list: TechniqueList): Page {
+  const route = t.endPosition
+    ? `<p>Départ : ${e(t.startPosition.name)}. Arrivée : ${e(t.endPosition.name)}.</p>`
+    : `<p>Départ : ${e(t.startPosition.name)}.</p>`;
+  const steps = t.steps
+    .map((s) => `<li><h3>${e(s.title)}</h3>${s.text ? `<p>${e(s.text)}</p>` : ''}</li>`)
+    .join('');
+  const siblings = list.techniques.filter(
+    (o) => o.slug !== t.slug && o.startPosition.slug === t.startPosition.slug,
+  );
+  const body = [
+    nav,
+    `<h1>${e(t.name)}</h1>`,
+    `<p>${e(summaryLine(t))}</p>`,
+    route,
+    `<h2>Les étapes</h2><ol>${steps}</ol>`,
+    t.keyPoints.length ? `<h2>Points clés</h2>${items(t.keyPoints.map(e))}` : '',
+    t.commonMistakes.length ? `<h2>Erreurs fréquentes</h2>${items(t.commonMistakes.map(e))}` : '',
+    t.chains.length
+      ? `<h2>Enchaînements</h2>${items(t.chains.map((c) => `${e(CHAIN_TYPE_LABELS_FR[c.type])} : ${link(c.technique)}`))}`
+      : '',
+    siblings.length
+      ? `<h2>Autres techniques depuis ${e(t.startPosition.name)}</h2>${items(siblings.map(link))}`
+      : '',
+    t.tags.length ? `<p>Tags : ${t.tags.map((x) => e(x.name)).join(', ')}</p>` : '',
+  ].join('');
+  return {
+    path: techniqueUrl(t.slug),
+    title: `${t.name} · Tatamap`,
+    description: techniqueDescription(t),
+    body,
+  };
+}
+
+const FILE: Record<string, string> = {
+  '/': 'index.html',
+  '/bibliotheque': 'bibliotheque.html',
+  '/carte': 'carte.html',
+  '/a-propos': 'a-propos.html',
+};
+
+export function prerenderPages(input: PrerenderInput): PrerenderedPages {
+  const { template, list, details, graph, origin } = input;
+  const pages = [
+    homePage(list, graph),
+    libraryPage(list),
+    mapPage(graph),
+    aboutPage(),
+    ...details.map((t) => techniquePage(t, list)),
+  ];
+  const out: PrerenderedPages = new Map();
+  for (const page of pages)
+    out.set(FILE[page.path] ?? `${page.path.slice(1)}.html`, fill(template, origin, page));
+  return out;
+}
+
+/** The URLs of the prerendered pages, for crawlers. */
+export function renderSitemap(origin: string, list: TechniqueList): string {
+  const paths = [
+    '/',
+    '/bibliotheque',
+    '/carte',
+    '/a-propos',
+    ...list.techniques.map((t) => techniqueUrl(t.slug)),
+  ];
+  const urls = paths.map((p) => `  <url><loc>${e(`${origin}${p}`)}</loc></url>`).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+}

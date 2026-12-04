@@ -113,6 +113,9 @@ export function PublicLayout() {
           <Outlet />
         </div>
         <footer className="flex flex-wrap gap-x-6 gap-y-2 border-t border-line px-4 py-5 pb-28 text-sm text-ink-muted md:px-16 md:pb-5">
+          <Link to="/a-propos" className={`rounded text-ink-muted ${focusRing}`}>
+            À propos
+          </Link>
           <Link to="/mentions-legales" className={`rounded text-ink-muted ${focusRing}`}>
             Mentions légales
           </Link>

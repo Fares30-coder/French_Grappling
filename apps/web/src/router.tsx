@@ -5,6 +5,7 @@ import { LibraryPage } from './features/library/LibraryPage';
 import { MapPage } from './features/map/MapPage';
 import { TechniquePage } from './features/techniques/TechniquePage';
 import { isolateAdmin } from './lib/admin-isolation';
+import { AboutPage } from './pages/about';
 import { NotFoundPage, RouteErrorPage } from './pages/errors';
 import { LegalNoticePage } from './pages/legal-notice';
 import { PrivacyPage } from './pages/privacy';
@@ -87,6 +88,7 @@ export const router = createBrowserRouter([
           { path: 'bibliotheque', element: <LibraryPage /> },
           { path: 'techniques/:slug', element: <KeyedTechniquePage /> },
           { path: 'carte', element: <MapPage /> },
+          { path: 'a-propos', element: <AboutPage /> },
           { path: 'mentions-legales', element: <LegalNoticePage /> },
           { path: 'confidentialite', element: <PrivacyPage /> },
           { path: '*', element: <NotFoundPage /> },
