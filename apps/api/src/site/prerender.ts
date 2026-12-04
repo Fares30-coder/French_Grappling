@@ -41,12 +41,16 @@ export const HOME_DESCRIPTION =
   'Techniques de jiu-jitsu brésilien et de grappling en français, décomposées étape par étape en 3D orientable, et la carte des positions qui les relie.';
 
 export function escapeHtml(text: string): string {
-  return text
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
+  return (
+    text
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#39;')
+      // The Worker turns this placeholder into the response's CSP nonce: never let content carry it.
+      .replaceAll('__CSP_NONCE__', '&#95;_CSP_NONCE__')
+  );
 }
 
 const e = escapeHtml;

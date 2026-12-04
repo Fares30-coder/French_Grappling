@@ -22,7 +22,13 @@ const ciseau: TechniqueDetail = {
   endPosition: montee,
   tags: [{ slug: 'gi', name: 'Gi' }],
   steps: [
-    { order: 1, title: 'Prise du col', text: 'Tire "fort" & vite', transitionMs: 1000, pose },
+    {
+      order: 1,
+      title: 'Prise du col',
+      text: 'Tire "fort" & vite __CSP_NONCE__',
+      transitionMs: 1000,
+      pose,
+    },
   ],
   chains: [{ type: 'followup', technique: { slug: 'kimura', name: 'Kimura', ...summary } }],
 };
@@ -85,6 +91,7 @@ describe('prerenderPages', () => {
     expect(html).toContain('Casse sa posture');
     expect(html).toContain('Suite : <a href="/techniques/kimura">Kimura</a>');
     expect(html).toContain('<script nonce="__CSP_NONCE__">');
+    expect(html.match(/__CSP_NONCE__/g)).toHaveLength(1);
     expect(html).not.toContain('<title>Tatamap</title>');
     expect(html).not.toContain('<div id="root"></div>');
   });

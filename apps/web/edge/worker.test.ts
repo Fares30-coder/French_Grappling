@@ -63,6 +63,8 @@ describe('worker', () => {
     '/carte/x',
     '/_shell',
     '/_shell.html',
+    '/%5Fshell',
+    '/_SHELL/x',
   ])('answers 404 with the app page for %s', async (path) => {
     const res = await worker.fetch(new Request(`https://tatamap.fr${path}`), env().env);
     expect(res.status).toBe(404);
