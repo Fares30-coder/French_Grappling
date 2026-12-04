@@ -33,7 +33,8 @@ export const ABOUT_SECTIONS: ReadonlyArray<AboutSection> = [
   {
     title: 'Qui est derrière',
     paragraphs: [
-      "Tatamap est un projet indépendant, conçu et développé par Fares, développeur à Lille. De nouvelles techniques sont ajoutées régulièrement, et la carte des positions s'agrandit avec elles.",
+      "Tatamap est un projet indépendant, conçu et développé par Fares, développeur à Lille. Il pratique le MMA à Roubaix et s'entraîne en grappling : Tatamap, c'est l'outil qu'il voulait pour revoir les techniques entre deux séances.",
+      "De nouvelles techniques sont ajoutées régulièrement, et la carte des positions s'agrandit avec elles.",
     ],
   },
   {
