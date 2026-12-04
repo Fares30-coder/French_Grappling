@@ -190,3 +190,12 @@ Déclencheurs : comptes utilisateurs, paiement, espace club, écriture en ligne,
 7. **Légal et pub** (`dev` + Fares) : mentions légales et confidentialité (Cloudflare, Google), CSP en Report-Only deux semaines, puis demande AdSense une fois le site ouvert.
 8. **Audit** (`cybersecu`) : en-têtes réels (`curl -I` sur HTML, `/data`, `/assets`), absence de l'admin et de `/api` dans le build, jetons et clés à privilège minimal, workflow (pas d'artefact, pas de contenu dans les journaux).
 9. **Docs** : statut de 0005, modifications de `CLAUDE.md` ci-dessus, `docs/plan-phase-3.md` (lot 8).
+
+## Addendum 2026-12-04 : pré-rendu des pages publiques
+
+AdSense a refusé le site (« contenu à faible valeur informative ») : chaque URL servait le même `index.html` vide (`<div id="root"></div>`, titre « Tatamap »), sans sitemap.
+
+- `pnpm site:export` écrit aussi, après les JSON, une page HTML par technique (`techniques/<slug>.html`), `bibliotheque.html`, `carte.html` et l'accueil (`index.html`), plus `sitemap.xml` (`apps/api/src/site/prerender.ts`). Chaque page porte son titre, sa description, son URL canonique, Open Graph, et son texte (étapes, points clés, erreurs, enchaînements, liens) dans `#root`.
+- L'app démarre avec `createRoot` (pas d'hydratation) : elle remplace ce HTML par le même contenu. Elle retire au démarrage le `<title>` et la description pré-rendus (`data-prerender`), qu'elle rend elle-même.
+- Le `index.html` vide de Vite est gardé sous `_shell.html` : le Worker le sert pour les routes sans fichier (mentions légales, 404), et répond 404 à `/_shell` lui-même.
+- `robots.txt` déclare le sitemap ; `pnpm site:check` vérifie que les pages pré-rendues existent.

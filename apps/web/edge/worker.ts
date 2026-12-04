@@ -41,14 +41,17 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === CSP_REPORT_PATH) return handleCspReport(request);
-    let asset = await env.ASSETS.fetch(request);
+    // The empty shell is not a page of its own.
+    const isShell = /^\/_shell(\.html)?\/?$/.test(url.pathname);
+    let asset = isShell ? new Response(null, { status: 404 }) : await env.ASSETS.fetch(request);
     let status = asset.status;
     // SPA fallback done here, not by the assets layer (not_found_handling: "none"): the Worker only
     // sees navigations, so a missing /assets, /data or /models file stays a real 404 instead of
-    // index.html (cached as immutable under /assets). Client routes are resolved by the app; the
+    // the page (cached as immutable under /assets). Client routes are resolved by the app; the
     // status tells crawlers whether the page exists.
     if (asset.status === 404 && (request.method === 'GET' || request.method === 'HEAD')) {
-      asset = await env.ASSETS.fetch(new Request(new URL('/', url), request));
+      // _shell.html: the Vite index.html before the prerender (index.html is the home page).
+      asset = await env.ASSETS.fetch(new Request(new URL('/_shell', url), request));
       status = asset.ok ? await pageStatus(url.pathname, url.origin, env) : asset.status;
     }
     if (!asset.headers.get('Content-Type')?.includes('text/html')) return asset;
