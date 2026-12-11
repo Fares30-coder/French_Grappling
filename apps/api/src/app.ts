@@ -43,8 +43,8 @@ export async function buildApp({ prisma, config, logStream }: AppDeps): Promise<
       useDefaults: false,
       directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] },
     },
-    // HSTS: one year with includeSubDomains, the same value Caddy sets in production (ADR 0005 D3;
-    // only www exists and it redirects). No preload for now.
+    // HSTS: one year with includeSubDomains, the same value as the public site (edge/html-headers.ts,
+    // public/_headers). The API only runs locally (ADR 0006), where this header is harmless. No preload.
     strictTransportSecurity: { maxAge: 31536000, includeSubDomains: true },
     crossOriginResourcePolicy: { policy: 'same-site' },
   });
