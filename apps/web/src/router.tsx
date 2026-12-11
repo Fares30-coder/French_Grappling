@@ -16,7 +16,7 @@ function KeyedTechniquePage() {
   return <TechniquePage key={slug} />;
 }
 
-// Dev-only pose preview (used by `pnpm pose:render`). `import.meta.env.DEV` is a build-time
+// Dev-only pose preview and video capture (`pnpm pose:render`, `pnpm video:render`). `import.meta.env.DEV` is a build-time
 // constant: the route and its lazy chunk do not exist in the production bundle.
 const devRoutes = import.meta.env.DEV
   ? [
@@ -24,6 +24,12 @@ const devRoutes = import.meta.env.DEV
         path: '/dev/pose-preview',
         lazy: async () => ({
           Component: (await import('./features/dev/PosePreviewPage')).PosePreviewPage,
+        }),
+      },
+      {
+        path: '/dev/video-capture',
+        lazy: async () => ({
+          Component: (await import('./features/dev/VideoCapturePage')).VideoCapturePage,
         }),
       },
     ]

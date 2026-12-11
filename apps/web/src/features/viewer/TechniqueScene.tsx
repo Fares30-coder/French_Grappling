@@ -46,6 +46,11 @@ export type TechniqueSceneProps = {
   holdMs?: number;
   /** OrbitControls on/off (default true; false for thumbnails). */
   interactive?: boolean;
+  /**
+   * Controlled playback position in ms (video capture): shows the pose of the timeline at that
+   * time, exactly as playback would. Leave undefined everywhere else.
+   */
+  timeMs?: number;
   /** Emitted when playback enters a new step. */
   onStepChange?: (index: number) => void;
 
@@ -91,6 +96,7 @@ export function TechniqueScene({
   loop = true,
   holdMs = DEFAULT_HOLD_MS,
   interactive = true,
+  timeMs,
   onStepChange,
   view = 'step',
   cameraKey = 0,
@@ -178,25 +184,37 @@ export function TechniqueScene({
     [onJointPointerDown],
   );
 
+  /** Applies the timeline's pose at `elapsedMs`; returns the step it belongs to. */
+  const applyTime = useCallback(
+    (elapsedMs: number): { from: number; to: number; t: number } | null => {
+      const { stepIndex: from, nextIndex: to, t } = sampleTimeline(timeline, elapsedMs, { loop });
+      const a = steps[from]?.pose;
+      const b = steps[to]?.pose;
+      if (!a || !b) return null;
+      applyPose(
+        t === 0 ? a : interpolatePose(a, b, t),
+        (t === 0 ? a : b).hands,
+        interpolateThumbs(a.thumbs, b.thumbs, smoothstep(t)),
+      );
+      return { from, to, t };
+    },
+    [timeline, steps, loop, applyPose],
+  );
+
+  // Controlled time (video capture): declared after the step effect, so it wins on mount.
+  useLayoutEffect(() => {
+    if (timeMs === undefined) return;
+    elapsedRef.current = timeMs;
+    applyTime(timeMs);
+  }, [timeMs, applyTime]);
+
   useFrame((_, delta) => {
     if (!playing || steps.length === 0) return;
     elapsedRef.current += Math.min(delta, MAX_DELTA_S) * 1000 * speed;
 
-    const {
-      stepIndex: from,
-      nextIndex: to,
-      t,
-    } = sampleTimeline(timeline, elapsedRef.current, {
-      loop,
-    });
-    const a = steps[from]?.pose;
-    const b = steps[to]?.pose;
-    if (!a || !b) return;
-    applyPose(
-      t === 0 ? a : interpolatePose(a, b, t),
-      (t === 0 ? a : b).hands,
-      interpolateThumbs(a.thumbs, b.thumbs, smoothstep(t)),
-    );
+    const sample = applyTime(elapsedRef.current);
+    if (!sample) return;
+    const { from, to, t } = sample;
 
     // Entering a transition means entering the next step.
     const entered = t > 0 ? to : from;
