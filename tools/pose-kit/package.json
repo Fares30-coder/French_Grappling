@@ -12,7 +12,8 @@
     "check": "tsx src/cli/check.ts",
     "separate": "tsx src/cli/separate.ts",
     "legs": "tsx src/cli/legs.ts",
-    "render": "tsx src/cli/render.ts"
+    "render": "tsx src/cli/render.ts",
+    "video": "tsx src/cli/video.ts"
   },
   "dependencies": {
     "@tatamap/shared": "workspace:*"
