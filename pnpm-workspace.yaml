@@ -19,7 +19,3 @@ allowBuilds:
 
 overrides:
   effect: "^3.22.1"
-
-minimumReleaseAgeExclude:
-  - miniflare@5.20261123.1-beta
-  - wrangler@4.168.0
