@@ -31,3 +31,6 @@ __pycache__/
 # Wrangler local secrets
 .dev.vars
 .dev.vars.*
+
+# graphify knowledge graph (local)
+graphify-out/
