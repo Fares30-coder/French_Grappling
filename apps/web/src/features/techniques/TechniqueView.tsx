@@ -170,7 +170,8 @@ export function TechniqueView({
           ref={viewerRef}
           aria-label="Animation 3D"
           className={`flex min-w-0 flex-[2_1_560px] flex-col gap-3.5 ${
-            fullscreen ? 'h-dvh bg-ground' : ''
+            // Wide screens: the viewer stays in sight while the steps' texts scroll by.
+            fullscreen ? 'h-dvh bg-ground' : 'lg:sticky lg:top-4'
           }`}
         >
           <div
@@ -329,16 +330,17 @@ export function TechniqueView({
             {data.steps.map((step, i) => {
               const current = i === stepIndex;
               return (
-                <li key={step.order}>
+                <li
+                  key={step.order}
+                  className={current ? 'border-t-2 border-accent' : 'border-t border-line'}
+                >
                   <button
                     type="button"
                     aria-current={current ? 'step' : undefined}
                     onClick={() => goToStep(i)}
-                    className={`flex min-h-11 w-full gap-3 py-2.5 text-left text-[15px] leading-snug ${focusRing} ${
-                      current
-                        ? 'border-t-2 border-accent text-ink'
-                        : 'border-t border-line text-ink-soft hover:text-ink'
-                    }`}
+                    className={`flex w-full gap-3 pt-3 text-left text-[15px] leading-snug ${
+                      step.text ? 'pb-1.5' : 'pb-3'
+                    } ${focusRing} ${current ? 'text-ink' : 'text-ink-soft hover:text-ink'}`}
                   >
                     <span
                       className={`w-5 shrink-0 text-right tabular-nums ${
@@ -347,11 +349,19 @@ export function TechniqueView({
                     >
                       {step.order}
                     </span>
-                    <span className="flex flex-col gap-1.5">
-                      <span className={current ? 'font-bold' : ''}>{step.title}</span>
-                      {current && step.text && <span className="text-ink-muted">{step.text}</span>}
-                    </span>
+                    <span className="font-bold">{step.title}</span>
                   </button>
+                  {/* Every step's text is on the page (readers and search engines), not only the
+                      current one's. */}
+                  {step.text && (
+                    <p
+                      className={`m-0 pb-3 pl-8 text-[15px] leading-relaxed ${
+                        current ? 'text-ink-soft' : 'text-ink-muted'
+                      }`}
+                    >
+                      {step.text}
+                    </p>
+                  )}
                 </li>
               );
             })}
