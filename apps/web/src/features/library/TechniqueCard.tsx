@@ -1,7 +1,10 @@
-import { DEFAULT_TRANSITION_MS, LEVEL_LABELS_FR, type TechniqueListItem } from '@tatamap/shared';
+import { DEFAULT_TRANSITION_MS, type TechniqueListItem } from '@tatamap/shared';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { scoreOf } from '../../lib/score';
+import { Belt } from '../../ui/Belt';
 import { RouteLine } from '../../ui/RouteLine';
+import { ScoreChip } from '../../ui/Score';
 import { useTechnique } from '../techniques/use-technique';
 import { requestSnapshot, useSnapshot } from '../viewer/thumbnail-store';
 
@@ -82,14 +85,16 @@ export function TechniqueCard({ technique }: { technique: TechniqueListItem }) {
             </Suspense>
           </div>
         )}
+        <ScoreChip score={scoreOf(technique)} />
       </div>
       <div className="flex flex-col gap-1.5">
         <span className="text-[17px] leading-tight font-bold group-hover:underline">
           {technique.name}
         </span>
         <RouteLine from={technique.startPosition.name} to={technique.endPosition?.name} />
-        <span className="text-[13px] text-ink-muted">
-          {LEVEL_LABELS_FR[technique.level]}, {technique.stepCount} étapes
+        <span className="flex items-center gap-4 text-[13px] text-ink-muted">
+          <Belt level={technique.level} />
+          <span>{technique.stepCount} étapes</span>
         </span>
       </div>
     </Link>

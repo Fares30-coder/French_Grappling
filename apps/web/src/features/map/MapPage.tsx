@@ -2,7 +2,6 @@ import { useQuery } from '@tanstack/react-query';
 import {
   CATEGORY_LABELS_FR,
   graphSchema,
-  LEVEL_LABELS_FR,
   POSITION_ROLE_LABELS_FR,
   type TechniqueSummary,
 } from '@tatamap/shared';
@@ -10,6 +9,7 @@ import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router';
 import { fetchJson } from '../../lib/api';
 import { publicUrl } from '../../lib/public-data';
+import { beltLabel } from '../../ui/Belt';
 import { buttonClass } from '../../ui/button';
 import { PageHeader } from '../../ui/text';
 import { type GraphLayout, type LaidNode, layoutGraph, type Orientation } from './graph-layout';
@@ -195,7 +195,7 @@ function TechniqueLinks({ techniques, arrow }: { techniques: TechniqueLinkItem[]
               className={`text-[13px] ${technique.category === 'submission' ? 'text-opponent-soft' : 'text-accent-soft'}`}
             >
               {CATEGORY_LABELS_FR[technique.category]}
-              {other ? ` ${arrow} ${other}` : ''} · {LEVEL_LABELS_FR[technique.level]}
+              {other ? ` ${arrow} ${other}` : ''}, {beltLabel(technique.level).toLowerCase()}
             </span>
           </Link>
         </li>
