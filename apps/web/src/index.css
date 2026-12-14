@@ -76,6 +76,12 @@ body {
   & a {
     color: var(--color-ink);
   }
+  & nav,
+  & p:has(> a + a) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+  }
   & nav {
     font-size: 15px;
   }
