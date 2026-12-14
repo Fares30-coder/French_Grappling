@@ -1,13 +1,13 @@
 import {
   CATEGORIES,
   type Category,
-  LEVEL_LABELS_FR,
   LEVELS,
   type TechniqueListItem,
   techniqueMatchesQuery,
 } from '@tatamap/shared';
 import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
+import { beltLabel } from '../../ui/Belt';
 import { buttonClass } from '../../ui/button';
 import { Chip } from '../../ui/Chip';
 import { PageHeader } from '../../ui/text';
@@ -121,7 +121,7 @@ export function LibraryPage() {
     .map((p) => ({ value: p.slug, label: p.name }));
   const levelOptions = LEVELS.filter((l) => count((t) => t.level === l) > 0).map((l) => ({
     value: l,
-    label: LEVEL_LABELS_FR[l],
+    label: beltLabel(l),
   }));
   const giOptions = [
     { value: 'gi', label: 'Gi' },

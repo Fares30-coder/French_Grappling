@@ -2,14 +2,16 @@ import {
   CATEGORY_LABELS_FR,
   CHAIN_TYPE_LABELS_FR,
   GI_MODE_LABELS_FR,
-  LEVEL_LABELS_FR,
   type TechniqueDetail,
 } from '@tatamap/shared';
 import { lazy, type ReactNode, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { scoreOf } from '../../lib/score';
+import { Belt, beltLabel } from '../../ui/Belt';
 import { buttonClass } from '../../ui/button';
 import { FightersLegend } from '../../ui/FightersLegend';
 import { RouteLine } from '../../ui/RouteLine';
+import { ScorePanel } from '../../ui/Score';
 import { InlineAd } from '../ads/AdRail';
 import { PUBLIC_SCENE } from '../viewer/theme';
 
@@ -125,7 +127,6 @@ export function TechniqueView({
   };
 
   const currentStep = data.steps[stepIndex];
-  const category = CATEGORY_LABELS_FR[data.category];
 
   return (
     <main className="mx-auto flex max-w-[1240px] flex-col gap-9 bg-ground px-4 py-6 text-ink md:px-12 md:py-9">
@@ -142,14 +143,14 @@ export function TechniqueView({
             {CATEGORY_PLURALS_FR[data.category]}
           </Link>
         </nav>
-        <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
+        <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
           <h1 className="m-0 font-display text-[40px] leading-none md:text-[60px]">{data.name}</h1>
-          <p className="m-0 flex gap-4 text-[15px] text-ink-muted">
-            <span>{category}</span>
-            <span>{LEVEL_LABELS_FR[data.level]}</span>
-            <span>{GI_MODE_LABELS_FR[data.gi]}</span>
-          </p>
+          <ScorePanel score={scoreOf(data)} />
         </div>
+        <p className="m-0 flex flex-wrap items-center gap-x-7 gap-y-2 text-[15px] text-ink-muted">
+          <Belt level={data.level} size="lg" />
+          <span>{GI_MODE_LABELS_FR[data.gi]}</span>
+        </p>
         <RouteLine
           size="lg"
           className="mt-1"
@@ -406,7 +407,7 @@ export function TechniqueView({
                     >
                       {CATEGORY_LABELS_FR[chain.technique.category]}
                     </span>
-                    , {LEVEL_LABELS_FR[chain.technique.level].toLowerCase()}
+                    , {beltLabel(chain.technique.level).toLowerCase()}
                   </span>
                 </Link>
               </li>
