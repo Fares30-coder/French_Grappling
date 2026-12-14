@@ -7,11 +7,7 @@ const pageClass = 'mx-auto flex max-w-[1200px] flex-col gap-8 px-4 py-10 md:px-1
 export function NotFoundPage() {
   return (
     <main className={pageClass}>
-      <PageHeader
-        eyebrow="Erreur 404"
-        title="Page introuvable"
-        lead="Cette page n'existe pas, ou plus."
-      />
+      <PageHeader title="Page introuvable" lead="Cette page n'existe pas, ou plus." />
       <Link to="/bibliotheque" className={buttonClass('primary', 'self-start')}>
         Retour à la bibliothèque
       </Link>
@@ -26,7 +22,6 @@ export function RouteErrorPage() {
   return (
     <main className={pageClass}>
       <PageHeader
-        eyebrow="Oups"
         title="Une erreur est survenue"
         lead="Recharge la page ; si le problème continue, réessaie plus tard."
       />

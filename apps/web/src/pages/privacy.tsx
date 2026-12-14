@@ -9,7 +9,6 @@ export function PrivacyPage() {
   return (
     <main className={legalPageClass}>
       <PageHeader
-        eyebrow="Tes données"
         title="Politique de confidentialité"
         lead="Tatamap collecte le strict minimum : pas de compte, pas de base de données en ligne, pas de statistiques, pas de traceur de notre part."
       />

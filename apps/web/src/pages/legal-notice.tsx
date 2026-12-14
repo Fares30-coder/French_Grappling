@@ -6,12 +6,12 @@ import { PageHeader } from '../ui/text';
 export const legalPageClass =
   'mx-auto flex max-w-[800px] flex-col gap-8 px-4 py-10 md:px-16 md:py-14';
 export const legalSectionClass = 'flex flex-col gap-2 text-[16px] leading-relaxed text-ink-muted';
-export const legalH2Class = 'm-0 text-xl font-bold text-ink';
+export const legalH2Class = 'm-0 font-display text-[28px] font-bold text-ink';
 
 export function LegalNoticePage() {
   return (
     <main className={legalPageClass}>
-      <PageHeader eyebrow="Informations légales" title="Mentions légales" />
+      <PageHeader title="Mentions légales" />
       <section className={legalSectionClass}>
         <h2 className={legalH2Class}>Éditeur du site</h2>
         <p className="m-0">

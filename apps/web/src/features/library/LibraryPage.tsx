@@ -61,21 +61,12 @@ function ChipGroup({
   );
 }
 
-function Stat({ value, label }: { value: number | string; label: string }) {
-  return (
-    <div className="flex flex-col">
-      <dt className="order-2 text-[13px] text-ink-muted">{label}</dt>
-      <dd className="m-0 text-3xl font-bold">{value}</dd>
-    </div>
-  );
-}
-
 function CardSkeletons() {
   return (
     <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,250px),1fr))] gap-[18px]">
       {Array.from({ length: 6 }, (_, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: static placeholders, never reordered
-        <div key={i} className="h-64 animate-pulse rounded-2xl border border-line bg-surface" />
+        <div key={i} className="h-64 animate-pulse rounded-md bg-surface" />
       ))}
     </div>
   );
@@ -124,7 +115,7 @@ export function LibraryPage() {
   const count = (pred: (t: TechniqueListItem) => boolean) => all.filter(pred).length;
   const categoryOptions = CATEGORIES.map((c) => ({ c, n: count((t) => t.category === c) }))
     .filter(({ n }) => n > 0)
-    .map(({ c, n }) => ({ value: c, label: `${CATEGORY_PLURALS_FR[c]} · ${n}` }));
+    .map(({ c, n }) => ({ value: c, label: `${CATEGORY_PLURALS_FR[c]} (${n})` }));
   const positionOptions = (positions.data?.positions ?? [])
     .filter((p) => p.techniqueCount > 0)
     .map((p) => ({ value: p.slug, label: p.name }));
@@ -140,27 +131,21 @@ export function LibraryPage() {
   return (
     <>
       <title>Bibliothèque · Tatamap</title>
-      <main className="mx-auto flex max-w-[1200px] flex-col gap-8 px-4 py-8 md:px-16 md:py-14">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <PageHeader
-            eyebrow="Ton espace d'apprentissage"
-            title="La bibliothèque"
-            lead="Chaque mouvement a sa place. Trouve le tien."
-          />
-          {list.data && positions.data && (
-            <dl className="m-0 flex gap-9">
-              <Stat value={all.length} label="techniques" />
-              <Stat value={positions.data.positions.length} label="positions" />
-              <Stat value={categoryOptions.length} label="catégories" />
-            </dl>
-          )}
-        </div>
+      <main className="mx-auto flex max-w-[1200px] flex-col gap-8 px-4 py-8 md:px-12 md:py-12">
+        <PageHeader
+          title="Bibliothèque"
+          lead={
+            list.data
+              ? `${plural(all.length, 'technique')}, à filtrer par catégorie, position de départ et niveau.`
+              : 'Les techniques, à filtrer par catégorie, position de départ et niveau.'
+          }
+        />
 
         <section aria-label="Recherche et filtres" className="flex flex-col gap-4">
           <label htmlFor={searchId} className="text-[15px] font-medium">
-            Explorer les mouvements
+            Rechercher une technique
           </label>
-          <div className="flex min-h-13 items-center gap-3 rounded-xl border border-line-strong bg-surface px-4 focus-within:border-accent">
+          <div className="flex min-h-13 items-center gap-3 rounded-md border border-line-strong bg-surface px-4 focus-within:border-ink-muted">
             <svg
               aria-hidden="true"
               width="20"
@@ -170,7 +155,7 @@ export function LibraryPage() {
               stroke="currentColor"
               strokeWidth="2.2"
               strokeLinecap="round"
-              className="text-accent-bright"
+              className="text-ink-muted"
             >
               <circle cx="11" cy="11" r="7" />
               <path d="M20 20l-4-4" />
@@ -218,8 +203,8 @@ export function LibraryPage() {
 
         <section aria-labelledby="resultats" className="flex flex-col gap-[18px]">
           <div className="flex items-baseline justify-between gap-4">
-            <h2 id="resultats" className="m-0 text-2xl font-bold">
-              {filtered ? 'Résultats' : 'À explorer'}
+            <h2 id="resultats" className="m-0 font-display text-[28px] font-bold">
+              {filtered ? 'Résultats' : 'Toutes les techniques'}
             </h2>
             {list.data && (
               <span className="text-sm text-ink-muted" aria-live="polite">
@@ -231,7 +216,7 @@ export function LibraryPage() {
           {list.isPending && <CardSkeletons />}
 
           {list.isError && (
-            <div className="flex flex-col items-start gap-4 rounded-2xl border border-line bg-surface p-6">
+            <div className="flex flex-col items-start gap-4 border-t border-line pt-5">
               <p className="m-0">La bibliothèque n'a pas pu être chargée.</p>
               <button
                 type="button"
@@ -244,7 +229,7 @@ export function LibraryPage() {
           )}
 
           {list.data && results.length === 0 && (
-            <div className="flex flex-col items-start gap-4 rounded-2xl border border-line bg-surface p-6">
+            <div className="flex flex-col items-start gap-4 border-t border-line pt-5">
               <p className="m-0 text-ink-muted">Aucune technique ne correspond à ta recherche.</p>
               <button
                 type="button"
