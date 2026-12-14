@@ -3,7 +3,6 @@ import {
   ABOUT_LEAD,
   ABOUT_SECTIONS,
   ABOUT_TITLE,
-  CATEGORIES,
   CATEGORY_LABELS_FR,
   CHAIN_TYPE_LABELS_FR,
   GI_MODE_LABELS_FR,
@@ -90,35 +89,43 @@ function fill(template: string, origin: string, page: Page): string {
 }
 
 const nav =
-  '<nav><a href="/">Tatamap</a> · <a href="/bibliotheque">Bibliothèque</a> · <a href="/carte">Carte des positions</a> · <a href="/a-propos">À propos</a></nav>';
+  '<nav><a href="/">Tatamap</a> <a href="/bibliotheque">Bibliothèque</a> <a href="/carte">Carte des positions</a> <a href="/a-propos">À propos</a></nav>';
 
-const CATEGORY_PLURALS_FR: Record<(typeof CATEGORIES)[number], string> = {
-  submission: 'Soumissions',
-  pass: 'Passages de garde',
-  sweep: 'Renversements',
-  escape: 'Sorties',
-  takedown: 'Projections',
-};
+const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
 
-function byCategory(list: TechniqueList): string {
-  return CATEGORIES.map((c) => {
-    const ts = list.techniques.filter((t) => t.category === c);
-    if (ts.length === 0) return '';
-    return `<h2>${e(CATEGORY_PLURALS_FR[c])}</h2>${items(ts.map(link))}`;
-  }).join('');
+/** "Par où commencer", as on the home page: techniques grouped by start position, busiest first. */
+function byStartPosition(list: TechniqueList): string {
+  const groups = new Map<string, { name: string; techniques: TechniqueList['techniques'] }>();
+  for (const t of list.techniques) {
+    const group = groups.get(t.startPosition.slug) ?? {
+      name: t.startPosition.name,
+      techniques: [],
+    };
+    group.techniques.push(t);
+    groups.set(t.startPosition.slug, group);
+  }
+  return [...groups.values()]
+    .sort((a, b) => b.techniques.length - a.techniques.length || a.name.localeCompare(b.name, 'fr'))
+    .map(
+      (g) =>
+        `<h3>${e(g.name)}</h3><p>${plural(g.techniques.length, 'technique')}</p>${items(
+          g.techniques.map(
+            (t) => `${link(t)} : ${t.endPosition ? e(t.endPosition.name) : 'soumission'}`,
+          ),
+        )}`,
+    )
+    .join('');
 }
 
-function homePage(list: TechniqueList, graph: Graph): Page {
+function homePage(list: TechniqueList): Page {
   const body = [
     nav,
-    '<h1>Le jiu-jitsu, en 3D et en français</h1>',
-    "<p>Chaque technique décomposée étape par étape, à regarder sous tous les angles. Soumissions, renversements, prises du dos : tout part d'une position et mène à une autre.</p>",
-    '<h2>3D orientable</h2><p>Tourne autour de la technique, ralentis-la, rejoue chaque étape.</p>',
-    '<h2>En français</h2><p>Des explications claires, étape par étape, avec les points clés et les erreurs fréquentes.</p>',
-    "<h2>La carte des positions</h2><p>Vois comment tout s'enchaîne : chaque position est un lieu, chaque technique un chemin.</p>",
-    `<p>${list.techniques.length} techniques animées, ${graph.nodes.length} positions reliées.</p>`,
-    byCategory(list),
-    "<h2>Pour les clubs</h2><p>Montre la technique sous tous les angles, sur l'écran du dojo ou le téléphone de tes élèves, puis laisse-les la revoir à la maison.</p>",
+    '<h1>Le jiu-jitsu brésilien en 3D, expliqué en français</h1>',
+    `<p>${list.techniques.length} techniques décomposées étape par étape, à regarder sous tous les angles, et la carte des positions qui les relie.</p>`,
+    '<p><a href="/bibliotheque">Ouvrir la bibliothèque</a> <a href="/carte">Voir la carte des positions</a></p>',
+    '<h2>Par où commencer</h2>',
+    byStartPosition(list),
+    "<h2>Tu donnes des cours ?</h2><p>Projette une technique sur l'écran du dojo, mets-la en pause sur chaque étape, puis envoie le lien à tes élèves pour qu'ils la revoient chez eux.</p>",
   ].join('');
   return { path: '/', title: HOME_TITLE, description: HOME_DESCRIPTION, body };
 }
@@ -216,7 +223,7 @@ const FILE: Record<string, string> = {
 export function prerenderPages(input: PrerenderInput): PrerenderedPages {
   const { template, list, details, graph, origin } = input;
   const pages = [
-    homePage(list, graph),
+    homePage(list),
     libraryPage(list),
     mapPage(graph),
     aboutPage(),
