@@ -10,7 +10,7 @@ export function AboutPage() {
     <main className={legalPageClass}>
       <title>{`${ABOUT_TITLE} · Tatamap`}</title>
       <meta name="description" content={ABOUT_DESCRIPTION} />
-      <PageHeader eyebrow="Le projet" title={ABOUT_TITLE} lead={ABOUT_LEAD} />
+      <PageHeader title={ABOUT_TITLE} lead={ABOUT_LEAD} />
       {ABOUT_SECTIONS.map((section) => (
         <section key={section.title} className={legalSectionClass}>
           <h2 className={legalH2Class}>{section.title}</h2>

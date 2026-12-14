@@ -31,7 +31,6 @@ export function TechniquePage() {
       <main className="mx-auto flex max-w-[1200px] flex-col gap-8 px-4 py-10 md:px-16 md:py-14">
         <title>{`${notFound ? 'Technique introuvable' : 'Erreur'} · Tatamap`}</title>
         <PageHeader
-          eyebrow={notFound ? 'Erreur 404' : 'Oups'}
           title={notFound ? 'Technique introuvable' : 'Une erreur est survenue'}
           lead={
             notFound

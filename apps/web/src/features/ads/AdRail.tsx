@@ -91,12 +91,9 @@ export function AdRail({ pathname }: { pathname: string }) {
   const wide = useMediaQuery(WIDE_SCREEN);
   if (!wide) return null;
   return (
-    <aside
-      aria-label="Sponsorisé"
-      className="hidden w-[300px] shrink-0 border-l border-line bg-ground-deep px-4 py-8 xl:block"
-    >
+    <aside aria-label="Sponsorisé" className="hidden w-[300px] shrink-0 px-4 py-8 pr-12 xl:block">
       <div className="sticky top-8 flex flex-col gap-2">
-        <p className="m-0 text-xs uppercase tracking-[0.2em] text-ink-faint">Sponsorisé</p>
+        <p className="m-0 text-xs text-ink-faint">Sponsorisé</p>
         {/* New page, new ad: the key remounts the slot on each route. */}
         <AdSlot key={pathname} slot={ADSENSE_SLOT_RAIL} format="vertical" />
       </div>
@@ -113,7 +110,7 @@ export function InlineAd() {
   if (wide) return null;
   return (
     <aside aria-label="Sponsorisé" className="flex flex-col gap-2">
-      <p className="m-0 text-xs uppercase tracking-[0.2em] text-ink-faint">Sponsorisé</p>
+      <p className="m-0 text-xs text-ink-faint">Sponsorisé</p>
       <AdSlot slot={ADSENSE_SLOT_INLINE} format="horizontal" />
     </aside>
   );

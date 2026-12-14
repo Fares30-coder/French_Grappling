@@ -1,35 +1,41 @@
 @import "tailwindcss";
-@import "@fontsource-variable/dm-sans";
+@import "@fontsource-variable/archivo/wdth.css";
 @import "@fontsource-variable/jetbrains-mono";
 
 /*
- * Design tokens of the public site (dark only), from the validated mockup
- * (docs/plan-phase-3.md). Usable as Tailwind utilities: bg-ground, text-ink-muted, border-line...
+ * Design tokens of the public site (dark only): neutral graphite, color reserved for meaning
+ * (green = me, orange = the opponent). Redesign of 2026-12-14 (canvas "Tatamap : refonte").
+ * Usable as Tailwind utilities: bg-ground, text-ink-muted, border-line...
  * The admin keeps the default light palette (slate).
  */
 @theme {
-  --font-sans: "DM Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 
-  --color-ground: #0f1a1f;
-  --color-ground-deep: #111d22;
-  --color-surface: #16242a;
-  --color-surface-sunken: #121f24;
-  --color-line: #24363d;
-  --color-line-strong: #2e444c;
-  --color-line-stronger: #3a5058;
+  /* Small, uniform corners: controls and the viewer only, sections have none. */
+  --radius-lg: 6px;
+  --radius-xl: 6px;
+  --radius-2xl: 6px;
 
-  --color-ink: #e8efee;
-  --color-ink-soft: #c9d6d4;
-  --color-ink-muted: #a9bbb8;
-  --color-ink-faint: #8fa3a0;
+  --color-ground: #1c1f21;
+  --color-ground-deep: #1c1f21;
+  --color-surface: #25292c;
+  --color-surface-sunken: #121517;
+  --color-line: #373d40;
+  --color-line-strong: #454c50;
+  --color-line-stronger: #576065;
+
+  --color-ink: #ecefee;
+  --color-ink-soft: #cfd4d2;
+  --color-ink-muted: #a3aca9;
+  --color-ink-faint: #8e9895;
 
   /* `me` and the brand accent. Text on a filled accent uses on-accent (AA contrast). */
   --color-accent: #1d9e75;
   --color-accent-bright: #3cc596;
   --color-accent-soft: #7bddb9;
-  --color-accent-wash: #1a3330;
-  --color-accent-tint: #133429;
+  --color-accent-wash: #1f3a31;
+  --color-accent-tint: #1a3129;
   --color-on-accent: #06130f;
 
   /* The opponent; also submissions and common mistakes. */
@@ -37,6 +43,13 @@
   --color-opponent-bright: #ee8460;
   --color-opponent-soft: #f3a383;
   --color-opponent-tint: #3a2119;
+}
+
+/* Condensed display cut of Archivo, for titles. */
+@utility font-display {
+  font-stretch: 72%;
+  font-weight: 800;
+  letter-spacing: 0;
 }
 
 /* Dark behind every page, so overscroll (iOS bounce) never flashes white. The admin paints its

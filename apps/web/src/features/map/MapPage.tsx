@@ -172,7 +172,7 @@ function NodeButton({
       <span className="text-[12px] font-bold md:text-[15px]">{node.name}</span>
       {subs > 0 && (
         <span
-          className={`font-mono text-[10px] md:text-[11px] ${filled ? 'text-on-accent' : 'text-opponent-soft'}`}
+          className={`text-[10px] md:text-[11px] ${filled ? 'text-on-accent' : 'text-opponent-soft'}`}
         >
           {subs} soum.
         </span>
@@ -188,7 +188,7 @@ function TechniqueLinks({ techniques, arrow }: { techniques: TechniqueLinkItem[]
         <li key={technique.slug}>
           <Link
             to={`/techniques/${technique.slug}`}
-            className={`flex min-h-11 flex-col gap-1 rounded-xl border border-line bg-surface-sunken px-3.5 py-3 text-ink no-underline hover:border-line-strong ${focusRing}`}
+            className={`flex min-h-11 flex-col gap-1 border-t border-line py-3 text-ink no-underline hover:border-line-strong ${focusRing}`}
           >
             <span className="text-[15px] font-bold">{technique.name}</span>
             <span
@@ -241,21 +241,20 @@ export function MapPage() {
     : [];
 
   return (
-    <main className="mx-auto flex max-w-[1240px] flex-col gap-7 px-4 py-8 md:px-14 md:py-12">
+    <main className="mx-auto flex max-w-[1240px] flex-col gap-7 px-4 py-8 md:px-12 md:py-12">
       <title>Carte des positions · Tatamap</title>
       <meta
         name="description"
         content="La carte des positions du jiu-jitsu : gardes, positions du dessus, et les techniques qui les relient."
       />
       <PageHeader
-        eyebrow="Vois comment tout s'enchaîne"
         title="La carte des positions"
         lead="Chaque position est un lieu, chaque technique un chemin. Choisis une position pour voir où elle mène."
       />
 
       {graph.isPending && <div className="aspect-[16/10] animate-pulse rounded-2xl bg-surface" />}
       {graph.isError && (
-        <div className="flex flex-col items-start gap-4 rounded-2xl border border-line bg-surface p-6">
+        <div className="flex flex-col items-start gap-4 border-t border-line pt-5">
           <p className="m-0">La carte n'a pas pu être chargée.</p>
           <button
             type="button"
@@ -271,17 +270,15 @@ export function MapPage() {
         <div className="flex flex-wrap items-start gap-6">
           <section
             aria-label="Graphe des positions"
-            className="flex min-w-0 flex-[2_1_560px] flex-col gap-4 rounded-2xl border border-line bg-surface-sunken p-3 md:p-5"
+            className="flex min-w-0 flex-[2_1_560px] flex-col gap-4 rounded-md bg-surface-sunken p-3 md:p-5"
           >
-            <div className="flex justify-between px-[4%] font-mono text-xs tracking-[0.1em] text-ink-muted">
-              <span>DESSOUS</span>
-              {orientation === 'horizontal' && <span>DESSUS</span>}
+            <div className="flex justify-between px-[4%] text-sm text-ink-muted">
+              <span>Dessous</span>
+              {orientation === 'horizontal' && <span>Dessus</span>}
             </div>
             <GraphView layout={layout} selected={selected?.slug} onSelect={select} />
             {orientation === 'vertical' && (
-              <span className="px-[4%] font-mono text-xs tracking-[0.1em] text-ink-muted">
-                DESSUS
-              </span>
+              <span className="px-[4%] text-sm text-ink-muted">Dessus</span>
             )}
             <ul
               aria-label="Légende"
@@ -300,7 +297,7 @@ export function MapPage() {
                 Renversement ou prise du dos
               </li>
               <li className="flex items-center gap-2">
-                <span aria-hidden="true" className="font-mono text-opponent-soft">
+                <span aria-hidden="true" className="text-opponent-soft">
                   soum.
                 </span>
                 Soumissions depuis la position
@@ -311,14 +308,16 @@ export function MapPage() {
           <aside
             ref={panelRef}
             aria-live="polite"
-            className="flex min-w-0 flex-[1_1_300px] scroll-mt-4 flex-col gap-4 rounded-2xl border border-line bg-surface p-6"
+            className="flex min-w-0 flex-[1_1_300px] scroll-mt-4 flex-col gap-4 border-t-2 border-ink pt-5"
           >
             {selected ? (
               <>
-                <p className="m-0 font-mono text-xs tracking-[0.1em] text-accent-bright uppercase">
-                  Position · {POSITION_ROLE_LABELS_FR[selected.role]}
+                <h2 className="m-0 font-display text-[36px] font-bold leading-none">
+                  {selected.name}
+                </h2>
+                <p className="m-0 text-sm text-ink-muted">
+                  {POSITION_ROLE_LABELS_FR[selected.role]}
                 </p>
-                <h2 className="m-0 text-[28px] font-bold">{selected.name}</h2>
                 {selected.description && (
                   <p className="m-0 text-[15px] leading-relaxed text-ink-muted">
                     {selected.description}
@@ -349,7 +348,7 @@ export function MapPage() {
               </>
             ) : (
               <>
-                <h2 className="m-0 text-xl font-bold">Choisis une position</h2>
+                <h2 className="m-0 font-display text-[28px] font-bold">Choisis une position</h2>
                 <p className="m-0 text-[15px] leading-relaxed text-ink-muted">
                   Touche une position sur la carte pour voir les techniques qui en partent et celles
                   qui y mènent.
@@ -360,7 +359,7 @@ export function MapPage() {
                       <button
                         type="button"
                         onClick={() => select(n.slug)}
-                        className={`min-h-11 rounded-full border border-line-strong bg-surface-sunken px-4 text-sm text-ink-soft hover:border-accent ${focusRing}`}
+                        className={`min-h-11 rounded-md border border-line-strong px-4 text-sm text-ink-soft hover:border-line-stronger hover:text-ink ${focusRing}`}
                       >
                         {n.name}
                       </button>

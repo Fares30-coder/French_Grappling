@@ -1,9 +1,11 @@
-import { lazy, type ReactNode, Suspense, useMemo, useState } from 'react';
+import type { TechniqueListItem } from '@tatamap/shared';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { CONTACT_EMAIL, DEMO_TECHNIQUE_SLUG } from '../../config';
 import { buttonClass } from '../../ui/button';
-import { Eyebrow, MonoLabel } from '../../ui/text';
-import { usePositions, useTechniqueList } from '../library/use-catalog';
+import { FightersLegend } from '../../ui/FightersLegend';
+import { RouteLine } from '../../ui/RouteLine';
+import { useTechniqueList } from '../library/use-catalog';
 import { useTechnique } from '../techniques/use-technique';
 import { PUBLIC_SCENE } from '../viewer/theme';
 
@@ -11,6 +13,9 @@ import { PUBLIC_SCENE } from '../viewer/theme';
 const TechniqueViewer = lazy(() =>
   import('../viewer/TechniqueViewer').then((m) => ({ default: m.TechniqueViewer })),
 );
+
+const focusRing =
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-bright';
 
 const matches = (query: string): boolean =>
   typeof window !== 'undefined' && window.matchMedia(query).matches;
@@ -26,180 +31,166 @@ function HeroDemo() {
   );
 
   return (
-    <figure className="relative m-0 aspect-[16/13] overflow-hidden rounded-[20px] border border-line bg-surface-sunken">
-      {steps.length > 0 && (
-        <Suspense fallback={null}>
-          <TechniqueViewer
-            className="absolute inset-0"
-            background={PUBLIC_SCENE.background}
-            tatamiColor={PUBLIC_SCENE.tatami}
-            steps={steps}
-            stepIndex={0}
-            playing={!reducedMotion}
-            interactive={canHover}
-            followStepCamera
-          />
-        </Suspense>
-      )}
-      <span className="pointer-events-none absolute top-4 left-4 rounded-lg border border-line-stronger bg-surface-sunken/80 px-2.5 py-1.5 font-mono text-xs text-ink-soft">
-        <span className="text-accent-bright">TOI</span> /{' '}
-        <span className="text-opponent-bright">ADVERSAIRE</span>
-      </span>
-      <figcaption className="absolute right-4 bottom-3.5 flex items-center gap-3 text-[13px] text-ink-muted">
-        {canHover && <span className="pointer-events-none">Glisse pour tourner ↔</span>}
-        {data && (
+    <figure className="m-0 flex flex-col gap-3.5">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-md bg-surface-sunken md:aspect-[16/7]">
+        {steps.length > 0 && (
+          <Suspense fallback={null}>
+            <TechniqueViewer
+              className="absolute inset-0"
+              background={PUBLIC_SCENE.background}
+              tatamiColor={PUBLIC_SCENE.tatami}
+              steps={steps}
+              stepIndex={0}
+              playing={!reducedMotion}
+              interactive={canHover}
+              followStepCamera
+            />
+          </Suspense>
+        )}
+        <FightersLegend />
+        {canHover && (
+          <span className="pointer-events-none absolute right-4 bottom-3 text-sm text-ink-soft">
+            Glisse pour tourner autour
+          </span>
+        )}
+      </div>
+      {data && (
+        <figcaption className="flex flex-wrap items-center gap-x-6 gap-y-2">
           <Link
             to={`/techniques/${data.slug}`}
-            className="rounded font-bold text-accent-bright hover:text-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-bright"
+            className={`rounded text-lg font-bold text-ink underline-offset-4 hover:underline ${focusRing}`}
           >
-            {data.name} →
+            {data.name}
           </Link>
-        )}
-      </figcaption>
+          <RouteLine
+            from={data.startPosition.name}
+            to={data.endPosition?.name}
+            className="max-w-[420px] flex-[1_1_260px]"
+          />
+        </figcaption>
+      )}
     </figure>
   );
 }
 
-function Strength({
-  label,
-  title,
-  children,
-}: {
-  label: string;
-  title: string;
-  children: ReactNode;
-}) {
-  return (
-    <article className="flex flex-col gap-2.5 rounded-2xl border border-line bg-surface p-6 md:p-7">
-      <p className="m-0 mb-3">
-        <MonoLabel>{label}</MonoLabel>
-      </p>
-      <h2 className="m-0 text-2xl font-bold">{title}</h2>
-      <p className="m-0 text-[15px] leading-relaxed text-ink-muted">{children}</p>
-    </article>
+type Group = { slug: string; name: string; techniques: TechniqueListItem[] };
+
+/** The techniques grouped by start position, the busiest positions first. */
+function byStartPosition(techniques: TechniqueListItem[]): Group[] {
+  const groups = new Map<string, Group>();
+  for (const t of techniques) {
+    const group = groups.get(t.startPosition.slug) ?? {
+      slug: t.startPosition.slug,
+      name: t.startPosition.name,
+      techniques: [],
+    };
+    group.techniques.push(t);
+    groups.set(group.slug, group);
+  }
+  return [...groups.values()].sort(
+    (a, b) => b.techniques.length - a.techniques.length || a.name.localeCompare(b.name, 'fr'),
   );
 }
 
-function Figure({ value, label }: { value: number; label: string }) {
-  return (
-    <div className="flex flex-col border-t-2 border-accent pt-3">
-      <dt className="order-2 text-[13px] text-ink-muted md:text-base">{label}</dt>
-      <dd className="order-1 m-0 text-[32px] leading-tight font-bold md:text-[44px]">{value}</dd>
-    </div>
-  );
-}
+const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
 
-function Check({ children }: { children: ReactNode }) {
+/** "Par où commencer": each start position and the techniques that leave it. */
+function StartingPoints({ techniques }: { techniques: TechniqueListItem[] }) {
   return (
-    <li className="flex items-center gap-2.5">
-      <svg
-        aria-hidden="true"
-        width="20"
-        height="20"
-        viewBox="0 0 24 24"
-        fill="none"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="shrink-0 stroke-accent-bright"
-      >
-        <path d="M5 12l5 5L19 7" />
-      </svg>
-      {children}
-    </li>
+    <section aria-labelledby="debut" className="flex flex-col border-t-2 border-ink pt-5">
+      <h2 id="debut" className="m-0 mb-2 font-display text-4xl">
+        Par où commencer
+      </h2>
+      {byStartPosition(techniques).map((group) => (
+        <div
+          key={group.slug}
+          className="grid gap-x-8 gap-y-3 border-b border-line py-5 md:grid-cols-[220px_minmax(0,1fr)]"
+        >
+          <div>
+            <h3 className="m-0 font-display text-[28px] font-bold">
+              <Link
+                to={`/bibliotheque?position=${group.slug}`}
+                className={`rounded text-ink no-underline hover:underline ${focusRing}`}
+              >
+                {group.name}
+              </Link>
+            </h3>
+            <p className="m-0 mt-1 text-sm text-ink-muted">
+              {plural(group.techniques.length, 'technique')}
+            </p>
+          </div>
+          <ul className="m-0 flex list-none flex-wrap content-center gap-x-7 gap-y-2.5 p-0 text-base">
+            {group.techniques.map((t) => (
+              <li key={t.slug}>
+                <Link
+                  to={`/techniques/${t.slug}`}
+                  className={`rounded text-ink no-underline hover:underline ${focusRing}`}
+                >
+                  {t.name}
+                </Link>{' '}
+                <span
+                  className={`text-sm ${t.endPosition ? 'text-accent-bright' : 'text-opponent-bright'}`}
+                >
+                  {t.endPosition ? t.endPosition.name : 'soumission'}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
   );
 }
 
 export function HomePage() {
   const list = useTechniqueList();
-  const positions = usePositions();
-  const guards = positions.data?.positions.filter((p) => p.role === 'bottom').length;
+  const count = list.data?.techniques.length;
 
   return (
-    <main className="mx-auto flex max-w-[1180px] flex-col gap-14 px-4 py-10 md:px-16 md:py-18">
+    <main className="mx-auto flex max-w-[1180px] flex-col gap-10 px-4 py-10 md:px-12 md:py-14">
       <title>Tatamap · Le jiu-jitsu en 3D et en français</title>
       <meta
         name="description"
         content="Techniques de jiu-jitsu brésilien et de grappling en français, décomposées étape par étape en 3D orientable, et la carte des positions qui les relie."
       />
 
-      <section className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,420px),1fr))] items-center gap-10 md:gap-12">
-        <div className="flex flex-col gap-5">
-          <Eyebrow>Apprends autrement</Eyebrow>
-          <h1 className="m-0 text-4xl leading-[1.05] font-bold tracking-[-0.02em] md:text-[52px]">
-            Le jiu-jitsu, en 3D et en français
-          </h1>
-          <p className="m-0 max-w-[34em] text-lg leading-relaxed text-ink-muted">
-            Chaque technique décomposée étape par étape, à regarder sous tous les angles.
-            Soumissions, renversements, prises du dos : tout part d'une position et mène à une
-            autre.
-          </p>
-          <div className="mt-2 flex flex-wrap gap-3">
-            <Link to="/bibliotheque" className={buttonClass('primary')}>
-              Explorer la bibliothèque
-            </Link>
-            <Link to="/carte" className={buttonClass('secondary')}>
-              Voir la carte des positions
-            </Link>
-          </div>
+      <section className="flex flex-col gap-5">
+        <h1 className="m-0 max-w-[12em] font-display text-5xl leading-[0.95] md:text-[76px]">
+          Le jiu-jitsu brésilien en 3D, expliqué en français
+        </h1>
+        <p className="m-0 max-w-[36em] text-lg leading-relaxed text-ink-muted md:text-[19px]">
+          {count ? `${count} techniques` : 'Des techniques'} décomposées étape par étape, à regarder
+          sous tous les angles, et la carte des positions qui les relie.
+        </p>
+        <div className="mt-1 flex flex-wrap gap-3">
+          <Link to="/bibliotheque" className={buttonClass('primary')}>
+            Ouvrir la bibliothèque
+          </Link>
+          <Link to="/carte" className={buttonClass('secondary')}>
+            Voir la carte des positions
+          </Link>
         </div>
-        <HeroDemo />
       </section>
 
-      <div className="h-px bg-line" />
+      <HeroDemo />
 
-      <section
-        aria-label="Pourquoi Tatamap"
-        className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))] gap-5"
-      >
-        <Strength label="01 / EXPLORER" title="3D orientable">
-          Tourne autour de la technique, ralentis-la, rejoue chaque étape.
-        </Strength>
-        <Strength label="02 / COMPRENDRE" title="En français">
-          Des explications claires, étape par étape, avec les points clés et les erreurs fréquentes.
-        </Strength>
-        <Strength label="03 / PROGRESSER" title="La carte des positions">
-          Vois comment tout s'enchaîne : chaque position est un lieu, chaque technique un chemin.
-        </Strength>
-      </section>
+      {list.data && <StartingPoints techniques={list.data.techniques} />}
 
-      {list.data && positions.data && guards !== undefined && (
-        <dl aria-label="Le contenu" className="m-0 grid grid-cols-3 gap-3 md:gap-5">
-          <Figure value={list.data.techniques.length} label="techniques animées" />
-          <Figure value={positions.data.positions.length} label="positions reliées" />
-          <Figure value={guards} label="gardes" />
-        </dl>
-      )}
-
-      <section
-        aria-labelledby="clubs"
-        className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,340px),1fr))] items-center gap-8 rounded-[20px] border border-line bg-surface p-6 md:p-10"
-      >
-        <div className="flex flex-col gap-3.5">
-          <Eyebrow>Pour les clubs</Eyebrow>
-          <h2 id="clubs" className="m-0 text-3xl leading-tight font-bold md:text-[34px]">
-            Un support pour tes cours
-          </h2>
-          <p className="m-0 text-[17px] leading-relaxed text-ink-muted">
-            Montre la technique sous tous les angles, sur l'écran du dojo ou le téléphone de tes
-            élèves, puis laisse-les la revoir à la maison.
-          </p>
-        </div>
-        <div className="flex flex-col items-start gap-4">
-          <ul className="m-0 flex list-none flex-col gap-2.5 p-0 text-base">
-            <Check>Plein écran pour projeter, pause sur chaque étape</Check>
-            <Check>Un lien direct vers chaque étape à partager</Check>
-            <Check>Le même vocabulaire pour tout le club</Check>
-          </ul>
-          <a href={`mailto:${CONTACT_EMAIL}`} className={buttonClass('primary', 'mt-1.5')}>
-            Nous contacter
+      <section aria-labelledby="clubs" className="flex flex-wrap items-baseline gap-x-12 gap-y-3">
+        <h2 id="clubs" className="m-0 font-display text-[28px] font-bold">
+          Tu donnes des cours ?
+        </h2>
+        <p className="m-0 max-w-[34em] flex-[1_1_360px] text-base leading-relaxed text-ink-muted">
+          Projette une technique sur l'écran du dojo, mets-la en pause sur chaque étape, puis envoie
+          le lien à tes élèves pour qu'ils la revoient chez eux.{' '}
+          <a
+            href={`mailto:${CONTACT_EMAIL}`}
+            className={`rounded font-bold text-ink underline ${focusRing}`}
+          >
+            Écris-nous
           </a>
-        </div>
+        </p>
       </section>
-
-      <footer className="flex flex-wrap justify-between gap-3 border-t border-line pt-5 text-[13px] text-ink-faint">
-        <span>© {new Date().getFullYear()} Tatamap · Créé par Fares Haouari</span>
-      </footer>
     </main>
   );
 }

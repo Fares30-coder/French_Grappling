@@ -1,12 +1,7 @@
-import {
-  CATEGORY_LABELS_FR,
-  DEFAULT_TRANSITION_MS,
-  LEVEL_LABELS_FR,
-  type TechniqueListItem,
-} from '@tatamap/shared';
+import { DEFAULT_TRANSITION_MS, LEVEL_LABELS_FR, type TechniqueListItem } from '@tatamap/shared';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { Badge } from '../../ui/Badge';
+import { RouteLine } from '../../ui/RouteLine';
 import { useTechnique } from '../techniques/use-technique';
 import { requestSnapshot, useSnapshot } from '../viewer/thumbnail-store';
 
@@ -48,16 +43,8 @@ function useCardPlaying(ref: React.RefObject<HTMLElement | null>) {
   return { playing, handlers };
 }
 
-/** "Garde fermée → Montée · Débutant" (a submission has no end position). */
-export function techniqueMeta(t: TechniqueListItem): string {
-  const route = t.endPosition
-    ? `${t.startPosition.name} → ${t.endPosition.name}`
-    : t.startPosition.name;
-  return `${route} · ${LEVEL_LABELS_FR[t.level]}`;
-}
-
 /** Same color as the stills (PUBLIC_SCENE.thumbnail), shown until the image is ready. */
-const thumbBackground = 'relative overflow-hidden bg-[#14272a]';
+const thumbBackground = 'relative overflow-hidden bg-[#16201e]';
 
 /** A library card. The 3D thumbnail loads after the text. */
 export function TechniqueCard({ technique }: { technique: TechniqueListItem }) {
@@ -77,17 +64,14 @@ export function TechniqueCard({ technique }: { technique: TechniqueListItem }) {
   useEffect(() => requestSnapshot(technique.slug, technique.preview), [technique]);
   const snapshot = useSnapshot(technique.slug);
 
-  const tone = technique.category === 'submission' ? 'submission' : 'sweep';
-  const category = CATEGORY_LABELS_FR[technique.category];
-
   return (
     <Link
       ref={ref}
       to={`/techniques/${technique.slug}`}
       {...handlers}
-      className="group flex w-full flex-col overflow-hidden rounded-2xl border border-line bg-surface text-ink no-underline transition-colors hover:border-line-stronger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-bright"
+      className="group flex w-full flex-col gap-3 rounded-md text-ink no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-bright"
     >
-      <div className={`${thumbBackground} aspect-[16/10]`}>
+      <div className={`${thumbBackground} aspect-[16/10] rounded-md`}>
         {snapshot && (
           <img src={snapshot} alt="" className="absolute inset-0 size-full object-cover" />
         )}
@@ -99,13 +83,13 @@ export function TechniqueCard({ technique }: { technique: TechniqueListItem }) {
           </div>
         )}
       </div>
-      <div className="flex flex-col gap-2 px-[18px] pt-4 pb-5">
-        <span className="self-start">
-          <Badge tone={tone}>{category}</Badge>
+      <div className="flex flex-col gap-1.5">
+        <span className="text-[17px] leading-tight font-bold group-hover:underline">
+          {technique.name}
         </span>
-        <span className="text-[17px] font-bold leading-tight">{technique.name}</span>
+        <RouteLine from={technique.startPosition.name} to={technique.endPosition?.name} />
         <span className="text-[13px] text-ink-muted">
-          {techniqueMeta(technique)} · {technique.stepCount} étapes
+          {LEVEL_LABELS_FR[technique.level]}, {technique.stepCount} étapes
         </span>
       </div>
     </Link>
