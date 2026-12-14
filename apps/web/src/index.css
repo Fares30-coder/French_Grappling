@@ -57,3 +57,63 @@
 html {
   background-color: var(--color-ground);
 }
+
+/* Public text defaults (the admin sets its own colors on its root). */
+body {
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/*
+ * The prerendered page (apps/api/src/site/prerender.ts), shown until the app replaces it: same
+ * colors and type as the app, so a reload never flashes raw HTML. The app never renders a <main>
+ * directly under #root.
+ */
+@source "../../api/src/site/prerender.ts";
+#root > main {
+  line-height: 1.6;
+  color: var(--color-ink-muted);
+  & a {
+    color: var(--color-ink);
+  }
+  & nav {
+    font-size: 15px;
+  }
+  & h1 {
+    margin: 0;
+    font-stretch: 72%;
+    font-weight: 800;
+    font-size: 44px;
+    line-height: 1;
+    color: var(--color-ink);
+  }
+  & h2 {
+    margin: 0;
+    font-stretch: 72%;
+    font-weight: 700;
+    font-size: 28px;
+    color: var(--color-ink);
+  }
+  & h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--color-ink);
+  }
+  & ol,
+  & ul {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-left: 20px;
+  }
+  & ol {
+    list-style: decimal;
+  }
+  & ul {
+    list-style: disc;
+  }
+  & p {
+    margin: 0;
+  }
+}
