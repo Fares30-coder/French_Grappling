@@ -25,7 +25,7 @@ Démarré le 2026-12-15. Guide de démarrage : `docs/retex-pige-app-mobile.md` (
 | 3 | Prototype A : Expo + R3F natif, le ciseau qui s'anime (vu sur un iPhone 12 le 2026-12-15 ; l'image reste vide sur le simulateur iOS) | fait | | |
 | 4 | Prototype B : Expo + WebView du viewer, une page HTML hors ligne (`build:viewer`), bascule A/B dans l'app (vu sur un iPhone 12 le 2026-12-15) | fait | | |
 | 5 | Mesure des FPS sur un Android d'entrée de gamme et sur iPhone, ADR 0008 (iPhone fait, Android à faire) | en cours | 3, 4 | |
-| 6 | MVP : bibliothèque (faite), hors ligne (fait, vérifié sur simulateur), page technique, favoris | en cours | 5 | indispensable |
+| 6 | MVP : bibliothèque (faite), hors ligne (fait, vérifié sur simulateur), page technique (faite), favoris (à faire) | en cours | 5 | indispensable |
 | 7 | Pub AdMob (consentement UMP, ATT) + achat « Sans pub » RevenueCat | à faire | 6 | indispensable |
 | 8 | Test fermé Google Play (14 jours, 12 testeurs) | à faire | 6 | indispensable |
 | 9 | Analytics et plantages (PostHog UE, Sentry UE) | à faire | 6 | |

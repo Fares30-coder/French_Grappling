@@ -6,6 +6,7 @@ import { Canvas } from '@react-three/fiber';
 import { Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { TechniqueScene } from '../viewer/TechniqueScene';
+import { PHONE_FRAMING_MARGIN, PUBLIC_SCENE } from '../viewer/theme';
 import type { EmbedMessage, EmbedState } from './embed-protocol';
 import { FrameStats } from './FrameStats';
 
@@ -29,6 +30,8 @@ function Embed() {
     steps: [],
     stepIndex: 0,
     playing: true,
+    speed: 1,
+    cameraKey: 0,
     maxDpr: 2,
   });
   useEffect(() => {
@@ -41,19 +44,22 @@ function Embed() {
       frameloop={state.playing ? 'always' : 'demand'}
       dpr={Math.min(window.devicePixelRatio, state.maxDpr)}
     >
-      <color attach="background" args={['#0b0f14']} />
+      <color attach="background" args={[PUBLIC_SCENE.background]} />
       <Suspense fallback={null}>
         <TechniqueScene
           steps={state.steps}
           stepIndex={state.stepIndex}
           playing={state.playing}
+          speed={state.speed}
+          cameraKey={state.cameraKey}
           onStepChange={(index) => {
             setState((s) => ({ ...s, stepIndex: index }));
             send({ type: 'step', index });
           }}
           view="step"
           followStepCamera
-          tatamiColor="#1f2937"
+          framingMargin={PHONE_FRAMING_MARGIN}
+          tatamiColor={PUBLIC_SCENE.tatami}
         />
         <FrameStats
           onFirstFrame={() => send({ type: 'firstFrame' })}

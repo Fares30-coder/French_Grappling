@@ -6,6 +6,9 @@ export type EmbedState = {
   steps: ViewerStep[];
   stepIndex: number;
   playing: boolean;
+  speed: number;
+  /** Bump to re-frame the current step ("Recentrer"). */
+  cameraKey: number;
   /** Pixel ratio cap (the site uses 2). Full device ratio = as many pixels as the native canvas. */
   maxDpr: number;
 };

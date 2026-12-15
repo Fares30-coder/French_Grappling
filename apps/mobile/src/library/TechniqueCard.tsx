@@ -1,35 +1,11 @@
-import { LEVEL_BELTS, type Level, type TechniqueListItem } from '@tatamap/shared';
+import { LEVEL_BELTS, type TechniqueListItem } from '@tatamap/shared';
 import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { scoreOf } from '../../../web/src/lib/score';
 import { colors } from '../theme';
+import { Belt } from '../ui/Belt';
+import { RouteLine } from '../ui/RouteLine';
 import { Thumbnail } from './Thumbnail';
-
-function Belt({ level }: { level: Level }) {
-  const { label, color } = LEVEL_BELTS[level];
-  return (
-    <View style={styles.row}>
-      <View style={[styles.belt, { backgroundColor: color }]}>
-        <View style={styles.beltBar} />
-      </View>
-      <Text style={styles.muted}>{label}</Text>
-    </View>
-  );
-}
-
-/** "Garde fermée ━━● Montée": green towards a position, orange towards a submission. */
-function Route({ technique }: { technique: TechniqueListItem }) {
-  const { startPosition, endPosition } = technique;
-  const backgroundColor = endPosition ? colors.accent : colors.opponent;
-  return (
-    <View style={styles.row}>
-      <Text style={styles.muted}>{startPosition.name}</Text>
-      <View style={[styles.routeLine, { backgroundColor }]} />
-      <View style={[styles.routeEnd, { backgroundColor }]} />
-      <Text style={styles.muted}>{endPosition?.name ?? 'Soumission'}</Text>
-    </View>
-  );
-}
 
 function ScoreBadge({ technique }: { technique: TechniqueListItem }) {
   const score = scoreOf(technique);
@@ -65,7 +41,7 @@ export const TechniqueCard = memo(function TechniqueCard({
         <ScoreBadge technique={technique} />
       </View>
       <Text style={styles.name}>{name}</Text>
-      <Route technique={technique} />
+      <RouteLine from={startPosition.name} to={endPosition?.name} />
       <View style={[styles.row, { gap: 16 }]}>
         <Belt level={level} />
         <Text style={styles.muted}>{stepCount} étapes</Text>
@@ -89,15 +65,4 @@ const styles = StyleSheet.create({
   name: { color: colors.ink, fontSize: 18, fontWeight: '700' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   muted: { color: colors.inkMuted, fontSize: 14 },
-  belt: {
-    width: 52,
-    height: 12,
-    borderRadius: 2,
-    overflow: 'hidden',
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-  },
-  beltBar: { width: 16, backgroundColor: '#000' },
-  routeLine: { flex: 1, height: 2, minWidth: 24 },
-  routeEnd: { width: 10, height: 10, borderRadius: 5, marginLeft: -10 },
 });

@@ -1,158 +1,186 @@
+import { useIsFocused } from '@react-navigation/native';
 import type { TechniqueDetail } from '@tatamap/shared';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { FrameStatsSample } from '../../../web/src/features/dev/FrameStats';
 import { loadTechnique } from '../data/catalog';
 import type { ScreenProps } from '../navigation';
-import { NativeViewer } from '../prototypes/NativeViewer';
-import type { PrototypeProps } from '../prototypes/types';
-import { WebViewer } from '../prototypes/WebViewer';
 import { colors } from '../theme';
+import { PlayerControls } from './PlayerControls';
+import { TechniqueText } from './TechniqueText';
+import { useMeasuredViewer } from './use-measured-viewer';
 
-// Both 3D prototypes stay side by side until the low-end Android measurements (ADR 0008).
-const PROTOTYPES = {
-  A: { label: 'A · natif', Viewer: NativeViewer },
-  B3: { label: 'B · web ×3', Viewer: (p: PrototypeProps) => <WebViewer {...p} maxDpr={3} /> },
-  B2: { label: 'B · web ×2', Viewer: (p: PrototypeProps) => <WebViewer {...p} maxDpr={2} /> },
-};
-type PrototypeId = keyof typeof PROTOTYPES;
-const IDS = Object.keys(PROTOTYPES) as PrototypeId[];
-
-export function TechniqueScreen({ route }: ScreenProps<'Technique'>) {
+export function TechniqueScreen({ route, navigation }: ScreenProps<'Technique'>) {
   const { slug } = route.params;
   const insets = useSafeAreaInsets();
+  // A technique opened from a chain stacks on this one: only the visible screen runs a viewer.
+  const focused = useIsFocused();
   const [technique, setTechnique] = useState<TechniqueDetail | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [prototype, setPrototype] = useState<PrototypeId>('B2');
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [viewerError, setViewerError] = useState<string | null>(null);
   const [stepIndex, setStepIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
-  const [sample, setSample] = useState<FrameStatsSample | null>(null);
-  const [firstFrameMs, setFirstFrameMs] = useState<number | null>(null);
-  const openedAt = useRef(0);
+  const [speed, setSpeed] = useState(1);
+  const [cameraKey, setCameraKey] = useState(0);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [measuring, setMeasuring] = useState(false);
+  const { viewer, measures } = useMeasuredViewer();
 
-  useEffect(() => {
-    let current = true;
-    loadTechnique(slug)
-      .then((loaded) => {
-        if (!current) return;
-        openedAt.current = performance.now();
-        setTechnique(loaded);
-      })
-      .catch(() => {
-        if (current)
-          setError("Cette technique n'est pas encore enregistrée. Connecte-toi une fois.");
-      });
-    return () => {
-      current = false;
-    };
+  const load = useCallback(() => {
+    setLoadFailed(false);
+    loadTechnique(slug).then(setTechnique, () => setLoadFailed(true));
   }, [slug]);
+  useEffect(load, [load]);
 
-  const choose = (id: PrototypeId) => {
-    if (id === prototype) return;
-    openedAt.current = performance.now();
-    setPrototype(id);
-    setStepIndex(0);
-    setPlaying(true);
-    setSample(null);
-    setFirstFrameMs(null);
-    setError(null);
-  };
-  const onFirstFrame = useCallback(
-    () => setFirstFrameMs(Math.round(performance.now() - openedAt.current)),
-    [],
-  );
+  useLayoutEffect(() => {
+    navigation.setOptions({ headerShown: !fullscreen, gestureEnabled: !fullscreen });
+  }, [navigation, fullscreen]);
+  // Android's back button first leaves full screen.
+  useEffect(() => {
+    if (!fullscreen) return;
+    return navigation.addListener('beforeRemove', (e) => {
+      e.preventDefault();
+      setFullscreen(false);
+    });
+  }, [navigation, fullscreen]);
 
-  const { Viewer } = PROTOTYPES[prototype];
-  const step = technique?.steps[stepIndex];
-  return (
-    <View style={[styles.root, { paddingBottom: insets.bottom }]}>
-      <View style={styles.tabs}>
-        {IDS.map((id) => (
-          <Pressable
-            key={id}
-            accessibilityRole="button"
-            accessibilityState={{ selected: id === prototype }}
-            style={[styles.tab, id === prototype && styles.tabActive]}
-            onPress={() => choose(id)}
-          >
-            <Text style={[styles.tabText, id === prototype && { color: colors.ground }]}>
-              {PROTOTYPES[id].label}
+  if (!technique) {
+    return (
+      <View style={styles.center}>
+        {loadFailed ? (
+          <>
+            <Text style={styles.message}>
+              Cette technique n'est pas encore enregistrée sur ton téléphone. Connecte-toi pour la
+              charger.
             </Text>
-          </Pressable>
-        ))}
-      </View>
-      <Text style={styles.stats}>
-        {sample ? `${sample.fps} FPS · pire image ${sample.worstMs} ms` : 'Mesure…'}
-        {firstFrameMs !== null && ` · ouverture ${firstFrameMs} ms`}
-      </Text>
-      {error && <Text style={styles.error}>{error}</Text>}
-      <View style={styles.viewer}>
-        {technique ? (
-          <Viewer
-            key={prototype}
-            steps={technique.steps}
-            stepIndex={stepIndex}
-            playing={playing}
-            onStepChange={setStepIndex}
-            onFirstFrame={onFirstFrame}
-            onSample={setSample}
-            onError={setError}
-          />
+            <Pressable accessibilityRole="button" style={styles.retry} onPress={load}>
+              <Text style={styles.retryText}>Réessayer</Text>
+            </Pressable>
+          </>
         ) : (
-          !error && <ActivityIndicator color={colors.ink} style={{ flex: 1 }} />
+          <ActivityIndicator color={colors.ink} />
         )}
       </View>
-      {technique && step && (
-        <View style={styles.step}>
-          <Text style={styles.stepCount}>
-            Étape {stepIndex + 1} sur {technique.steps.length}
+    );
+  }
+
+  const goToStep = (index: number) => {
+    setPlaying(false);
+    setStepIndex(index);
+  };
+  const step = technique.steps[stepIndex];
+
+  return (
+    <View
+      style={[
+        styles.root,
+        fullscreen && { paddingTop: insets.top, paddingBottom: insets.bottom + 12 },
+      ]}
+    >
+      {measuring && measures}
+      {viewerError && <Text style={styles.error}>{viewerError}</Text>}
+      {/* Same tree in both modes: entering full screen never restarts the animation. */}
+      <View style={[styles.viewer, fullscreen ? { flex: 1 } : { aspectRatio: 4 / 3 }]}>
+        {focused &&
+          viewer({
+            steps: technique.steps,
+            stepIndex,
+            playing,
+            speed,
+            cameraKey,
+            onStepChange: setStepIndex,
+            onError: setViewerError,
+          })}
+        <View style={styles.legend}>
+          <Text style={styles.legendText}>
+            <Text style={{ color: colors.accentBright, fontWeight: '700' }}>Toi</Text> et{' '}
+            <Text style={{ color: colors.opponentBright, fontWeight: '700' }}>ton adversaire</Text>
           </Text>
-          <Text style={styles.stepTitle}>{step.title}</Text>
+          <Text style={styles.legendText}>
+            {stepIndex + 1} / {technique.steps.length}
+          </Text>
         </View>
+      </View>
+      <PlayerControls
+        steps={technique.steps}
+        stepIndex={stepIndex}
+        playing={playing}
+        speed={speed}
+        fullscreen={fullscreen}
+        onStep={goToStep}
+        onPlaying={setPlaying}
+        onSpeed={setSpeed}
+        onRecenter={() => setCameraKey((k) => k + 1)}
+        onFullscreen={setFullscreen}
+      />
+      <Text style={styles.stepTitle} numberOfLines={2}>
+        {step?.title}
+      </Text>
+      {!fullscreen && (
+        <ScrollView
+          style={styles.scroll}
+          contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 32 }}
+        >
+          {/* Development only: the prototypes' measurements (ADR 0008). */}
+          {__DEV__ && (
+            <Pressable
+              accessibilityRole="button"
+              hitSlop={8}
+              style={{ marginBottom: 16 }}
+              onPress={() => setMeasuring((m) => !m)}
+            >
+              <Text style={styles.measure}>
+                {measuring ? 'Masquer les mesures 3D' : 'Afficher les mesures 3D'}
+              </Text>
+            </Pressable>
+          )}
+          <TechniqueText
+            technique={technique}
+            stepIndex={stepIndex}
+            onStep={goToStep}
+            onOpen={({ slug: next, name }) => navigation.push('Technique', { slug: next, name })}
+          />
+        </ScrollView>
       )}
-      <Pressable
-        accessibilityRole="button"
-        style={styles.button}
-        onPress={() => setPlaying((p) => !p)}
-      >
-        <Text style={styles.buttonText}>{playing ? 'Pause' : 'Lecture'}</Text>
-      </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  tabs: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingTop: 8 },
-  tab: {
-    flex: 1,
-    minHeight: 40,
+  center: { flex: 1, justifyContent: 'center', alignItems: 'flex-start', padding: 16, gap: 16 },
+  message: { color: colors.inkMuted, fontSize: 16, lineHeight: 23 },
+  retry: {
+    minHeight: 44,
     justifyContent: 'center',
-    alignItems: 'center',
+    paddingHorizontal: 16,
     borderRadius: 6,
-    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.lineStrong,
   },
-  tabActive: { backgroundColor: colors.ink },
-  tabText: { color: colors.inkSoft, fontSize: 13, fontWeight: '600' },
-  stats: {
-    color: colors.inkMuted,
-    fontVariant: ['tabular-nums'],
-    padding: 10,
-    textAlign: 'center',
+  retryText: { color: colors.ink, fontSize: 15, fontWeight: '600' },
+  measure: { color: colors.inkMuted, fontSize: 14, textDecorationLine: 'underline' },
+  error: { color: colors.opponentSoft, paddingHorizontal: 16, paddingVertical: 8 },
+  viewer: { width: '100%' },
+  legend: {
+    position: 'absolute',
+    top: 10,
+    left: 16,
+    right: 16,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    pointerEvents: 'none',
   },
-  error: { color: colors.opponentSoft, paddingHorizontal: 16 },
-  viewer: { flex: 1 },
-  step: { paddingHorizontal: 16, paddingTop: 12, minHeight: 72 },
-  stepCount: { color: colors.inkMuted, fontSize: 13 },
-  stepTitle: { color: colors.ink, fontSize: 17, fontWeight: '700', marginTop: 2 },
-  button: {
-    margin: 16,
-    minHeight: 48,
-    justifyContent: 'center',
-    borderRadius: 6,
-    backgroundColor: colors.ink,
-    alignItems: 'center',
+  legendText: { color: colors.inkSoft, fontSize: 14, fontVariant: ['tabular-nums'] },
+  stepTitle: {
+    color: colors.ink,
+    fontSize: 17,
+    fontWeight: '700',
+    lineHeight: 22,
+    // Two lines, always: the page must not jump as the steps play.
+    minHeight: 68,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
   },
-  buttonText: { color: colors.ground, fontSize: 16, fontWeight: '700' },
+  scroll: { flex: 1, borderTopWidth: 1, borderColor: colors.line },
 });

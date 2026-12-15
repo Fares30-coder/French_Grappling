@@ -5,3 +5,6 @@ export const PUBLIC_SCENE = {
   /** Behind the library thumbnails (stills and live), so the swap between them is seamless. */
   thumbnail: '#16201e',
 } as const;
+
+/** Phone viewers are narrow: frame the fighters closer than on the site. */
+export const PHONE_FRAMING_MARGIN = 0.72;

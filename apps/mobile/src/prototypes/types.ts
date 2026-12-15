@@ -6,6 +6,9 @@ export type PrototypeProps = {
   steps: TechniqueDetail['steps'];
   stepIndex: number;
   playing: boolean;
+  speed: number;
+  /** Bump to re-frame the current step. */
+  cameraKey: number;
   onStepChange: (index: number) => void;
   onFirstFrame: () => void;
   onSample: (sample: FrameStatsSample) => void;
