@@ -59,6 +59,8 @@ type Props = {
   onJointPointerDown?: (joint: CurrentJoint) => void;
   /** Editor: joint of this fighter to highlight. */
   selectedJoint?: CurrentJoint | null;
+  /** The look is final: the body is on screen, or the sticks are there to stay (no model). */
+  onSettled?: (() => void) | undefined;
 };
 
 type LastPose = { pose: CurrentFighterPose; context?: PoseContext };
@@ -73,6 +75,7 @@ export function FighterMesh({
   variant = 'solid',
   onJointPointerDown,
   selectedJoint = null,
+  onSettled,
 }: Props) {
   const ghost = variant === 'ghost';
   const pickable = !ghost && onJointPointerDown !== undefined;
@@ -88,6 +91,10 @@ export function FighterMesh({
     setBodyState('ready');
     invalidate();
   }, [invalidate]);
+
+  useEffect(() => {
+    if (bodyState !== 'loading') onSettled?.();
+  }, [bodyState, onSettled]);
 
   useImperativeHandle(ref, () => ({
     setPose(pose, context) {

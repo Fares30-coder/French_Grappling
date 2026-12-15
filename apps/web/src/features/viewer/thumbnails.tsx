@@ -1,6 +1,6 @@
 import { Canvas, useFrame } from '@react-three/fiber';
-import { DEFAULT_TRANSITION_MS } from '@tatamap/shared';
-import { Fragment, useRef } from 'react';
+import { type CurrentPose, DEFAULT_TRANSITION_MS } from '@tatamap/shared';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { DOJO_CANVAS } from './Dojo';
 import { TechniqueScene, type ViewerStep } from './TechniqueScene';
 import { setSnapshot, usePendingSnapshot } from './thumbnail-store';
@@ -34,19 +34,34 @@ export function SnapshotRenderer() {
     >
       <Canvas dpr={1} frameloop="always" {...DOJO_CANVAS}>
         {/* Keyed: a fresh scene and capture for each image. */}
-        <Fragment key={pending.key}>
-          <TechniqueScene
-            steps={[{ pose: pending.pose, transitionMs: DEFAULT_TRANSITION_MS }]}
-            stepIndex={0}
-            playing={false}
-            interactive={false}
-            framingMargin={FRAMING_MARGIN}
-            dojo
-          />
-          <Capture onCapture={(url) => setSnapshot(pending.key, url)} />
-        </Fragment>
+        <Still
+          key={pending.key}
+          pose={pending.pose}
+          onCapture={(url) => setSnapshot(pending.key, url)}
+        />
       </Canvas>
     </div>
+  );
+}
+
+/** One still image: captured only once the bodies are loaded, never with their stand-in sticks. */
+function Still({ pose, onCapture }: { pose: CurrentPose; onCapture: (url: string) => void }) {
+  const [settled, setSettled] = useState(false);
+  const onSettled = useCallback(() => setSettled(true), []);
+  const steps = useMemo(() => [{ pose, transitionMs: DEFAULT_TRANSITION_MS }], [pose]);
+  return (
+    <>
+      <TechniqueScene
+        steps={steps}
+        stepIndex={0}
+        playing={false}
+        interactive={false}
+        framingMargin={FRAMING_MARGIN}
+        onFightersSettled={onSettled}
+        dojo
+      />
+      {settled && <Capture onCapture={onCapture} />}
+    </>
   );
 }
 

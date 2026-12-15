@@ -89,6 +89,9 @@ export type TechniqueSceneProps = {
    */
   offset?: readonly [number, number];
 
+  /** Called once both fighters have their final look (body loaded, or sticks for good). */
+  onFightersSettled?: () => void;
+
   /** Extra 3D content rendered inside the scene (TransformControls, camera capture...). */
   children?: ReactNode;
 };
@@ -123,6 +126,7 @@ export function TechniqueScene({
   dojo = false,
   zoomable = true,
   offset,
+  onFightersSettled,
   children,
 }: TechniqueSceneProps) {
   const meRef = useRef<FighterMeshHandle>(null);
@@ -187,6 +191,16 @@ export function TechniqueScene({
     ghostOpponentRef.current?.setPose(ghostPose.fighters.opponent);
     invalidate();
   }, [ghostPose, invalidate]);
+
+  const settledRef = useRef(new Set<FighterId>());
+  const settle = useMemo(() => {
+    if (!onFightersSettled) return null;
+    const settled = (fighter: FighterId) => () => {
+      settledRef.current.add(fighter);
+      if (settledRef.current.size === 2) onFightersSettled();
+    };
+    return { me: settled('me'), opponent: settled('opponent') };
+  }, [onFightersSettled]);
 
   // Editor picking: tag the joint with its fighter.
   const pickMe = useMemo(
@@ -341,12 +355,14 @@ export function TechniqueScene({
         fighter="me"
         ref={meRef}
         onJointPointerDown={pickMe}
+        onSettled={settle?.me}
         selectedJoint={selectedJoint?.fighter === 'me' ? selectedJoint.joint : null}
       />
       <FighterMesh
         fighter="opponent"
         ref={opponentRef}
         onJointPointerDown={pickOpponent}
+        onSettled={settle?.opponent}
         selectedJoint={selectedJoint?.fighter === 'opponent' ? selectedJoint.joint : null}
       />
       {ghostPose && (
