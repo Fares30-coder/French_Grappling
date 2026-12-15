@@ -77,6 +77,8 @@ export type TechniqueSceneProps = {
   /** Editor: translucent "onion skin" pose (e.g. previous step). Not pickable. */
   ghostPose?: CurrentPose | null;
 
+  /** Mat color without the dojo (default: the editor's light grey). */
+  tatamiColor?: string;
   /** Public pages: transparent mat, shadows and rim lights (its canvas takes DOJO_CANVAS). */
   dojo?: boolean;
   /** Mouse wheel and pinch zoom (default true). Off where the page must scroll over the scene. */
@@ -117,6 +119,7 @@ export function TechniqueScene({
   onJointPointerDown,
   selectedJoint = null,
   ghostPose = null,
+  tatamiColor,
   dojo = false,
   zoomable = true,
   offset,
@@ -331,7 +334,7 @@ export function TechniqueScene({
         <>
           <ambientLight intensity={0.7} />
           <directionalLight position={[200, 400, 300]} intensity={1.6} />
-          <Tatami />
+          <Tatami {...(tatamiColor ? { color: tatamiColor } : {})} />
         </>
       )}
       <FighterMesh

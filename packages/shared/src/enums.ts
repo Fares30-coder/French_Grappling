@@ -10,6 +10,13 @@ export const CATEGORY_LABELS_FR: Record<Category, string> = {
   escape: 'Sortie',
   takedown: 'Projection',
 };
+export const CATEGORY_PLURALS_FR: Record<Category, string> = {
+  submission: 'Soumissions',
+  pass: 'Passages de garde',
+  sweep: 'Renversements',
+  escape: 'Sorties',
+  takedown: 'Projections',
+};
 
 export const LEVELS = ['beginner', 'intermediate', 'advanced'] as const;
 export const levelSchema = z.enum(LEVELS);
@@ -18,6 +25,12 @@ export const LEVEL_LABELS_FR: Record<Level, string> = {
   beginner: 'Débutant',
   intermediate: 'Intermédiaire',
   advanced: 'Avancé',
+};
+/** The belt a technique is worked from: the level, in the vocabulary of the mat. */
+export const LEVEL_BELTS: Record<Level, { label: string; color: string }> = {
+  beginner: { label: 'Ceinture blanche', color: '#ededE8' },
+  intermediate: { label: 'Ceinture bleue', color: '#2457b8' },
+  advanced: { label: 'Ceinture violette', color: '#6b3fa0' },
 };
 
 export const GI_MODES = ['gi', 'nogi', 'both'] as const;
