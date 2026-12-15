@@ -46,6 +46,8 @@ async function main(): Promise<void> {
     'bibliotheque.html',
     'carte.html',
     'a-propos.html',
+    'mentions-legales.html',
+    'confidentialite.html',
     'sitemap.xml',
   ];
   for (const t of list.techniques) pages.push(`techniques/${t.slug}.html`);

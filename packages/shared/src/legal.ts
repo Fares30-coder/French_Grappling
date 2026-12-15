@@ -1,0 +1,192 @@
+// Text of the "Mentions légales" and "Politique de confidentialité" pages, shared by the app
+// (pages/legal-notice.tsx, pages/privacy.tsx) and the static prerender
+// (apps/api/src/site/prerender.ts) so both always say the same thing.
+// The publisher's identity is a parameter: it comes from build-time variables (VITE_LEGAL_*), never
+// from this public repo.
+
+export type LegalField = 'name' | 'status' | 'siret' | 'address' | 'email' | 'director';
+/** `null` = not configured: the pages show a visible "À COMPLÉTER" mark. */
+export type LegalIdentity = Readonly<Record<LegalField, string | null>>;
+
+export type LegalInline =
+  | string
+  | { kind: 'strong'; text: string }
+  /** Internal when it starts with "/". */
+  | { kind: 'link'; text: string; href: string }
+  | { kind: 'value'; value: string | null; label: string };
+export type LegalText = ReadonlyArray<LegalInline>;
+export type LegalBlock =
+  | { kind: 'paragraph'; text: LegalText }
+  | { kind: 'list'; items: ReadonlyArray<LegalText> };
+export type LegalSection = { title: string; blocks: ReadonlyArray<LegalBlock> };
+
+/** The host is fixed by ADR 0006 (Cloudflare); its identity is public information (cloudflare.com/privacypolicy). */
+export const HOST = {
+  name: 'Cloudflare, Inc.',
+  address: '101 Townsend St., San Francisco, CA 94107, États-Unis',
+  website: 'https://www.cloudflare.com',
+} as const;
+
+const FIELD_LABELS: Record<LegalField, string> = {
+  name: "nom de l'éditeur",
+  status: 'statut, ex. micro-entrepreneur',
+  siret: 'SIRET',
+  address: "adresse de l'éditeur",
+  email: 'adresse e-mail de contact',
+  director: 'directeur de la publication',
+};
+
+/** A build variable as a legal value: unset or blank = `null`. */
+export function legalValue(value: string | undefined): string | null {
+  return value?.trim() || null;
+}
+
+/** What to show for a field left to fill. */
+export const legalTodo = (label: string) => `[À COMPLÉTER : ${label}]`;
+
+const p = (...text: LegalInline[]): LegalBlock => ({ kind: 'paragraph', text });
+const strong = (text: string): LegalInline => ({ kind: 'strong', text });
+const link = (text: string, href: string): LegalInline => ({ kind: 'link', text, href });
+const field = (legal: LegalIdentity, name: LegalField): LegalInline => ({
+  kind: 'value',
+  value: legal[name],
+  label: FIELD_LABELS[name],
+});
+
+export const LEGAL_NOTICE_TITLE = 'Mentions légales';
+export const LEGAL_NOTICE_DESCRIPTION =
+  'Éditeur, hébergeur, propriété intellectuelle et responsabilité du site Tatamap.';
+
+export function legalNoticeSections(legal: LegalIdentity): ReadonlyArray<LegalSection> {
+  return [
+    {
+      title: 'Éditeur du site',
+      blocks: [
+        p(
+          'Le site Tatamap (tatamap.fr) est édité par ',
+          field(legal, 'name'),
+          ', ',
+          field(legal, 'status'),
+          ', immatriculé sous le numéro SIRET ',
+          field(legal, 'siret'),
+          '.',
+        ),
+        p('Adresse : ', field(legal, 'address')),
+        p('Contact : ', field(legal, 'email')),
+        p('Directeur de la publication : ', field(legal, 'director')),
+      ],
+    },
+    {
+      title: 'Hébergeur',
+      blocks: [
+        p(
+          `Le site est hébergé par ${HOST.name}, ${HOST.address} (`,
+          link('cloudflare.com', HOST.website),
+          "). Il est servi depuis le réseau mondial de l'hébergeur, au plus près du visiteur.",
+        ),
+      ],
+    },
+    {
+      title: 'Propriété intellectuelle',
+      blocks: [
+        p(
+          "Les textes, les animations 3D, les poses et l'identité visuelle de Tatamap sont la propriété de l'éditeur. Toute reproduction sans autorisation écrite est interdite, sauf courte citation avec mention de la source.",
+        ),
+      ],
+    },
+    {
+      title: 'Responsabilité',
+      blocks: [
+        p(
+          "Les techniques présentées sont pédagogiques. Le jiu-jitsu est un sport de contact : travaille-les avec un professeur qualifié, dans un cadre encadré, et arrête-toi au moindre signal de ton partenaire. L'éditeur ne peut être tenu responsable d'une blessure liée à leur pratique.",
+        ),
+      ],
+    },
+    {
+      title: 'Données personnelles',
+      blocks: [p('Voir la ', link('politique de confidentialité', '/confidentialite'), '.')],
+    },
+  ];
+}
+
+export const PRIVACY_TITLE = 'Politique de confidentialité';
+export const PRIVACY_LEAD =
+  'Tatamap collecte le strict minimum : pas de compte, pas de base de données en ligne, pas de statistiques, pas de traceur de notre part.';
+export const PRIVACY_DESCRIPTION =
+  'Les données traitées par Tatamap, la publicité Google AdSense, les cookies, le consentement et tes droits.';
+
+/** `adsense`: the build carries an AdSense client, so ads do show (they only may otherwise). */
+export function privacySections(
+  legal: LegalIdentity,
+  adsense: boolean,
+): ReadonlyArray<LegalSection> {
+  return [
+    {
+      title: 'Responsable du traitement',
+      blocks: [
+        p(
+          field(legal, 'name'),
+          ' (voir les ',
+          link('mentions légales', '/mentions-legales'),
+          '). Contact : ',
+          field(legal, 'email'),
+          '.',
+        ),
+      ],
+    },
+    {
+      title: 'Ce que le site enregistre',
+      blocks: [
+        {
+          kind: 'list',
+          items: [
+            [
+              strong('Journaux techniques du réseau de diffusion.'),
+              ` Pour servir le site et le protéger (sécurité, lutte contre les abus), ${HOST.name} traite l'adresse IP, la date, la page demandée et des informations techniques sur le navigateur, pendant une durée limitée fixée par l'hébergeur. Base légale : intérêt légitime (sécurité du service).`,
+            ],
+            [
+              strong('Aucun autre traceur.'),
+              " Pas d'outil de statistiques, pas de pixel publicitaire de notre part, pas de réseau social intégré.",
+            ],
+          ],
+        },
+        p(
+          'Les techniques, positions et animations consultées sont des contenus publics : les lire ne crée aucune donnée à ton sujet.',
+        ),
+      ],
+    },
+    {
+      title: 'Publicité (Google AdSense)',
+      blocks: [
+        p(
+          `Une colonne de publicité ${adsense ? "s'affiche" : "peut s'afficher"} à droite des pages sur ordinateur, et un encart dans les pages techniques sur mobile et tablette. Ils sont fournis par Google AdSense. Google est alors destinataire de données de ta navigation (adresse IP, identifiants publicitaires, informations sur ton navigateur) et peut déposer ou lire des cookies pour choisir et mesurer les annonces. Ces traitements ne se font qu'avec ton accord : à ta première visite, le gestionnaire de consentement de Google (conforme au cadre TCF) te demande de les accepter ou de les refuser. Tu peux modifier ton choix à tout moment depuis ce même gestionnaire, et en savoir plus sur `,
+          link("l'usage des données par Google", 'https://policies.google.com/technologies/ads'),
+          ". Ces données peuvent être transférées hors de l'Union européenne, sous les garanties prévues par Google (clauses contractuelles types, cadre de protection des données UE-États-Unis).",
+        ),
+        p(
+          "Sans ton accord, les annonces ne sont pas personnalisées ; tu peux aussi les bloquer avec l'outil de ton choix sans que le site cesse de fonctionner.",
+        ),
+      ],
+    },
+    {
+      title: 'Hébergement, transferts hors Union européenne et conservation',
+      blocks: [
+        p(
+          `Le site est hébergé par ${HOST.name}, société établie aux États-Unis, qui le diffuse depuis des serveurs situés dans de nombreux pays. Les transferts de données qui en résultent (adresse IP et journaux techniques) reposent sur le cadre de protection des données UE-États-Unis (Data Privacy Framework) lorsque le destinataire y adhère, ou à défaut sur les clauses contractuelles types de la Commission européenne ; il en va de même pour Google (voir ci-dessus). Les durées de conservation des journaux sont celles fixées par ces prestataires. Le site ne dépose lui-même aucun cookie.`,
+        ),
+      ],
+    },
+    {
+      title: 'Tes droits',
+      blocks: [
+        p(
+          "Tu peux demander l'accès, la rectification ou l'effacement de tes données, t'opposer à leur traitement ou en demander la limitation en écrivant à ",
+          field(legal, 'email'),
+          '. Si tu estimes que tes droits ne sont pas respectés, tu peux saisir la CNIL (',
+          link('cnil.fr', 'https://www.cnil.fr'),
+          ').',
+        ),
+      ],
+    },
+  ];
+}

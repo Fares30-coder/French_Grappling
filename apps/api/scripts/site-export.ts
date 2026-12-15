@@ -5,11 +5,23 @@
 import 'dotenv/config';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { legalValue } from '@tatamap/shared';
 import { createPrisma } from '../src/db';
 import { exportSite, writePrerenderedSite } from '../src/site/site-export';
 
 const SITE_ORIGIN = process.env.SITE_ORIGIN ?? 'https://tatamap.fr';
 const REPO_ROOT = fileURLToPath(new URL('../../..', import.meta.url));
+
+// The variables of the web build (apps/web/src/legal.ts): both must get the same values.
+const env = process.env;
+const LEGAL = {
+  name: legalValue(env.VITE_LEGAL_NAME),
+  status: legalValue(env.VITE_LEGAL_STATUS),
+  siret: legalValue(env.VITE_LEGAL_SIRET),
+  address: legalValue(env.VITE_LEGAL_ADDRESS),
+  email: legalValue(env.VITE_LEGAL_EMAIL),
+  director: legalValue(env.VITE_LEGAL_DIRECTOR),
+};
 
 /** Name, code and Zod issue paths only: messages can quote private content. */
 function describeError(error: unknown): string {
@@ -28,7 +40,11 @@ async function main(): Promise<void> {
   const prisma = createPrisma(databaseUrl);
   try {
     const result = await exportSite(prisma, outDir);
-    const pages = await writePrerenderedSite(resolve(outDir, '../..'), SITE_ORIGIN);
+    const pages = await writePrerenderedSite(resolve(outDir, '../..'), {
+      origin: SITE_ORIGIN,
+      legal: LEGAL,
+      adsense: Boolean(env.VITE_ADSENSE_CLIENT),
+    });
     // Counters only: the CI logs must not carry content.
     console.log(
       `Exported ${result.techniques} techniques, ${result.positions} positions, ${result.tags} tags to ${outDir}, ${pages} prerendered pages`,

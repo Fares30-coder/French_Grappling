@@ -2,8 +2,8 @@ import { ABOUT_DESCRIPTION, ABOUT_LEAD, ABOUT_SECTIONS, ABOUT_TITLE } from '@tat
 import { Link } from 'react-router';
 import { CONTACT_EMAIL } from '../config';
 import { buttonClass } from '../ui/button';
+import { legalH2Class, legalPageClass, legalSectionClass } from '../ui/LegalSections';
 import { PageHeader } from '../ui/text';
-import { legalH2Class, legalPageClass, legalSectionClass } from './legal-notice';
 
 export function AboutPage() {
   return (
