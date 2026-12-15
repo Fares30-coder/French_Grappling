@@ -2,7 +2,7 @@ import { Canvas } from '@react-three/fiber/native';
 import { Suspense } from 'react';
 import { FrameStats } from '../../../web/src/features/dev/FrameStats';
 import { TechniqueScene } from '../../../web/src/features/viewer/TechniqueScene';
-import { PHONE_FRAMING_MARGIN, PUBLIC_SCENE } from '../../../web/src/features/viewer/theme';
+import { PHONE_FRAMING_MARGIN, PHONE_SCENE } from '../../../web/src/features/viewer/theme';
 import type { PrototypeProps } from './types';
 
 /** Prototype A: the web viewer's scene on React Three Fiber native (expo-gl). */
@@ -18,7 +18,7 @@ export function NativeViewer({
 }: PrototypeProps) {
   return (
     <Canvas style={{ flex: 1 }} frameloop={playing ? 'always' : 'demand'}>
-      <color attach="background" args={[PUBLIC_SCENE.background]} />
+      <color attach="background" args={[PHONE_SCENE.background]} />
       <Suspense fallback={null}>
         <TechniqueScene
           steps={steps}
@@ -30,7 +30,7 @@ export function NativeViewer({
           view="step"
           followStepCamera
           framingMargin={PHONE_FRAMING_MARGIN}
-          tatamiColor={PUBLIC_SCENE.tatami}
+          tatamiColor={PHONE_SCENE.tatami}
         />
         <FrameStats onFirstFrame={onFirstFrame} onSample={onSample} />
       </Suspense>

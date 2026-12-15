@@ -18,7 +18,7 @@ function SponsorAd({ sponsor }: { sponsor: Sponsor }) {
       href={sponsor.href}
       target="_blank"
       rel="sponsored noopener"
-      className="mx-auto block max-w-[300px] overflow-hidden rounded-xl border border-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-bright"
+      className="mx-auto block max-w-[300px] overflow-hidden rounded-xl border border-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
     >
       <img
         src={sponsor.image}
@@ -59,7 +59,7 @@ function BecomeSponsor() {
       </p>
       <a
         href={`mailto:${CONTACT_EMAIL}?subject=${subject}`}
-        className="self-start rounded-lg bg-accent px-4 py-2 text-sm font-bold text-on-accent no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-bright"
+        className="self-start rounded-lg border border-line-stronger px-4 py-2 text-sm font-bold text-ink hover:border-ink no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
       >
         Devenir sponsor
       </a>
@@ -87,11 +87,16 @@ function AdSlot({ slot, format }: { slot: string | undefined; format: AdFormat }
  * Kept away from the navigation (AdSense forbids ads that invite accidental clicks).
  */
 export function AdRail({ pathname }: { pathname: string }) {
+  // The home page opens on a full-width scene: the column starts below it.
+  const belowHero = pathname === '/';
   // Not mounted at all on narrow screens: a hidden slot would still load AdSense and ask for an ad.
   const wide = useMediaQuery(WIDE_SCREEN);
   if (!wide) return null;
   return (
-    <aside aria-label="Sponsorisé" className="hidden w-[300px] shrink-0 px-4 py-8 pr-12 xl:block">
+    <aside
+      aria-label="Sponsorisé"
+      className={`hidden w-[300px] shrink-0 px-4 py-8 pr-12 xl:block ${belowHero ? 'mt-(--hero-height)' : ''}`}
+    >
       <div className="sticky top-8 flex flex-col gap-2">
         <p className="m-0 text-xs text-ink-faint">Sponsorisé</p>
         {/* New page, new ad: the key remounts the slot on each route. */}

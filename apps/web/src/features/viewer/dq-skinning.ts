@@ -3,7 +3,9 @@ import {
   FloatType,
   type Material,
   Matrix4,
+  MeshDepthMaterial,
   Quaternion,
+  RGBADepthPacking,
   RGBAFormat,
   Vector3,
 } from 'three';
@@ -154,6 +156,14 @@ const MOVE = /* glsl */ `
 #endif
 `;
 
+/** Skin and cloth: the shorts (darker vertex color) are matt, the skin has a soft sheen. */
+const SURFACE = /* glsl */ `
+#include <roughnessmap_fragment>
+#ifdef USE_COLOR
+  roughnessFactor = mix( 0.95, roughnessFactor, smoothstep( 0.5, 0.9, vColor.r ) );
+#endif
+`;
+
 /** Makes a skinned material use the dual quaternions of `texture` instead of three's bones. */
 export function applyDualQuaternionSkinning(material: Material, texture: DataTexture) {
   material.onBeforeCompile = (shader) => {
@@ -162,6 +172,26 @@ export function applyDualQuaternionSkinning(material: Material, texture: DataTex
       .replace('#include <skinning_pars_vertex>', `#include <skinning_pars_vertex>\n${PARS}`)
       .replace('#include <skinnormal_vertex>', BLEND)
       .replace('#include <skinning_vertex>', MOVE);
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <roughnessmap_fragment>',
+      SURFACE,
+    );
   };
   material.customProgramCacheKey = () => 'tatamap-dq-skinning';
+}
+
+/**
+ * The material that draws a skinned body into the shadow maps. Three's depth shader has no
+ * normals, so the blend runs with the position, on a normal nobody reads.
+ */
+export function createDualQuaternionDepthMaterial(texture: DataTexture): MeshDepthMaterial {
+  const material = new MeshDepthMaterial({ depthPacking: RGBADepthPacking });
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.dqBoneTexture = { value: texture };
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <skinning_pars_vertex>', `#include <skinning_pars_vertex>\n${PARS}`)
+      .replace('#include <skinning_vertex>', `vec3 objectNormal = vec3( 0.0 );\n${BLEND}\n${MOVE}`);
+  };
+  material.customProgramCacheKey = () => 'tatamap-dq-skinning-depth';
+  return material;
 }

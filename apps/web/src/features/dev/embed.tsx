@@ -6,7 +6,7 @@ import { Canvas } from '@react-three/fiber';
 import { Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { TechniqueScene } from '../viewer/TechniqueScene';
-import { PHONE_FRAMING_MARGIN, PUBLIC_SCENE } from '../viewer/theme';
+import { PHONE_FRAMING_MARGIN, PHONE_SCENE } from '../viewer/theme';
 import type { EmbedMessage, EmbedState } from './embed-protocol';
 import { FrameStats } from './FrameStats';
 
@@ -44,7 +44,7 @@ function Embed() {
       frameloop={state.playing ? 'always' : 'demand'}
       dpr={Math.min(window.devicePixelRatio, state.maxDpr)}
     >
-      <color attach="background" args={[PUBLIC_SCENE.background]} />
+      <color attach="background" args={[PHONE_SCENE.background]} />
       <Suspense fallback={null}>
         <TechniqueScene
           steps={state.steps}
@@ -59,7 +59,7 @@ function Embed() {
           view="step"
           followStepCamera
           framingMargin={PHONE_FRAMING_MARGIN}
-          tatamiColor={PUBLIC_SCENE.tatami}
+          tatamiColor={PHONE_SCENE.tatami}
         />
         <FrameStats
           onFirstFrame={() => send({ type: 'firstFrame' })}

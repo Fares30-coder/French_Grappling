@@ -13,9 +13,9 @@ export function Chip({ pressed, onClick, children }: ChipProps) {
       type="button"
       aria-pressed={pressed}
       onClick={onClick}
-      className={`min-h-11 shrink-0 rounded-md border px-4 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-bright ${
+      className={`min-h-11 shrink-0 rounded-md border px-4 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
         pressed
-          ? 'border-ink bg-ink font-bold text-ground'
+          ? 'border-brand bg-brand font-bold text-on-brand'
           : 'border-line-strong text-ink-soft hover:border-line-stronger hover:text-ink'
       }`}
     >

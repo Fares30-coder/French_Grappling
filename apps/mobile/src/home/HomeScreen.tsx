@@ -2,8 +2,7 @@ import { useIsFocused } from '@react-navigation/native';
 import type { TechniqueDetail } from '@tatamap/shared';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { DEMO_TECHNIQUE_SLUG } from '../../../web/src/config';
-import { byStartPosition } from '../../../web/src/features/home/starting-points';
+import { byStartPosition } from '../../../web/src/features/library/by-position';
 import { loadTechnique, useCatalog } from '../data/catalog';
 import { openLink, SITE_URL, writeToUs } from '../links';
 import type { TabProps } from '../navigation';
@@ -14,6 +13,9 @@ import { FightersLegend } from '../ui/FightersLegend';
 import { plural } from '../ui/plural';
 import { RouteLine } from '../ui/RouteLine';
 import { useReducedMotion } from '../ui/use-reduced-motion';
+
+/** Technique playing in the demo. */
+const DEMO_TECHNIQUE_SLUG = 'ciseau-garde-fermee';
 
 const ignore = () => {};
 

@@ -1,10 +1,10 @@
 import type { TechniqueListItem } from '@tatamap/shared';
 
-type Group = { slug: string; name: string; techniques: TechniqueListItem[] };
+export type PositionGroup = { slug: string; name: string; techniques: TechniqueListItem[] };
 
 /** The techniques grouped by start position, the busiest positions first. */
-export function byStartPosition(techniques: TechniqueListItem[]): Group[] {
-  const groups = new Map<string, Group>();
+export function byStartPosition(techniques: readonly TechniqueListItem[]): PositionGroup[] {
+  const groups = new Map<string, PositionGroup>();
   for (const t of techniques) {
     const group = groups.get(t.startPosition.slug) ?? {
       slug: t.startPosition.slug,

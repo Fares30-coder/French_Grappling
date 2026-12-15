@@ -16,7 +16,12 @@ import {
   Vector3,
 } from 'three';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
-import { applyDualQuaternionSkinning, createBoneTexture, writeBone } from './dq-skinning';
+import {
+  applyDualQuaternionSkinning,
+  createBoneTexture,
+  createDualQuaternionDepthMaterial,
+  writeBone,
+} from './dq-skinning';
 import { type BoneFrame, boneAxes, boneFrames, type RigState } from './rig';
 
 /** The humanoid model (tools/blender/export_site_model.py), versioned so browser caches move on. */
@@ -118,6 +123,11 @@ function buildBody(scene: Object3D, rest: Rest, color: string, translucent: bool
   const worldToMesh = meshToWorld.clone().invert();
   const texture = createBoneTexture(skin.skeleton.bones.length);
   applyDualQuaternionSkinning(material, texture);
+  // Only drawn where a light casts shadows (the public pages).
+  const depthMaterial = createDualQuaternionDepthMaterial(texture);
+  skin.customDepthMaterial = depthMaterial;
+  skin.castShadow = !translucent;
+  skin.receiveShadow = !translucent;
 
   // Loaded bone name -> its index in the skin and its rest frame.
   const driven = new Map<string, Driven>();
@@ -146,7 +156,7 @@ function buildBody(scene: Object3D, rest: Rest, color: string, translucent: bool
   skin.skeleton.bones.forEach((_bone, index) => {
     writeBone(texture.image.data as Float32Array, index, identity, identity);
   });
-  return { root, driven, material, texture, meshToWorld, worldToMesh };
+  return { root, driven, material, depthMaterial, texture, meshToWorld, worldToMesh };
 }
 
 export function BodyMesh({ fighter, ref, translucent = false, initialPose, onReady }: Props) {
@@ -162,6 +172,7 @@ export function BodyMesh({ fighter, ref, translucent = false, initialPose, onRea
   useLayoutEffect(
     () => () => {
       body.material.dispose();
+      body.depthMaterial.dispose();
       body.texture.dispose();
     },
     [body],

@@ -55,7 +55,7 @@ function ChipGroup({
 
 function CardSkeletons() {
   return (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,250px),1fr))] gap-[18px]">
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,290px),1fr))] gap-1.5">
       {Array.from({ length: 6 }, (_, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: static placeholders, never reordered
         <div key={i} className="h-64 animate-pulse rounded-md bg-surface" />
@@ -239,7 +239,7 @@ export function LibraryPage() {
           )}
 
           {results.length > 0 && (
-            <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,250px),1fr))] gap-[18px] p-0">
+            <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,290px),1fr))] gap-1.5 p-0">
               {results.map((t) => (
                 <li key={t.slug} className="flex">
                   <TechniqueCard technique={t} />

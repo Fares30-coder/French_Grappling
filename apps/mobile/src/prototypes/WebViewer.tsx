@@ -2,7 +2,7 @@ import { useAssets } from 'expo-asset';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { WebView } from 'react-native-webview';
 import type { EmbedMessage, EmbedState } from '../../../web/src/features/dev/embed-protocol';
-import { PUBLIC_SCENE } from '../../../web/src/features/viewer/theme';
+import { PHONE_SCENE } from '../../../web/src/features/viewer/theme';
 import type { PrototypeProps } from './types';
 
 /** Prototype B: the web viewer in a WebView, loaded from one offline HTML file (`build:viewer`). */
@@ -55,7 +55,7 @@ export function WebViewer({
       allowFileAccess
       scrollEnabled={false}
       bounces={false}
-      style={{ flex: 1, backgroundColor: PUBLIC_SCENE.background }}
+      style={{ flex: 1, backgroundColor: PHONE_SCENE.background }}
       // iOS may kill the page in the background: start it again, it gets its state back on 'ready'.
       onContentProcessDidTerminate={() => {
         setReady(false);

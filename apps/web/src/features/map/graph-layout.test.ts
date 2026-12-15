@@ -1,6 +1,13 @@
 import type { Graph } from '@tatamap/shared';
 import { describe, expect, it } from 'vitest';
-import { bezierPoint, layoutGraph, shortTechniqueName } from './graph-layout';
+import {
+  bezierPoint,
+  LABEL_CHAR_W,
+  LABEL_H,
+  LABEL_PAD_W,
+  layoutGraph,
+  shortTechniqueName,
+} from './graph-layout';
 
 const node = (slug: string, name: string, role: 'top' | 'bottom' | 'neutral', count = 0) => ({
   slug,
@@ -80,6 +87,44 @@ describe('layoutGraph', () => {
     };
     const [l1, l2] = layoutGraph(crossing, 'horizontal').edges.map((e) => e.label);
     expect(l1 && l2 && (Math.abs(l1.x - l2.x) > 1 || Math.abs(l1.y - l2.y) > 1)).toBe(true);
+  });
+
+  it('finds room for every label of the published map', () => {
+    const published: Graph = {
+      nodes: [
+        node('demi-garde', 'Demi-garde', 'bottom'),
+        node('garde-fermee', 'Garde fermée', 'bottom'),
+        node('garde-papillon', 'Garde papillon', 'bottom'),
+        node('controle-lateral', 'Contrôle latéral', 'top'),
+        node('dos', 'Dos', 'top'),
+        node('montee', 'Montée', 'top'),
+      ],
+      edges: [
+        { technique: tech('a', 'Arm drag vers le dos'), from: 'garde-papillon', to: 'dos' },
+        { technique: tech('c', 'Ciseau'), from: 'garde-fermee', to: 'montee' },
+        { technique: tech('p', 'Poussée de hanche'), from: 'garde-fermee', to: 'montee' },
+        {
+          technique: tech('x', 'Passage en garde X'),
+          from: 'garde-papillon',
+          to: 'controle-lateral',
+        },
+        { technique: tech('s', 'Prise du dos'), from: 'demi-garde', to: 'dos' },
+        { technique: tech('d', 'Dog fight'), from: 'demi-garde', to: 'controle-lateral' },
+        { technique: tech('o', 'Old school'), from: 'demi-garde', to: 'controle-lateral' },
+        { technique: tech('w', 'Waiter'), from: 'demi-garde', to: 'controle-lateral' },
+        { technique: tech('b', 'Renversement papillon'), from: 'garde-papillon', to: 'montee' },
+      ],
+    };
+    const labels = layoutGraph(published, 'horizontal').edges.flatMap((e) => e.label ?? []);
+    const width = (text: string) => text.length * LABEL_CHAR_W + LABEL_PAD_W;
+    labels.forEach((a, i) => {
+      for (const b of labels.slice(i + 1)) {
+        const apart =
+          Math.abs(a.x - b.x) * 2 >= width(a.text) + width(b.text) ||
+          Math.abs(a.y - b.y) >= LABEL_H;
+        expect(apart, `${a.text} / ${b.text}`).toBe(true);
+      }
+    });
   });
 });
 

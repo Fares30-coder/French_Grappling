@@ -15,7 +15,7 @@ import { PageHeader } from '../../ui/text';
 import { type GraphLayout, type LaidNode, layoutGraph, type Orientation } from './graph-layout';
 
 const focusRing =
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-bright';
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand';
 
 function useGraph() {
   return useQuery({
@@ -153,7 +153,6 @@ function NodeButton({
   style: CSSProperties;
   onSelect: () => void;
 }) {
-  const filled = node.role === 'top';
   const subs = node.submissions.length;
   const role = POSITION_ROLE_LABELS_FR[node.role].toLowerCase();
   return (
@@ -163,20 +162,14 @@ function NodeButton({
       aria-label={`${node.name}, ${role}, ${plural(node.techniqueCount, 'technique')}`}
       onClick={onSelect}
       style={style}
-      className={`absolute flex aspect-square min-w-0 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-1 rounded-full border-[3px] border-accent p-1.5 text-center leading-tight transition-[box-shadow,opacity] ${focusRing} ${
-        filled ? 'bg-accent text-on-accent' : 'bg-surface-sunken text-ink'
-      } ${node.role === 'neutral' ? 'border-dashed' : ''} ${
-        selected ? 'shadow-[0_0_0_8px_rgb(29_158_117/0.25),0_0_36px_rgb(29_158_117/0.45)]' : ''
+      className={`absolute flex aspect-square min-w-0 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-1 rounded-full p-1.5 text-center leading-tight transition-[box-shadow,opacity] ${focusRing} ${
+        node.role === 'top' ? 'bg-field-ink text-field' : 'bg-field text-field-ink'
+      } ${
+        selected ? 'outline-4 outline-offset-4 outline-brand' : ''
       } ${dim ? 'opacity-70 hover:opacity-100' : ''}`}
     >
-      <span className="text-[12px] font-bold md:text-[15px]">{node.name}</span>
-      {subs > 0 && (
-        <span
-          className={`text-[10px] md:text-[11px] ${filled ? 'text-on-accent' : 'text-opponent-soft'}`}
-        >
-          {subs} soum.
-        </span>
-      )}
+      <span className="font-display text-[14px] md:text-xl md:leading-none">{node.name}</span>
+      {subs > 0 && <span className="text-[10px] md:text-[11px]">{subs} soum.</span>}
     </button>
   );
 }
@@ -285,11 +278,11 @@ export function MapPage() {
               className="m-0 flex list-none flex-wrap gap-x-5 gap-y-2 p-0 text-[13px] text-ink-muted"
             >
               <li className="flex items-center gap-2">
-                <span aria-hidden="true" className="size-3.5 rounded-full border-2 border-accent" />
+                <span aria-hidden="true" className="size-3.5 rounded-full bg-field" />
                 Tu es dessous
               </li>
               <li className="flex items-center gap-2">
-                <span aria-hidden="true" className="size-3.5 rounded-full bg-accent" />
+                <span aria-hidden="true" className="size-3.5 rounded-full bg-field-ink" />
                 Tu es dessus
               </li>
               <li className="flex items-center gap-2">
@@ -297,7 +290,7 @@ export function MapPage() {
                 Renversement ou prise du dos
               </li>
               <li className="flex items-center gap-2">
-                <span aria-hidden="true" className="text-opponent-soft">
+                <span aria-hidden="true" className="text-ink">
                   soum.
                 </span>
                 Soumissions depuis la position
