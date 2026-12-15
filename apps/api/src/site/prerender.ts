@@ -7,8 +7,20 @@ import {
   CHAIN_TYPE_LABELS_FR,
   GI_MODE_LABELS_FR,
   type Graph,
+  LEGAL_NOTICE_DESCRIPTION,
+  LEGAL_NOTICE_TITLE,
   LEVEL_LABELS_FR,
+  type LegalIdentity,
+  type LegalInline,
+  type LegalSection,
+  type LegalText,
+  legalNoticeSections,
+  legalTodo,
   POSITION_ROLE_LABELS_FR,
+  PRIVACY_DESCRIPTION,
+  PRIVACY_LEAD,
+  PRIVACY_TITLE,
+  privacySections,
   type TechniqueDetail,
   type TechniqueList,
   type TechniqueSummary,
@@ -27,6 +39,10 @@ export type PrerenderInput = {
   graph: Graph;
   /** e.g. https://tatamap.fr, no trailing slash. */
   origin: string;
+  /** Publisher identity (build variables, never in the repo). */
+  legal: LegalIdentity;
+  /** The build shows AdSense ads: the privacy policy says so. */
+  adsense: boolean;
 };
 
 /** File path in dist/ (served without the .html by the assets layer) → HTML. */
@@ -180,6 +196,44 @@ function aboutPage(): Page {
   };
 }
 
+function legalInline(part: LegalInline): string {
+  if (typeof part === 'string') return e(part);
+  if (part.kind === 'strong') return `<strong>${e(part.text)}</strong>`;
+  if (part.kind === 'link') return `<a href="${e(part.href)}">${e(part.text)}</a>`;
+  return e(part.value ?? legalTodo(part.label));
+}
+
+const legalText = (text: LegalText) => text.map(legalInline).join('');
+
+function legalSections(sections: ReadonlyArray<LegalSection>): string {
+  return sections
+    .map((s) => {
+      const blocks = s.blocks.map((b) =>
+        b.kind === 'list' ? items(b.items.map(legalText)) : `<p>${legalText(b.text)}</p>`,
+      );
+      return `<h2>${e(s.title)}</h2>${blocks.join('')}`;
+    })
+    .join('');
+}
+
+function legalNoticePage(legal: LegalIdentity): Page {
+  return {
+    path: '/mentions-legales',
+    title: `${LEGAL_NOTICE_TITLE} · Tatamap`,
+    description: LEGAL_NOTICE_DESCRIPTION,
+    body: `${nav}<h1>${e(LEGAL_NOTICE_TITLE)}</h1>${legalSections(legalNoticeSections(legal))}`,
+  };
+}
+
+function privacyPage(legal: LegalIdentity, adsense: boolean): Page {
+  return {
+    path: '/confidentialite',
+    title: `${PRIVACY_TITLE} · Tatamap`,
+    description: PRIVACY_DESCRIPTION,
+    body: `${nav}<h1>${e(PRIVACY_TITLE)}</h1><p>${e(PRIVACY_LEAD)}</p>${legalSections(privacySections(legal, adsense))}`,
+  };
+}
+
 function techniquePage(t: TechniqueDetail, list: TechniqueList): Page {
   const route = t.endPosition
     ? `<p>Départ : ${e(t.startPosition.name)}. Arrivée : ${e(t.endPosition.name)}.</p>`
@@ -219,15 +273,19 @@ const FILE: Record<string, string> = {
   '/bibliotheque': 'bibliotheque.html',
   '/carte': 'carte.html',
   '/a-propos': 'a-propos.html',
+  '/mentions-legales': 'mentions-legales.html',
+  '/confidentialite': 'confidentialite.html',
 };
 
 export function prerenderPages(input: PrerenderInput): PrerenderedPages {
-  const { template, list, details, graph, origin } = input;
+  const { template, list, details, graph, origin, legal, adsense } = input;
   const pages = [
     homePage(list),
     libraryPage(list),
     mapPage(graph),
     aboutPage(),
+    legalNoticePage(legal),
+    privacyPage(legal, adsense),
     ...details.map((t) => techniquePage(t, list)),
   ];
   const out: PrerenderedPages = new Map();
@@ -243,6 +301,8 @@ export function renderSitemap(origin: string, list: TechniqueList): string {
     '/bibliotheque',
     '/carte',
     '/a-propos',
+    '/mentions-legales',
+    '/confidentialite',
     ...list.techniques.map((t) => techniqueUrl(t.slug)),
   ];
   const urls = paths.map((p) => `  <url><loc>${e(`${origin}${p}`)}</loc></url>`).join('\n');

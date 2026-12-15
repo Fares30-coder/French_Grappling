@@ -1,5 +1,6 @@
+import { HOST } from '@tatamap/shared';
 import { expect, it } from 'vitest';
-import { HOST, LEGAL, missingLegalFields } from './legal';
+import { LEGAL, missingLegalFields } from './legal';
 
 it('lists the fields left to fill', () => {
   expect(missingLegalFields({ ...LEGAL, name: 'X', status: null, siret: null })).toContain('siret');

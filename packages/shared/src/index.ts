@@ -10,6 +10,7 @@ export * from './common';
 export * from './content';
 export * from './defaults';
 export * from './enums';
+export * from './legal';
 export * from './pose/edit';
 export * from './pose/handedness';
 export * from './pose/interpolate';

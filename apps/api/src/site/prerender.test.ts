@@ -68,8 +68,16 @@ const graph: Graph = {
   ],
 };
 
-const pages = () =>
-  prerenderPages({ template: TEMPLATE, list, details: [ciseau], graph, origin: ORIGIN });
+const legal = {
+  name: 'Jeanne <Test>',
+  status: 'micro-entrepreneur',
+  siret: null,
+  address: '1 rue du Test',
+  email: 'contact@example.org',
+  director: 'Jeanne Test',
+};
+const input = { template: TEMPLATE, list, details: [ciseau], graph, origin: ORIGIN, legal };
+const pages = (adsense = true) => prerenderPages({ ...input, adsense });
 
 describe('prerenderPages', () => {
   it('writes the home, the library, the map and one file per technique', () => {
@@ -78,6 +86,8 @@ describe('prerenderPages', () => {
       'bibliotheque.html',
       'carte.html',
       'a-propos.html',
+      'mentions-legales.html',
+      'confidentialite.html',
       'techniques/ciseau.html',
     ]);
   });
@@ -106,10 +116,25 @@ describe('prerenderPages', () => {
     expect(pages().get('a-propos.html')).toContain('<h2>Comment les animations sont faites</h2>');
   });
 
+  it('writes the legal pages in full, with the publisher identity escaped', () => {
+    const notice = pages().get('mentions-legales.html') ?? '';
+    expect(notice).toContain('<title data-prerender>Mentions légales · Tatamap</title>');
+    expect(notice).toContain('est édité par Jeanne &lt;Test&gt;, micro-entrepreneur');
+    expect(notice).toContain('[À COMPLÉTER : SIRET]');
+    expect(notice).toContain('<a href="/confidentialite">politique de confidentialité</a>');
+
+    const privacy = pages().get('confidentialite.html') ?? '';
+    expect(privacy).toContain('<h2>Publicité (Google AdSense)</h2>');
+    expect(privacy).toContain('<strong>Aucun autre traceur.</strong>');
+    expect(privacy).toContain('en écrivant à contact@example.org.');
+    expect(privacy).toContain('Une colonne de publicité s&#39;affiche');
+    expect(pages(false).get('confidentialite.html')).toContain('peut s&#39;afficher');
+  });
+
   it('refuses a template without the expected title or root', () => {
-    expect(() =>
-      prerenderPages({ template: '<html></html>', list, details: [], graph, origin: ORIGIN }),
-    ).toThrow(/prerender/);
+    expect(() => prerenderPages({ ...input, template: '<html></html>', adsense: false })).toThrow(
+      /prerender/,
+    );
   });
 });
 
@@ -119,6 +144,6 @@ describe('renderSitemap', () => {
     expect(xml).toContain('<loc>https://tatamap.fr/</loc>');
     expect(xml).toContain('<loc>https://tatamap.fr/carte</loc>');
     expect(xml).toContain('<loc>https://tatamap.fr/techniques/kimura</loc>');
-    expect(xml.match(/<url>/g)).toHaveLength(6);
+    expect(xml.match(/<url>/g)).toHaveLength(8);
   });
 });
