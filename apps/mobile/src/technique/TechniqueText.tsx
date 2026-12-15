@@ -10,17 +10,12 @@ import {
 } from '@tatamap/shared';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { scoreOf } from '../../../web/src/lib/score';
-import { colors } from '../theme';
+import { keepQuotes } from '../../../web/src/lib/typography';
+import { colors, display } from '../theme';
 import { Belt } from '../ui/Belt';
 import { RouteLine } from '../ui/RouteLine';
+import { ScorePanel } from '../ui/Score';
 import { SponsorCard } from '../ui/SponsorCard';
-
-function scoreText(technique: TechniqueDetail): string | null {
-  const score = scoreOf(technique);
-  if (score.kind === 'none') return null;
-  if (score.kind === 'submission') return "Soumission : pas de points, le combat s'arrête";
-  return `+${score.points} · ${[score.label, score.next].filter(Boolean).join(', ')}`;
-}
 
 function List({ title, items, good }: { title: string; items: string[]; good: boolean }) {
   if (items.length === 0) return null;
@@ -55,44 +50,55 @@ function LibraryLink({ label, onPress }: { label: string; onPress: () => void })
   );
 }
 
-/** Everything to read about a technique, under the viewer. */
+/** The technique at a glance, in a blue block from edge to edge, like the top of the site's page. */
+export function TechniqueSummaryBlock({
+  technique,
+  onFilter,
+}: {
+  technique: TechniqueDetail;
+  /** Opens the library on this filter. */
+  onFilter: (filter: TechniqueListQuery) => void;
+}) {
+  const { name, category, level, gi, startPosition, endPosition } = technique;
+  return (
+    <View style={styles.summary}>
+      <Text accessibilityRole="header" style={styles.name}>
+        {keepQuotes(name)}
+      </Text>
+      <ScorePanel score={scoreOf(technique)} />
+      <View style={styles.facts}>
+        <Belt level={level} large color={colors.fieldInk} />
+        <Text style={styles.gi}>{GI_MODE_LABELS_FR[gi]}</Text>
+      </View>
+      <RouteLine from={startPosition.name} to={endPosition?.name} />
+      <View style={styles.links}>
+        <LibraryLink
+          label={CATEGORY_PLURALS_FR[category]}
+          onPress={() => onFilter({ categorie: category })}
+        />
+        <LibraryLink
+          label={`Depuis : ${startPosition.name}`}
+          onPress={() => onFilter({ position: startPosition.slug })}
+        />
+      </View>
+    </View>
+  );
+}
+
+/** Everything to read about a technique, under its summary. */
 export function TechniqueText({
   technique,
   stepIndex,
   onStep,
   onOpen,
-  onFilter,
 }: {
   technique: TechniqueDetail;
   stepIndex: number;
   onStep: (index: number) => void;
   onOpen: (technique: TechniqueSummary) => void;
-  /** Opens the library on this filter. */
-  onFilter: (filter: TechniqueListQuery) => void;
 }) {
-  const { category, startPosition } = technique;
-  const score = scoreText(technique);
   return (
     <View style={styles.root}>
-      <View style={styles.summary}>
-        <RouteLine from={technique.startPosition.name} to={technique.endPosition?.name} />
-        <View style={styles.facts}>
-          <Belt level={technique.level} />
-          <Text style={styles.muted}>{GI_MODE_LABELS_FR[technique.gi]}</Text>
-        </View>
-        {score && <Text style={styles.muted}>{score}</Text>}
-        <View style={styles.links}>
-          <LibraryLink
-            label={CATEGORY_PLURALS_FR[category]}
-            onPress={() => onFilter({ categorie: category })}
-          />
-          <LibraryLink
-            label={`Depuis : ${startPosition.name}`}
-            onPress={() => onFilter({ position: startPosition.slug })}
-          />
-        </View>
-      </View>
-
       <View>
         <Text accessibilityRole="header" style={[styles.heading, { marginBottom: 12 }]}>
           Étapes
@@ -141,7 +147,15 @@ export function TechniqueText({
               <Text style={styles.muted}>{CHAIN_TYPE_LABELS_FR[type]}</Text>
               <Text style={styles.chainName}>{next.name}</Text>
               <Text style={styles.muted}>
-                {CATEGORY_LABELS_FR[next.category]}, {LEVEL_BELTS[next.level].label.toLowerCase()}
+                <Text
+                  style={{
+                    color:
+                      next.category === 'submission' ? colors.opponentBright : colors.accentBright,
+                  }}
+                >
+                  {CATEGORY_LABELS_FR[next.category]}
+                </Text>
+                , {LEVEL_BELTS[next.level].label.toLowerCase()}
               </Text>
             </Pressable>
           ))}
@@ -153,20 +167,28 @@ export function TechniqueText({
 
 const styles = StyleSheet.create({
   root: { gap: 32 },
-  summary: { gap: 10 },
-  facts: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 16 },
+  summary: {
+    gap: 20,
+    marginHorizontal: -16,
+    paddingHorizontal: 16,
+    paddingVertical: 24,
+    backgroundColor: colors.field,
+  },
+  name: { color: colors.fieldInk, ...display(52) },
+  gi: { color: colors.fieldInk, fontSize: 16, fontWeight: '700' },
+  facts: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 28, rowGap: 8 },
   muted: { color: colors.inkMuted, fontSize: 14 },
-  links: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
+  links: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   libraryLink: {
     minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: 14,
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: colors.lineStrong,
+    borderColor: colors.fieldInk,
   },
-  libraryLinkText: { color: colors.inkSoft, fontSize: 14 },
-  heading: { color: colors.ink, fontSize: 22, fontWeight: '800' },
+  libraryLinkText: { color: colors.fieldInk, fontSize: 14, fontWeight: '500' },
+  heading: { color: colors.ink, ...display(28) },
   step: {
     flexDirection: 'row',
     gap: 12,
@@ -174,7 +196,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderColor: colors.line,
   },
-  stepCurrent: { borderTopWidth: 2, paddingTop: 11, borderColor: colors.accent },
+  stepCurrent: { borderTopWidth: 2, paddingTop: 11, borderColor: colors.brand },
   order: {
     width: 22,
     textAlign: 'right',
@@ -182,7 +204,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontVariant: ['tabular-nums'],
   },
-  orderCurrent: { color: colors.accentBright, fontWeight: '800' },
+  orderCurrent: { color: colors.brand, fontWeight: '800' },
   stepTitle: { color: colors.ink, fontSize: 16, fontWeight: '700' },
   stepText: { color: colors.inkMuted, fontSize: 15, lineHeight: 22 },
   list: { borderTopWidth: 3, paddingTop: 14, gap: 10 },

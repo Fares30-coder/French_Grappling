@@ -16,7 +16,7 @@ import {
 } from 'react-native';
 import { type Catalog, refreshCatalog, useCatalog } from '../data/catalog';
 import type { TabProps } from '../navigation';
-import { colors } from '../theme';
+import { colors, display } from '../theme';
 import { Button } from '../ui/Button';
 import { plural } from '../ui/plural';
 import { useReducedMotion } from '../ui/use-reduced-motion';
@@ -146,8 +146,8 @@ export function LibraryScreen({ navigation, route }: TabProps<'Library'>) {
 
 const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: 'center', padding: 16 },
-  list: { padding: 16, paddingBottom: 32, gap: 28 },
-  header: { gap: 16 },
+  list: { padding: 16, paddingBottom: 32, gap: 8 },
+  header: { gap: 16, paddingBottom: 10 },
   search: {
     minHeight: 52,
     paddingHorizontal: 16,
@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
     fontSize: 16,
   },
-  count: { color: colors.ink, fontSize: 20, fontWeight: '800' },
+  count: { color: colors.ink, ...display(28) },
   offline: { color: colors.inkMuted, fontSize: 13, marginTop: 2 },
   message: { gap: 16, alignItems: 'flex-start' },
   messageText: { color: colors.inkMuted, fontSize: 16, lineHeight: 23 },

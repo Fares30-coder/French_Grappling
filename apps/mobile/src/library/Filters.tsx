@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.lineStrong,
   },
-  chipSelected: { backgroundColor: colors.ink, borderColor: colors.ink },
+  chipSelected: { backgroundColor: colors.brand, borderColor: colors.brand },
   label: { color: colors.inkSoft, fontSize: 14 },
-  labelSelected: { color: colors.ground, fontWeight: '700' },
+  labelSelected: { color: colors.onBrand, fontWeight: '700' },
 });

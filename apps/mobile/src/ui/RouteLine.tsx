@@ -1,22 +1,27 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { colors } from '../theme';
 
-/** "Garde fermée ━━● Montée": green towards a position, orange towards a submission (no `to`). */
+/** "Garde fermée ━━● Montée", on the blue mat. Without `to`, a submission. */
 export function RouteLine({ from, to }: { from: string; to: string | undefined }) {
-  const backgroundColor = to ? colors.accent : colors.opponent;
   return (
     <View style={styles.row}>
       <Text style={styles.label}>{from}</Text>
-      <View style={[styles.line, { backgroundColor }]} />
-      <View style={[styles.end, { backgroundColor }]} />
+      <View style={styles.line} />
+      <View style={styles.end} />
       <Text style={styles.label}>{to ?? 'Soumission'}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  label: { color: colors.inkMuted, fontSize: 14 },
-  line: { flex: 1, height: 2, minWidth: 24 },
-  end: { width: 10, height: 10, borderRadius: 5, marginLeft: -10 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  label: { color: colors.fieldInk, fontSize: 17, fontWeight: '700', flexShrink: 1 },
+  line: { flex: 1, height: 3, minWidth: 24, backgroundColor: colors.fieldInk },
+  end: {
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    marginLeft: -14,
+    backgroundColor: colors.fieldInk,
+  },
 });

@@ -10,7 +10,7 @@ import { colors } from '../theme';
 import { Button } from '../ui/Button';
 import { FightersLegend } from '../ui/FightersLegend';
 import { PlayerControls } from './PlayerControls';
-import { TechniqueText } from './TechniqueText';
+import { TechniqueSummaryBlock, TechniqueText } from './TechniqueText';
 import { useMeasuredViewer } from './use-measured-viewer';
 
 export function TechniqueScreen({ route, navigation }: ScreenProps<'Technique'>) {
@@ -97,7 +97,7 @@ export function TechniqueScreen({ route, navigation }: ScreenProps<'Technique'>)
         <View style={styles.legend}>
           <FightersLegend />
           <Text style={styles.legendText}>
-            {stepIndex + 1} / {technique.steps.length}
+            Étape {stepIndex + 1} sur {technique.steps.length}
           </Text>
         </View>
       </View>
@@ -119,14 +119,18 @@ export function TechniqueScreen({ route, navigation }: ScreenProps<'Technique'>)
       {!fullscreen && (
         <ScrollView
           style={styles.scroll}
-          contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 32 }}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 32 }}
         >
+          <TechniqueSummaryBlock
+            technique={technique}
+            onFilter={(filter) => navigation.popTo('Tabs', { screen: 'Library', params: filter })}
+          />
           {/* Development only: the prototypes' measurements (ADR 0008). */}
           {__DEV__ && (
             <Pressable
               accessibilityRole="button"
               hitSlop={8}
-              style={{ marginBottom: 16 }}
+              style={{ marginTop: 16 }}
               onPress={() => setMeasuring((m) => !m)}
             >
               <Text style={styles.measure}>
@@ -134,7 +138,7 @@ export function TechniqueScreen({ route, navigation }: ScreenProps<'Technique'>)
               </Text>
             </Pressable>
           )}
-          <View style={{ marginBottom: 24 }}>
+          <View style={{ marginVertical: 24 }}>
             <Button
               label="Partager cette étape"
               onPress={() => shareTechnique(slug, technique.name, stepIndex)}
@@ -145,7 +149,6 @@ export function TechniqueScreen({ route, navigation }: ScreenProps<'Technique'>)
             stepIndex={stepIndex}
             onStep={goToStep}
             onOpen={({ slug: next, name }) => navigation.push('Technique', { slug: next, name })}
-            onFilter={(filter) => navigation.popTo('Tabs', { screen: 'Library', params: filter })}
           />
         </ScrollView>
       )}
@@ -168,7 +171,7 @@ const styles = StyleSheet.create({
   retryText: { color: colors.ink, fontSize: 15, fontWeight: '600' },
   measure: { color: colors.inkMuted, fontSize: 14, textDecorationLine: 'underline' },
   error: { color: colors.opponentSoft, paddingHorizontal: 16, paddingVertical: 8 },
-  viewer: { width: '100%' },
+  viewer: { width: '100%', backgroundColor: colors.field },
   legend: {
     position: 'absolute',
     top: 10,
@@ -178,7 +181,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     pointerEvents: 'none',
   },
-  legendText: { color: colors.inkSoft, fontSize: 14, fontVariant: ['tabular-nums'] },
+  legendText: {
+    color: colors.fieldInk,
+    fontSize: 14,
+    fontWeight: '700',
+    fontVariant: ['tabular-nums'],
+  },
   stepTitle: {
     color: colors.ink,
     fontSize: 17,

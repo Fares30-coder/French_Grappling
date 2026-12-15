@@ -16,11 +16,11 @@ export function Button({
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        primary && { backgroundColor: colors.ink, borderColor: colors.ink },
+        primary && { backgroundColor: colors.brand, borderColor: colors.brand },
         pressed && { opacity: 0.7 },
       ]}
     >
-      <Text style={[styles.label, primary && { color: colors.ground }]}>{label}</Text>
+      <Text style={[styles.label, primary && { color: colors.onBrand }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -31,9 +31,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignSelf: 'flex-start',
     paddingHorizontal: 18,
-    borderRadius: 6,
+    borderRadius: 10,
     borderWidth: 1.5,
-    borderColor: colors.lineStrong,
+    borderColor: colors.lineStronger,
   },
   label: { color: colors.ink, fontSize: 15, fontWeight: '700' },
 });

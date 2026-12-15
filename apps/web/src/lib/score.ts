@@ -25,7 +25,7 @@ export function scoreOf(t: Scored): Score {
       kind: 'points',
       points: 4,
       label: 'Prise du dos',
-      next: 'avec les deux crochets, tenus 3 s',
+      next: 'avec les deux crochets, tenus 3\u00a0s',
     };
   }
   if (t.category === 'sweep') {
@@ -34,9 +34,9 @@ export function scoreOf(t: Scored): Score {
           kind: 'points',
           points: 2,
           label: 'Renversement',
-          next: 'puis +4 en montée (chaque position tenue 3 s)',
+          next: 'puis +4 en montée (chaque position tenue 3\u00a0s)',
         }
-      : { kind: 'points', points: 2, label: 'Renversement', next: 'position tenue 3 s' };
+      : { kind: 'points', points: 2, label: 'Renversement', next: 'position tenue 3\u00a0s' };
   }
   if (t.category === 'pass') return { kind: 'points', points: 3, label: 'Passage de garde' };
   if (t.category === 'takedown') return { kind: 'points', points: 2, label: 'Projection' };

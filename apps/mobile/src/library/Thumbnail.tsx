@@ -33,7 +33,7 @@ function Drawing({ pose, framing }: { pose: CurrentPose; framing: Framing }) {
         <Part
           key={`${shape.key}-outline`}
           shape={shape}
-          color={colors.thumbnail}
+          color={colors.field}
           width={shape.width + outline}
         />,
         <Part key={shape.key} shape={shape} color={FILL[shape.fighter]} width={shape.width} />,

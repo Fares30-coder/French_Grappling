@@ -5,8 +5,9 @@ import './embed-model';
 import { Canvas } from '@react-three/fiber';
 import { Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { DOJO_CANVAS } from '../viewer/Dojo';
 import { TechniqueScene } from '../viewer/TechniqueScene';
-import { PHONE_FRAMING_MARGIN, PHONE_SCENE } from '../viewer/theme';
+import { PHONE_FRAMING_MARGIN } from '../viewer/theme';
 import type { EmbedMessage, EmbedState } from './embed-protocol';
 import { FrameStats } from './FrameStats';
 
@@ -33,6 +34,8 @@ function Embed() {
     speed: 1,
     cameraKey: 0,
     maxDpr: 2,
+    framingMargin: PHONE_FRAMING_MARGIN,
+    offset: [0, 0],
   });
   useEffect(() => {
     window.tatamap = { set: (patch) => setState((s) => ({ ...s, ...patch })) };
@@ -40,11 +43,12 @@ function Embed() {
   }, []);
   if (state.steps.length === 0) return null;
   return (
+    // Transparent, like the site's pages: the app paints the mat's color, and may print text on it.
     <Canvas
+      {...DOJO_CANVAS}
       frameloop={state.playing ? 'always' : 'demand'}
       dpr={Math.min(window.devicePixelRatio, state.maxDpr)}
     >
-      <color attach="background" args={[PHONE_SCENE.background]} />
       <Suspense fallback={null}>
         <TechniqueScene
           steps={state.steps}
@@ -58,8 +62,9 @@ function Embed() {
           }}
           view="step"
           followStepCamera
-          framingMargin={PHONE_FRAMING_MARGIN}
-          tatamiColor={PHONE_SCENE.tatami}
+          framingMargin={state.framingMargin}
+          offset={state.offset}
+          dojo
         />
         <FrameStats
           onFirstFrame={() => send({ type: 'firstFrame' })}
