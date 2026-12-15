@@ -1,37 +1,38 @@
+import { useIsFocused } from '@react-navigation/native';
 import {
   type TechniqueListItem,
   type TechniqueListQuery,
   techniqueMatchesQuery,
 } from '@tatamap/shared';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
-  Pressable,
+  type ListViewToken,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { type Catalog, refreshCatalog, useCatalog } from '../data/catalog';
-import type { ScreenProps } from '../navigation';
+import type { TabProps } from '../navigation';
 import { colors } from '../theme';
+import { Button } from '../ui/Button';
+import { plural } from '../ui/plural';
+import { useReducedMotion } from '../ui/use-reduced-motion';
 import { Filters } from './Filters';
 import { TechniqueCard } from './TechniqueCard';
-
-const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
 
 function Message({ text, action, onPress }: { text: string; action: string; onPress: () => void }) {
   return (
     <View style={styles.message}>
       <Text style={styles.messageText}>{text}</Text>
-      <Pressable accessibilityRole="button" style={styles.button} onPress={onPress}>
-        <Text style={styles.buttonText}>{action}</Text>
-      </Pressable>
+      <Button label={action} onPress={onPress} />
     </View>
   );
 }
+
+const FULLY_VISIBLE = { itemVisiblePercentThreshold: 100, minimumViewTime: 300 };
 
 function offlineLabel({ techniques, savedCount, status }: Catalog): string {
   const total = techniques?.length ?? 0;
@@ -43,12 +44,28 @@ function offlineLabel({ techniques, savedCount, status }: Catalog): string {
     : `Enregistrement pour le hors ligne : ${savedCount} sur ${total}`;
 }
 
-export function LibraryScreen({ navigation }: ScreenProps<'Library'>) {
+export function LibraryScreen({ navigation, route }: TabProps<'Library'>) {
   const catalog = useCatalog();
   const { techniques, positions, status } = catalog;
-  const insets = useSafeAreaInsets();
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState<TechniqueListQuery>({});
+  // Coming from a position or a category: that filter only, like the site's links.
+  useEffect(() => {
+    if (!route.params) return;
+    setFilters(route.params);
+    setSearch('');
+  }, [route.params]);
+
+  // One thumbnail plays at a time: the first card entirely on screen.
+  const focused = useIsFocused();
+  const reducedMotion = useReducedMotion();
+  const [firstVisible, setFirstVisible] = useState<string | null>(null);
+  const onViewable = useCallback(
+    ({ viewableItems }: { viewableItems: ListViewToken[] }) =>
+      setFirstVisible(viewableItems[0]?.key ?? null),
+    [],
+  );
+  const playing = focused && !reducedMotion ? firstVisible : null;
 
   const results = useMemo(() => {
     const query = { ...filters, q: search.trim() };
@@ -79,8 +96,13 @@ export function LibraryScreen({ navigation }: ScreenProps<'Library'>) {
     <FlatList
       data={results}
       keyExtractor={(t) => t.slug}
-      renderItem={({ item }) => <TechniqueCard technique={item} onOpen={open} />}
-      contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 24 }]}
+      renderItem={({ item }) => (
+        <TechniqueCard technique={item} playing={item.slug === playing} onOpen={open} />
+      )}
+      contentContainerStyle={styles.list}
+      onViewableItemsChanged={onViewable}
+      viewabilityConfig={FULLY_VISIBLE}
+      extraData={playing}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       ListHeaderComponent={
@@ -124,7 +146,7 @@ export function LibraryScreen({ navigation }: ScreenProps<'Library'>) {
 
 const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: 'center', padding: 16 },
-  list: { padding: 16, gap: 28 },
+  list: { padding: 16, paddingBottom: 32, gap: 28 },
   header: { gap: 16 },
   search: {
     minHeight: 52,
@@ -140,13 +162,4 @@ const styles = StyleSheet.create({
   offline: { color: colors.inkMuted, fontSize: 13, marginTop: 2 },
   message: { gap: 16, alignItems: 'flex-start' },
   messageText: { color: colors.inkMuted, fontSize: 16, lineHeight: 23 },
-  button: {
-    minHeight: 44,
-    justifyContent: 'center',
-    paddingHorizontal: 16,
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: colors.lineStrong,
-  },
-  buttonText: { color: colors.ink, fontSize: 15, fontWeight: '600' },
 });

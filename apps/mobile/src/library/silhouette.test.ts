@@ -1,12 +1,14 @@
 import { STARTER_POSE } from '@tatamap/shared';
 import { describe, expect, it } from 'vitest';
-import { silhouette } from './silhouette';
+import { frameOf, silhouette } from './silhouette';
 
 const ASPECT = 1.6;
 
 describe('silhouette', () => {
   const pose = STARTER_POSE;
-  const { viewBox, shapes } = silhouette(pose, ASPECT);
+  const framing = frameOf([pose], ASPECT);
+  const { viewBox } = framing;
+  const shapes = silhouette(pose, framing);
   const [left = 0, top = 0, width = 0, height = 0] = viewBox.split(' ').map(Number);
 
   it('frames both fighters entirely, at the requested aspect', () => {
@@ -33,7 +35,8 @@ describe('silhouette', () => {
     const last = (z: number) => {
       const { position, target } = at(z);
       const seen = { ...apart, camera: { position: [...position], target: [...target] } };
-      return silhouette(seen as typeof pose, ASPECT).shapes.at(-1)?.fighter;
+      return silhouette(seen as typeof pose, frameOf([seen as typeof pose], ASPECT)).at(-1)
+        ?.fighter;
     };
     expect(last(900)).toBe('me');
     expect(last(-900)).toBe('opponent');

@@ -1,9 +1,11 @@
 import {
   CATEGORY_LABELS_FR,
+  CATEGORY_PLURALS_FR,
   CHAIN_TYPE_LABELS_FR,
   GI_MODE_LABELS_FR,
   LEVEL_BELTS,
   type TechniqueDetail,
+  type TechniqueListQuery,
   type TechniqueSummary,
 } from '@tatamap/shared';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -11,6 +13,7 @@ import { scoreOf } from '../../../web/src/lib/score';
 import { colors } from '../theme';
 import { Belt } from '../ui/Belt';
 import { RouteLine } from '../ui/RouteLine';
+import { SponsorCard } from '../ui/SponsorCard';
 
 function scoreText(technique: TechniqueDetail): string | null {
   const score = scoreOf(technique);
@@ -39,18 +42,35 @@ function List({ title, items, good }: { title: string; items: string[]; good: bo
   );
 }
 
+function LibraryLink({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${label}, voir dans la bibliothèque`}
+      onPress={onPress}
+      style={({ pressed }) => [styles.libraryLink, pressed && { opacity: 0.6 }]}
+    >
+      <Text style={styles.libraryLinkText}>{label}</Text>
+    </Pressable>
+  );
+}
+
 /** Everything to read about a technique, under the viewer. */
 export function TechniqueText({
   technique,
   stepIndex,
   onStep,
   onOpen,
+  onFilter,
 }: {
   technique: TechniqueDetail;
   stepIndex: number;
   onStep: (index: number) => void;
   onOpen: (technique: TechniqueSummary) => void;
+  /** Opens the library on this filter. */
+  onFilter: (filter: TechniqueListQuery) => void;
 }) {
+  const { category, startPosition } = technique;
   const score = scoreText(technique);
   return (
     <View style={styles.root}>
@@ -61,6 +81,16 @@ export function TechniqueText({
           <Text style={styles.muted}>{GI_MODE_LABELS_FR[technique.gi]}</Text>
         </View>
         {score && <Text style={styles.muted}>{score}</Text>}
+        <View style={styles.links}>
+          <LibraryLink
+            label={CATEGORY_PLURALS_FR[category]}
+            onPress={() => onFilter({ categorie: category })}
+          />
+          <LibraryLink
+            label={`Depuis : ${startPosition.name}`}
+            onPress={() => onFilter({ position: startPosition.slug })}
+          />
+        </View>
       </View>
 
       <View>
@@ -94,6 +124,8 @@ export function TechniqueText({
       <List title="Points clés" items={technique.keyPoints} good />
       <List title="Erreurs fréquentes" items={technique.commonMistakes} good={false} />
 
+      <SponsorCard />
+
       {technique.chains.length > 0 && (
         <View>
           <Text accessibilityRole="header" style={[styles.heading, { marginBottom: 12 }]}>
@@ -124,6 +156,16 @@ const styles = StyleSheet.create({
   summary: { gap: 10 },
   facts: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 16 },
   muted: { color: colors.inkMuted, fontSize: 14 },
+  links: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
+  libraryLink: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: 14,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: colors.lineStrong,
+  },
+  libraryLinkText: { color: colors.inkSoft, fontSize: 14 },
   heading: { color: colors.ink, fontSize: 22, fontWeight: '800' },
   step: {
     flexDirection: 'row',

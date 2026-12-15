@@ -4,8 +4,11 @@ import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { loadTechnique } from '../data/catalog';
+import { shareTechnique } from '../links';
 import type { ScreenProps } from '../navigation';
 import { colors } from '../theme';
+import { Button } from '../ui/Button';
+import { FightersLegend } from '../ui/FightersLegend';
 import { PlayerControls } from './PlayerControls';
 import { TechniqueText } from './TechniqueText';
 import { useMeasuredViewer } from './use-measured-viewer';
@@ -92,10 +95,7 @@ export function TechniqueScreen({ route, navigation }: ScreenProps<'Technique'>)
             onError: setViewerError,
           })}
         <View style={styles.legend}>
-          <Text style={styles.legendText}>
-            <Text style={{ color: colors.accentBright, fontWeight: '700' }}>Toi</Text> et{' '}
-            <Text style={{ color: colors.opponentBright, fontWeight: '700' }}>ton adversaire</Text>
-          </Text>
+          <FightersLegend />
           <Text style={styles.legendText}>
             {stepIndex + 1} / {technique.steps.length}
           </Text>
@@ -134,11 +134,18 @@ export function TechniqueScreen({ route, navigation }: ScreenProps<'Technique'>)
               </Text>
             </Pressable>
           )}
+          <View style={{ marginBottom: 24 }}>
+            <Button
+              label="Partager cette étape"
+              onPress={() => shareTechnique(slug, technique.name, stepIndex)}
+            />
+          </View>
           <TechniqueText
             technique={technique}
             stepIndex={stepIndex}
             onStep={goToStep}
             onOpen={({ slug: next, name }) => navigation.push('Technique', { slug: next, name })}
+            onFilter={(filter) => navigation.popTo('Tabs', { screen: 'Library', params: filter })}
           />
         </ScrollView>
       )}

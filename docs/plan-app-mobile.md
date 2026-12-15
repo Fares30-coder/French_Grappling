@@ -8,12 +8,13 @@ Démarré le 2026-12-15. Guide de démarrage : `docs/retex-pige-app-mobile.md` (
 - **Problème** : revoir une technique sur le tatami, souvent sans réseau, sur un téléphone.
 - **Pourquoi une app** : hors ligne (contenu et modèle 3D embarqués), lecture 3D fluide en plein écran, reprise de la dernière technique vue. C'est aussi ce qui la distingue du site (règle Apple 4.2).
 - **Métrique principale** : rétention à J7 (regardée chaque lundi).
-- **Hors MVP** : comptes, éditeur de poses, carte des positions, notifications, journal d'entraînement.
+- **Hors MVP** : comptes, éditeur de poses, favoris, notifications, journal d'entraînement.
 
 ## Décisions
 
 - 2026-12-15 : **prototype comparatif** Expo + React Three Fiber natif contre Expo + WebView du viewer web, FPS mesurés sur un Android d'entrée de gamme, puis ADR 0008 (stack mobile).
 - 2026-12-15 : **pub et achat unique « Sans pub » dès la v1** (business plan : 4,99 €, RevenueCat, aucun abonnement). Pub = bannière ou encart seulement : la règle « pas de pop-ups » du site s'applique à l'app tant qu'un ADR ne la remplace pas.
+- 2026-12-15 : **mêmes fonctions que tatamap.fr pour l'instant** : accueil, bibliothèque, page technique, carte des positions, À propos. Les favoris sont reportés, la carte entre dans le MVP. Seul ajout : le hors ligne.
 - Code dans le monorepo : `apps/mobile` (réutilise `@tatamap/shared`, `rig.ts`, `fighter.v3.glb`). Données lues depuis `/data/v1/*.json` (ADR 0006), comme le site.
 
 ## Tâches
@@ -25,7 +26,7 @@ Démarré le 2026-12-15. Guide de démarrage : `docs/retex-pige-app-mobile.md` (
 | 3 | Prototype A : Expo + R3F natif, le ciseau qui s'anime (vu sur un iPhone 12 le 2026-12-15 ; l'image reste vide sur le simulateur iOS) | fait | | |
 | 4 | Prototype B : Expo + WebView du viewer, une page HTML hors ligne (`build:viewer`), bascule A/B dans l'app (vu sur un iPhone 12 le 2026-12-15) | fait | | |
 | 5 | Mesure des FPS sur un Android d'entrée de gamme et sur iPhone, ADR 0008 (iPhone fait, Android à faire) | en cours | 3, 4 | |
-| 6 | MVP : bibliothèque (faite), hors ligne (fait, vérifié sur simulateur), page technique (faite), favoris (à faire) | en cours | 5 | indispensable |
+| 6 | MVP : bibliothèque (faite), hors ligne (fait, vérifié sur simulateur), page technique, accueil, carte des positions, À propos (faits) ; reste à les essayer sur téléphone | en cours | 5 | indispensable |
 | 7 | Pub AdMob (consentement UMP, ATT) + achat « Sans pub » RevenueCat | à faire | 6 | indispensable |
 | 8 | Test fermé Google Play (14 jours, 12 testeurs) | à faire | 6 | indispensable |
 | 9 | Analytics et plantages (PostHog UE, Sentry UE) | à faire | 6 | |
