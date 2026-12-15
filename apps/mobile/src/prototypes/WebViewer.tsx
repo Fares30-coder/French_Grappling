@@ -1,7 +1,7 @@
 import { useAssets } from 'expo-asset';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { WebView } from 'react-native-webview';
-import type { EmbedMessage, EmbedState } from '../../web/src/features/dev/embed-protocol';
+import type { EmbedMessage, EmbedState } from '../../../web/src/features/dev/embed-protocol';
 import type { PrototypeProps } from './types';
 
 /** Prototype B: the web viewer in a WebView, loaded from one offline HTML file (`build:viewer`). */
@@ -15,7 +15,7 @@ export function WebViewer({
   onSample,
   onError,
 }: PrototypeProps & { maxDpr: number }) {
-  const [assets, assetError] = useAssets([require('../assets/generated/viewer.html')]);
+  const [assets, assetError] = useAssets([require('../../assets/generated/viewer.html')]);
   const webView = useRef<WebView<object>>(null);
   const [ready, setReady] = useState(false);
   const uri = assets?.[0]?.localUri;

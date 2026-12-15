@@ -1,7 +1,7 @@
 import { Canvas } from '@react-three/fiber/native';
 import { Suspense } from 'react';
-import { FrameStats } from '../../web/src/features/dev/FrameStats';
-import { TechniqueScene } from '../../web/src/features/viewer/TechniqueScene';
+import { FrameStats } from '../../../web/src/features/dev/FrameStats';
+import { TechniqueScene } from '../../../web/src/features/viewer/TechniqueScene';
 import type { PrototypeProps } from './types';
 
 /** Prototype A: the web viewer's scene on React Three Fiber native (expo-gl). */

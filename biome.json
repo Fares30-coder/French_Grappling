@@ -46,7 +46,7 @@
         "apps/web/src/features/admin/editor/JointGizmo.tsx",
         "apps/web/src/features/admin/editor/CameraCapture.tsx",
         "apps/mobile/index.ts",
-        "apps/mobile/prototypes/NativeViewer.tsx"
+        "apps/mobile/src/prototypes/NativeViewer.tsx"
       ],
       "linter": { "rules": { "style": { "noRestrictedImports": "off" } } }
     }

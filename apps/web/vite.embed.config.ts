@@ -33,7 +33,8 @@ export default defineConfig({
   define: { 'process.env.NODE_ENV': '"production"' },
   build: {
     outDir: '../mobile/assets/generated',
-    emptyOutDir: true,
+    // One file, overwritten in place: a running Metro must never see it missing.
+    emptyOutDir: false,
     chunkSizeWarningLimit: 4000,
     lib: { entry: 'src/features/dev/embed.tsx', formats: ['iife'], name: 'TatamapEmbed' },
   },
