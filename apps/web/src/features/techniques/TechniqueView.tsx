@@ -1,5 +1,6 @@
 import {
   CATEGORY_LABELS_FR,
+  CATEGORY_PLURALS_FR,
   CHAIN_TYPE_LABELS_FR,
   GI_MODE_LABELS_FR,
   type TechniqueDetail,
@@ -23,14 +24,6 @@ const TechniqueViewer = lazy(() =>
 const SPEEDS = [0.5, 1, 1.5] as const;
 type Speed = (typeof SPEEDS)[number];
 const speedLabel = (s: Speed) => `${String(s).replace('.', ',')}×`;
-
-const CATEGORY_PLURALS_FR: Record<TechniqueDetail['category'], string> = {
-  submission: 'Soumissions',
-  pass: 'Passages de garde',
-  sweep: 'Renversements',
-  escape: 'Sorties',
-  takedown: 'Projections',
-};
 
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-bright';

@@ -1,6 +1,6 @@
 import {
   CATEGORIES,
-  type Category,
+  CATEGORY_PLURALS_FR,
   LEVELS,
   type TechniqueListItem,
   techniqueMatchesQuery,
@@ -18,14 +18,6 @@ import { usePositions, useTechniqueList } from './use-catalog';
 const SnapshotRenderer = lazy(() =>
   import('../viewer/thumbnails').then((m) => ({ default: m.SnapshotRenderer })),
 );
-
-const CATEGORY_PLURALS_FR: Record<Category, string> = {
-  submission: 'Soumissions',
-  pass: 'Passages de garde',
-  sweep: 'Renversements',
-  escape: 'Sorties',
-  takedown: 'Projections',
-};
 
 const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
 
