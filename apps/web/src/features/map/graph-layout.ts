@@ -67,15 +67,44 @@ export function bezierPoint(p0: Point, p1: Point, p2: Point, p3: Point, t: numbe
   };
 }
 
-// Approximate label box in viewBox units (13 px text in a ~1000-unit-wide graph).
-const LABEL_CHAR_W = 7.4;
-const LABEL_PAD_W = 22;
-const LABEL_H = 30;
-const LABEL_T_CANDIDATES = [0.5, 0.38, 0.62, 0.3, 0.7, 0.24, 0.76];
+// Approximate label box in viewBox units: 13 px text, on a 1000-unit graph shown about 515 px wide
+// at its narrowest beside its panel (so 1 px is ~1.95 units).
+const UNITS_PER_PX = 1.95;
+export const LABEL_CHAR_W = 6.6 * UNITS_PER_PX;
+export const LABEL_PAD_W = 22 * UNITS_PER_PX;
+export const LABEL_H = 30 * UNITS_PER_PX;
+/** Where a label may sit along its curve: the middle first, then further and further off it. */
+const LABEL_T_CANDIDATES = Array.from({ length: 33 }, (_, i) => {
+  const offset = Math.ceil(i / 2) * 0.02;
+  return i % 2 ? 0.5 - offset : 0.5 + offset;
+});
 
 type Box = { x: number; y: number; w: number; h: number };
 const overlaps = (a: Box, b: Box) =>
   Math.abs(a.x - b.x) * 2 < a.w + b.w && Math.abs(a.y - b.y) * 2 < a.h + b.h;
+
+/** Tries before giving up on a perfect placement (a crowded map must not freeze the page). */
+const MAX_LABEL_TRIES = 20_000;
+
+/**
+ * One free spot per label among its candidates, going back on earlier choices when a later label
+ * has no room left. Null when there is none (or not within MAX_LABEL_TRIES).
+ */
+function placeLabels(candidates: Box[][], obstacles: Box[]): Box[] | null {
+  let tries = 0;
+  const place = (index: number, placed: Box[]): Box[] | null => {
+    const options = candidates[index];
+    if (!options) return placed;
+    for (const box of options) {
+      if (++tries > MAX_LABEL_TRIES) return null;
+      if (obstacles.some((o) => overlaps(o, box)) || placed.some((o) => overlaps(o, box))) continue;
+      const rest = place(index + 1, [...placed, box]);
+      if (rest) return rest;
+    }
+    return null;
+  };
+  return place(0, []);
+}
 
 /**
  * Lays out the position map. Bottom positions (you are underneath) on one side, top positions
@@ -146,7 +175,7 @@ export function layoutGraph(graph: Graph, orientation: Orientation): GraphLayout
     groups.set(key, group);
   }
 
-  const placed: Box[] = nodes.map((n) => ({ x: n.x, y: n.y, w: nodeSize, h: nodeSize }));
+  const candidates: Box[][] = [];
   const edges = [...groups.values()].map((edge) => {
     const a = at.get(edge.from) as LaidNode;
     const b = at.get(edge.to) as LaidNode;
@@ -181,14 +210,21 @@ export function layoutGraph(graph: Graph, orientation: Orientation): GraphLayout
       const text = names.length <= MAX_LABEL_CHARS ? names : `${edge.techniques.length} techniques`;
       const w = text.length * LABEL_CHAR_W + LABEL_PAD_W;
       const boxAt = (t: number): Box => ({ ...bezierPoint(p0, p1, p2, p3, t), w, h: LABEL_H });
-      const free = LABEL_T_CANDIDATES.map(boxAt).find(
-        (box) => !placed.some((p) => overlaps(p, box)),
-      );
-      const box = free ?? boxAt(0.5);
-      placed.push(box);
-      label = { x: box.x, y: box.y, text };
+      candidates.push(LABEL_T_CANDIDATES.map(boxAt));
+      const middle = boxAt(0.5);
+      label = { x: middle.x, y: middle.y, text };
     }
     return { ...edge, techniques: [...edge.techniques].sort(byName), path, label };
+  });
+
+  // Off the nodes and off each other; a map too crowded for that keeps them mid-curve.
+  const spots = placeLabels(
+    candidates,
+    nodes.map((n) => ({ x: n.x, y: n.y, w: nodeSize, h: nodeSize })),
+  );
+  spots?.forEach((spot, i) => {
+    const label = edges[i]?.label;
+    if (label) Object.assign(label, { x: spot.x, y: spot.y });
   });
 
   return { width, height, nodeSize, nodes, edges };

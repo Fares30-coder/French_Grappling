@@ -116,30 +116,29 @@ export function Hero({
             </p>
           )}
         </div>
-        {groups.length > 0 && (
-          <fieldset className="pointer-events-auto m-0 flex gap-1.5 border-0 p-0">
-            <legend className="sr-only">Position de départ</legend>
-            {groups.map((g, i) => (
-              <button
-                key={g.slug}
-                type="button"
-                aria-pressed={i === picked}
-                onClick={() => setPicked(i)}
-                className={`flex min-h-14 min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 rounded-md px-3 text-left transition-colors md:px-5 ${
-                  i === picked
-                    ? 'bg-field-ink text-field'
-                    : 'bg-ground/35 text-field-ink hover:bg-ground/55'
-                } ${focusRing}`}
-              >
-                <span className="font-display text-base leading-none md:text-2xl">{g.name}</span>
-                <span className="text-sm font-bold tabular-nums max-sm:hidden">
-                  {g.techniques.length}
-                  <span className="sr-only"> techniques</span>
-                </span>
-              </button>
-            ))}
-          </fieldset>
-        )}
+        {/* Kept empty while the catalog loads: the title above does not move. */}
+        <fieldset className="pointer-events-auto m-0 flex min-h-14 gap-1.5 border-0 p-0">
+          <legend className="sr-only">Position de départ</legend>
+          {groups.map((g, i) => (
+            <button
+              key={g.slug}
+              type="button"
+              aria-pressed={i === picked}
+              onClick={() => setPicked(i)}
+              className={`flex min-h-14 min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 rounded-md px-3 text-left transition-colors md:px-5 ${
+                i === picked
+                  ? 'bg-field-ink text-field'
+                  : 'bg-ground/35 text-field-ink hover:bg-ground/55'
+              } ${focusRing}`}
+            >
+              <span className="font-display text-base leading-none md:text-2xl">{g.name}</span>
+              <span className="text-sm font-bold tabular-nums max-sm:hidden">
+                {g.techniques.length}
+                <span className="sr-only"> techniques</span>
+              </span>
+            </button>
+          ))}
+        </fieldset>
       </div>
     </section>
   );
