@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { techniqueOfDay } from '../../../web/src/features/home/technique-of-day';
 import { byStartPosition } from '../../../web/src/features/library/by-position';
 import { keepQuotes } from '../../../web/src/lib/typography';
+import { admob, changeAdChoices } from '../ads/ads';
 import { useCatalog } from '../data/catalog';
 import { openLink, SITE_URL, writeToUs } from '../links';
 import type { TabProps } from '../navigation';
@@ -111,6 +112,7 @@ export function HomeScreen({ navigation }: TabProps<'Home'>) {
           label="Confidentialité"
           onPress={() => openLink(`${SITE_URL}/confidentialite`)}
         />
+        {admob && <FooterLink label="Choix publicitaires" onPress={() => void changeAdChoices()} />}
         <Text style={styles.muted}>
           © {new Date().getFullYear()} Tatamap, créé par Fares Haouari
         </Text>

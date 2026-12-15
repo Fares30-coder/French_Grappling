@@ -11,11 +11,11 @@ import {
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { scoreOf } from '../../../web/src/lib/score';
 import { keepQuotes } from '../../../web/src/lib/typography';
+import { AdSlot } from '../ads/AdSlot';
 import { colors, display } from '../theme';
 import { Belt } from '../ui/Belt';
 import { RouteLine } from '../ui/RouteLine';
 import { ScorePanel } from '../ui/Score';
-import { SponsorCard } from '../ui/SponsorCard';
 
 function List({ title, items, good }: { title: string; items: string[]; good: boolean }) {
   if (items.length === 0) return null;
@@ -130,7 +130,7 @@ export function TechniqueText({
       <List title="Points clés" items={technique.keyPoints} good />
       <List title="Erreurs fréquentes" items={technique.commonMistakes} good={false} />
 
-      <SponsorCard />
+      <AdSlot />
 
       {technique.chains.length > 0 && (
         <View>
