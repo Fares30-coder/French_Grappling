@@ -81,7 +81,7 @@ export function WebViewer({
           onStepChange(message.index);
         } else if (message.type === 'firstFrame') onFirstFrame();
         else if (message.type === 'stats') onSample(message);
-        else onError(message.message);
+        else if (message.type === 'error') onError(message.message);
       }}
     />
   );

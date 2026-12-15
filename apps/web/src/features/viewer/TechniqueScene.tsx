@@ -26,7 +26,7 @@ import {
   PerspectiveCamera as PerspectiveCameraImpl,
   Vector3,
 } from 'three';
-import { type CameraFrame, fitStepCamera, frameCamera, type ViewPreset } from './camera';
+import { type CameraFrame, fitStepCamera, frameCamera, STEP_FOV, type ViewPreset } from './camera';
 import { Dojo } from './Dojo';
 import { FighterMesh, type FighterMeshHandle } from './FighterMesh';
 import { shouldReapplyPose } from './reapply';
@@ -340,7 +340,7 @@ export function TechniqueScene({
       {isOrthoView ? (
         <OrthographicCamera makeDefault near={0.1} far={5000} />
       ) : (
-        <PerspectiveCamera makeDefault fov={40} near={1} far={5000} />
+        <PerspectiveCamera makeDefault fov={STEP_FOV} near={1} far={5000} />
       )}
       {dojo ? (
         <Dojo />

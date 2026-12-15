@@ -1,30 +1,19 @@
 import type { TechniqueListItem } from '@tatamap/shared';
-import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { keepQuotes } from '../../../web/src/lib/typography';
-import { readTechnique, useCatalog } from '../data/catalog';
-import { LiveThumbnail, Thumbnail } from '../library/Thumbnail';
+import { Preview } from '../library/Preview';
 import { colors, display } from '../theme';
 import { Belt } from '../ui/Belt';
 
 /** The block that changes every day: one technique, and where it leads. */
 export function TechniqueOfDay({
   technique,
-  playing,
   onOpen,
 }: {
   technique: TechniqueListItem;
-  playing: boolean;
   onOpen: (slug: string, name: string) => void;
 }) {
-  const { slug, name, level, stepCount, endPosition, preview } = technique;
-  // Read again as techniques get saved: this one may not be yet, at the first launch.
-  const { savedCount } = useCatalog();
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `savedCount` is the retry trigger
-  const steps = useMemo(
-    () => (playing ? readTechnique(slug)?.steps : undefined),
-    [playing, slug, savedCount],
-  );
+  const { slug, name, level, stepCount, endPosition } = technique;
   return (
     <Pressable
       accessibilityRole="button"
@@ -36,7 +25,9 @@ export function TechniqueOfDay({
         <Text style={styles.label}>La technique du jour</Text>
         <Text style={styles.name}>{keepQuotes(name)}</Text>
       </View>
-      {steps ? <LiveThumbnail steps={steps} /> : <Thumbnail pose={preview} />}
+      <View style={{ marginHorizontal: -16 }}>
+        <Preview technique={technique} />
+      </View>
       <View style={styles.facts}>
         <Belt level={level} large color={colors.fieldInk} />
         <Text style={styles.fact}>{stepCount} étapes</Text>

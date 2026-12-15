@@ -1,25 +1,15 @@
-import { useIsFocused } from '@react-navigation/native';
 import {
   type TechniqueListItem,
   type TechniqueListQuery,
   techniqueMatchesQuery,
 } from '@tatamap/shared';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
-  FlatList,
-  type ListViewToken,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
 import { type Catalog, refreshCatalog, useCatalog } from '../data/catalog';
 import type { TabProps } from '../navigation';
 import { colors, display } from '../theme';
 import { Button } from '../ui/Button';
 import { plural } from '../ui/plural';
-import { useReducedMotion } from '../ui/use-reduced-motion';
 import { Filters } from './Filters';
 import { TechniqueCard } from './TechniqueCard';
 
@@ -31,8 +21,6 @@ function Message({ text, action, onPress }: { text: string; action: string; onPr
     </View>
   );
 }
-
-const FULLY_VISIBLE = { itemVisiblePercentThreshold: 100, minimumViewTime: 300 };
 
 function offlineLabel({ techniques, savedCount, status }: Catalog): string {
   const total = techniques?.length ?? 0;
@@ -55,17 +43,6 @@ export function LibraryScreen({ navigation, route }: TabProps<'Library'>) {
     setFilters(route.params);
     setSearch('');
   }, [route.params]);
-
-  // One thumbnail plays at a time: the first card entirely on screen.
-  const focused = useIsFocused();
-  const reducedMotion = useReducedMotion();
-  const [firstVisible, setFirstVisible] = useState<string | null>(null);
-  const onViewable = useCallback(
-    ({ viewableItems }: { viewableItems: ListViewToken[] }) =>
-      setFirstVisible(viewableItems[0]?.key ?? null),
-    [],
-  );
-  const playing = focused && !reducedMotion ? firstVisible : null;
 
   const results = useMemo(() => {
     const query = { ...filters, q: search.trim() };
@@ -96,13 +73,8 @@ export function LibraryScreen({ navigation, route }: TabProps<'Library'>) {
     <FlatList
       data={results}
       keyExtractor={(t) => t.slug}
-      renderItem={({ item }) => (
-        <TechniqueCard technique={item} playing={item.slug === playing} onOpen={open} />
-      )}
+      renderItem={({ item }) => <TechniqueCard technique={item} onOpen={open} />}
       contentContainerStyle={styles.list}
-      onViewableItemsChanged={onViewable}
-      viewabilityConfig={FULLY_VISIBLE}
-      extraData={playing}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       ListHeaderComponent={

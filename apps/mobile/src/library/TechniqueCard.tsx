@@ -1,29 +1,21 @@
 import { LEVEL_BELTS, type TechniqueListItem } from '@tatamap/shared';
-import { memo, useMemo } from 'react';
+import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { scoreOf } from '../../../web/src/lib/score';
 import { keepQuotes } from '../../../web/src/lib/typography';
-import { readTechnique } from '../data/catalog';
 import { colors, display } from '../theme';
 import { Belt } from '../ui/Belt';
 import { ScoreChip } from '../ui/Score';
-import { LiveThumbnail, Thumbnail } from './Thumbnail';
+import { Preview } from './Preview';
 
 export const TechniqueCard = memo(function TechniqueCard({
   technique,
-  playing,
   onOpen,
 }: {
   technique: TechniqueListItem;
-  /** Animates the thumbnail, once the technique's steps are saved on the phone. */
-  playing: boolean;
   onOpen: (technique: TechniqueListItem) => void;
 }) {
   const { name, level, stepCount, startPosition, endPosition } = technique;
-  const steps = useMemo(
-    () => (playing ? readTechnique(technique.slug)?.steps : undefined),
-    [playing, technique.slug],
-  );
   return (
     <Pressable
       accessibilityRole="button"
@@ -32,7 +24,7 @@ export const TechniqueCard = memo(function TechniqueCard({
       style={({ pressed }) => [styles.card, pressed && { opacity: 0.8 }]}
     >
       <View>
-        {steps ? <LiveThumbnail steps={steps} /> : <Thumbnail pose={technique.preview} />}
+        <Preview technique={technique} />
         <ScoreChip score={scoreOf(technique)} />
       </View>
       <View style={styles.text}>

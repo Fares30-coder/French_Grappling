@@ -21,4 +21,6 @@ export type EmbedMessage =
   | { type: 'firstFrame' }
   | { type: 'step'; index: number }
   | ({ type: 'stats' } & FrameStatsSample)
+  /** The still image asked through `window.tatamap.snapshot`, as a data URL. */
+  | { type: 'snapshot'; key: string; url: string }
   | { type: 'error'; message: string };

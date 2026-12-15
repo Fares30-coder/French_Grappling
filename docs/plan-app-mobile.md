@@ -27,7 +27,7 @@ Démarré le 2026-12-15. Guide de démarrage : `docs/retex-pige-app-mobile.md` (
 | 4 | Prototype B : Expo + WebView du viewer, une page HTML hors ligne (`build:viewer`), bascule A/B dans l'app (vu sur un iPhone 12 le 2026-12-15) | fait | | |
 | 5 | Mesure des FPS sur un Android d'entrée de gamme et sur iPhone, ADR 0008 (iPhone fait, Android à faire) | en cours | 3, 4 | |
 | 5b | Nouveau style du site dans l'app : bleu tatami, police des titres, logo ceinture et icônes, accueil, cartes, page technique, carte (vu sur simulateur le 2026-12-15 ; à valider sur iPhone, ombres et fluidité comprises) | en cours | PR #56 mergée | |
-| 5c | Vignettes 3D dans la bibliothèque (une image par technique, créée une fois sur le téléphone puis gardée hors ligne ; remplacent les silhouettes) | à faire | 5 | |
+| 5c | Aperçus 3D dans la bibliothèque et la technique du jour, à la place des silhouettes : une image fixe par technique, dessinée une fois sur le téléphone par la page 3D intégrée, puis gardée dans le cache (hors ligne ; validé sur iPhone le 2026-12-15 : tous présents, accueil fluide). Si le moteur natif gagne, seule la prise d'image est à revoir | fait | | |
 | 6 | MVP : bibliothèque (faite), hors ligne (fait, vérifié sur simulateur), page technique, accueil, carte des positions, À propos (faits) ; reste à les essayer sur téléphone | en cours | 5 | indispensable |
 | 7 | Pub AdMob (consentement UMP, ATT) + achat « Sans pub » RevenueCat | à faire | 6 | indispensable |
 | 8 | Test fermé Google Play (14 jours, 12 testeurs) | à faire | 6 | indispensable |
