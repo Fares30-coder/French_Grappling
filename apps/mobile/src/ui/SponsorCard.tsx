@@ -3,10 +3,7 @@ import { writeToUs } from '../links';
 import { colors } from '../theme';
 import { Button } from './Button';
 
-/**
- * The site's only ad slot on phones, at the same place in the technique page. The site fills it
- * with AdSense, which apps may not use: "become a sponsor" until AdMob (plan, task 7).
- */
+/** In the ad slot when there is no ad to show (src/ads/AdSlot.tsx), as on the site. */
 export function SponsorCard() {
   return (
     <View style={{ gap: 8 }}>

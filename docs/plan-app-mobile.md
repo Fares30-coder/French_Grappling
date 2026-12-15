@@ -29,10 +29,12 @@ Démarré le 2026-12-15. Guide de démarrage : `docs/retex-pige-app-mobile.md` (
 | 5b | Nouveau style du site dans l'app : bleu tatami, police des titres, logo ceinture et icônes, accueil, cartes, page technique, carte (validé sur iPhone le 2026-12-15, ombres correctes ; le carré sombre autour des combattants n'existe que dans le simulateur iOS) | fait | PR #56 mergée | |
 | 5c | Aperçus 3D dans la bibliothèque et la technique du jour, à la place des silhouettes : une image fixe par technique, dessinée une fois sur le téléphone par la page 3D intégrée, puis gardée dans le cache (hors ligne ; validé sur iPhone le 2026-12-15 : tous présents, accueil fluide). Si le moteur natif gagne, seule la prise d'image est à revoir | fait | | |
 | 6 | MVP : bibliothèque (faite), hors ligne (fait, vérifié sur simulateur), page technique, accueil, carte des positions, À propos (faits) ; reste à les essayer sur téléphone | en cours | 5 | indispensable |
-| 7 | Pub AdMob (consentement UMP, ATT) + achat « Sans pub » RevenueCat | à faire | 6 | indispensable |
+| 7a | Version de développement (`expo-dev-client`, installée en Wi-Fi sur l'iPhone 12) et pub AdMob : une bannière 300 × 250 dans la page technique, consentement UMP puis ATT, encart sponsor sans annonce (validé sur iPhone 12 le 2026-12-15 avec les annonces de test ; reste à essayer sur Android) | fait | 6 | indispensable |
+| 7b | AdMob, côté console (Fares) : apps iOS et Android, une bannière chacune, messages RGPD et IDFA en français. Au build de release : `ADMOB_IOS_APP_ID`, `ADMOB_ANDROID_APP_ID`, `EXPO_PUBLIC_ADMOB_BANNER_IOS`, `EXPO_PUBLIC_ADMOB_BANNER_ANDROID` | à faire (Fares) | | indispensable |
+| 7c | Achat unique « Sans pub » (RevenueCat) : masque la bannière et le lien « Choix publicitaires », aucun consentement demandé ; restauration des achats | à faire | 7a | indispensable |
 | 8 | Test fermé Google Play (14 jours, 12 testeurs) | à faire | 6 | indispensable |
 | 9 | Analytics et plantages (PostHog UE, Sentry UE) | à faire | 6 | |
-| 10 | Fiches stores, confidentialité, soumission | à faire | 7, 8 | indispensable |
+| 10 | Fiches stores, confidentialité, soumission | à faire | 7a, 7b, 7c, 8 | indispensable |
 
 ## Mesures des prototypes (pour l'ADR 0008)
 
