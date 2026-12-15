@@ -1,67 +1,91 @@
-import { Canvas, useFrame } from '@react-three/fiber/native';
 import { type TechniqueDetail, techniqueDetailSchema } from '@tatamap/shared';
 import { StatusBar } from 'expo-status-bar';
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native';
-import { TechniqueScene } from '../web/src/features/viewer/TechniqueScene';
+import type { FrameStatsSample } from '../web/src/features/dev/FrameStats';
+import { NativeViewer } from './prototypes/NativeViewer';
+import type { PrototypeProps } from './prototypes/types';
+import { WebViewer } from './prototypes/WebViewer';
 
-// Prototype A (React Three Fiber native): the closed-guard scissor sweep from the public JSON.
+// Prototypes A and B side by side on the same technique, with the same measurements (ADR 0008).
 const DATA_URL = 'https://tatamap.fr/data/v1/techniques/ciseau-garde-fermee.json';
-
-/** Counts rendered frames inside the canvas and reports them once a second. */
-function FpsMeter({ onFps }: { onFps: (fps: number) => void }) {
-  const frames = useRef(0);
-  const since = useRef(performance.now());
-  useFrame(() => {
-    frames.current += 1;
-    const now = performance.now();
-    if (now - since.current >= 1000) {
-      onFps(Math.round((frames.current * 1000) / (now - since.current)));
-      frames.current = 0;
-      since.current = now;
-    }
-  });
-  return null;
-}
+const PROTOTYPES = {
+  A: { label: 'A · natif', Viewer: NativeViewer },
+  B3: { label: 'B · web ×3', Viewer: (p: PrototypeProps) => <WebViewer {...p} maxDpr={3} /> },
+  B2: { label: 'B · web ×2', Viewer: (p: PrototypeProps) => <WebViewer {...p} maxDpr={2} /> },
+};
+type PrototypeId = keyof typeof PROTOTYPES;
+const IDS = Object.keys(PROTOTYPES) as PrototypeId[];
 
 export default function App() {
   const [technique, setTechnique] = useState<TechniqueDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [prototype, setPrototype] = useState<PrototypeId>('A');
   const [stepIndex, setStepIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
-  const [fps, setFps] = useState(0);
+  const [sample, setSample] = useState<FrameStatsSample | null>(null);
+  const [firstFrameMs, setFirstFrameMs] = useState<number | null>(null);
+  const openedAt = useRef(0);
 
   useEffect(() => {
     fetch(DATA_URL)
       .then((r) => r.json())
-      .then((json) => setTechnique(techniqueDetailSchema.parse(json)))
+      .then((json) => {
+        openedAt.current = performance.now();
+        setTechnique(techniqueDetailSchema.parse(json));
+      })
       .catch((e: unknown) => setError(String(e)));
   }, []);
 
+  const open = (id: PrototypeId) => {
+    if (id === prototype) return;
+    openedAt.current = performance.now();
+    setPrototype(id);
+    setStepIndex(0);
+    setPlaying(true);
+    setSample(null);
+    setFirstFrameMs(null);
+    setError(null);
+  };
+  const onFirstFrame = useCallback(
+    () => setFirstFrameMs(Math.round(performance.now() - openedAt.current)),
+    [],
+  );
+
+  const { Viewer } = PROTOTYPES[prototype];
   const step = technique?.steps[stepIndex];
   return (
     <SafeAreaView style={styles.root}>
       <StatusBar style="light" />
-      <Text style={styles.title}>{technique?.name ?? error ?? 'Chargement…'}</Text>
+      <View style={styles.tabs}>
+        {IDS.map((id) => (
+          <Pressable
+            key={id}
+            style={[styles.tab, id === prototype && styles.tabActive]}
+            onPress={() => open(id)}
+          >
+            <Text style={styles.tabText}>{PROTOTYPES[id].label}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <Text style={styles.stats}>
+        {sample ? `${sample.fps} FPS · pire image ${sample.worstMs} ms` : 'Mesure…'}
+        {firstFrameMs !== null && ` · ouverture ${firstFrameMs} ms`}
+      </Text>
+      {error && <Text style={styles.error}>{error}</Text>}
       <View style={styles.viewer}>
         {technique && (
-          <Canvas style={{ flex: 1 }} frameloop={playing ? 'always' : 'demand'}>
-            <color attach="background" args={['#334155']} />
-            <Suspense fallback={null}>
-              <TechniqueScene
-                steps={technique.steps}
-                stepIndex={stepIndex}
-                playing={playing}
-                onStepChange={setStepIndex}
-                view="step"
-                followStepCamera
-                tatamiColor="#1f2937"
-              />
-            </Suspense>
-            <FpsMeter onFps={setFps} />
-          </Canvas>
+          <Viewer
+            key={prototype}
+            steps={technique.steps}
+            stepIndex={stepIndex}
+            playing={playing}
+            onStepChange={setStepIndex}
+            onFirstFrame={onFirstFrame}
+            onSample={setSample}
+            onError={setError}
+          />
         )}
-        <Text style={styles.fps}>{fps} FPS</Text>
       </View>
       {step && (
         <Text style={styles.step}>
@@ -77,9 +101,18 @@ export default function App() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#0b0f14' },
-  title: { color: '#f8fafc', fontSize: 18, fontWeight: '600', padding: 16 },
+  tabs: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingTop: 8 },
+  tab: {
+    flex: 1,
+    padding: 10,
+    borderRadius: 10,
+    backgroundColor: '#1f2937',
+    alignItems: 'center',
+  },
+  tabActive: { backgroundColor: '#1D9E75' },
+  stats: { color: '#5eead4', fontVariant: ['tabular-nums'], padding: 12, textAlign: 'center' },
+  error: { color: '#fca5a5', paddingHorizontal: 16 },
   viewer: { flex: 1 },
-  fps: { position: 'absolute', top: 8, right: 12, color: '#1D9E75', fontVariant: ['tabular-nums'] },
   step: { color: '#cbd5e1', fontSize: 15, paddingHorizontal: 16, paddingVertical: 12 },
   button: {
     margin: 16,
@@ -88,5 +121,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#1D9E75',
     alignItems: 'center',
   },
+  tabText: { color: '#fff', fontSize: 14, fontWeight: '600' },
   buttonText: { color: '#fff', fontSize: 16, fontWeight: '600' },
 });

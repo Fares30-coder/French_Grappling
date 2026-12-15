@@ -22,14 +22,23 @@ Démarré le 2026-12-15. Guide de démarrage : `docs/retex-pige-app-mobile.md` (
 | --- | --- | --- | --- | --- |
 | 1 | Fiche produit et plan | fait | | |
 | 2 | Réserver l'identifiant `com.tatamap.app` dans App Store Connect et la Play Console (aucune app publiée ne l'utilise au 2026-12-15) | à faire (Fares) | | indispensable |
-| 3 | Prototype A : Expo + R3F natif, le ciseau qui s’anime (données, lecture et modèle OK ; image vide sur simulateur iOS, à tester sur vrai téléphone) | en cours | | |
-| 4 | Prototype B : Expo + WebView du viewer | à faire | | |
-| 5 | Mesure des FPS sur un Android d'entrée de gamme et sur iPhone, ADR 0008 | à faire | 3, 4 | |
+| 3 | Prototype A : Expo + R3F natif, le ciseau qui s'anime (vu sur un iPhone 12 le 2026-12-15 ; l'image reste vide sur le simulateur iOS) | fait | | |
+| 4 | Prototype B : Expo + WebView du viewer, une page HTML hors ligne (`build:viewer`), bascule A/B dans l'app (vu sur un iPhone 12 le 2026-12-15) | fait | | |
+| 5 | Mesure des FPS sur un Android d'entrée de gamme et sur iPhone, ADR 0008 (iPhone fait, Android à faire) | en cours | 3, 4 | |
 | 6 | MVP : bibliothèque, page technique, hors ligne (JSON + glb versionnés), favoris | à faire | 5 | indispensable |
 | 7 | Pub AdMob (consentement UMP, ATT) + achat « Sans pub » RevenueCat | à faire | 6 | indispensable |
 | 8 | Test fermé Google Play (14 jours, 12 testeurs) | à faire | 6 | indispensable |
 | 9 | Analytics et plantages (PostHog UE, Sentry UE) | à faire | 6 | |
 | 10 | Fiches stores, confidentialité, soumission | à faire | 7, 8 | indispensable |
+
+## Mesures des prototypes (pour l'ADR 0008)
+
+Ciseau garde fermée, Expo Go en mode développement (la page web de B est déjà optimisée, le code de A non).
+
+| Appareil | A natif (×3) | B web ×3 | B web ×2 (résolution du site) |
+| --- | --- | --- | --- |
+| iPhone 12, 2026-12-15 | 60 FPS | 43 FPS | 60 FPS, pire image 21 ms |
+| Android d'entrée de gamme | à mesurer | à mesurer | à mesurer |
 
 ## On ne fait pas
 
