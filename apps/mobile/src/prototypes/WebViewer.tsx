@@ -2,10 +2,12 @@ import { useAssets } from 'expo-asset';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { WebView } from 'react-native-webview';
 import type { EmbedMessage, EmbedState } from '../../../web/src/features/dev/embed-protocol';
-import { PHONE_SCENE } from '../../../web/src/features/viewer/theme';
+import { PHONE_FRAMING_MARGIN } from '../../../web/src/features/viewer/theme';
 import type { PrototypeProps } from './types';
 
-/** Prototype B: the web viewer in a WebView, loaded from one offline HTML file (`build:viewer`). */
+const CENTERED = [0, 0] as const;
+
+/** Prototype B: the web viewer in a WebView, loaded from one offline HTML file (`build:viewer`). Transparent: put the mat's color behind it. */
 export function WebViewer({
   maxDpr,
   steps,
@@ -17,7 +19,14 @@ export function WebViewer({
   onFirstFrame,
   onSample,
   onError,
-}: PrototypeProps & { maxDpr: number }) {
+  framingMargin = PHONE_FRAMING_MARGIN,
+  offset = CENTERED,
+}: PrototypeProps & {
+  maxDpr: number;
+  framingMargin?: number;
+  /** Where the fighters sit, off the centre (TechniqueScene). Keep it constant. */
+  offset?: readonly [number, number];
+}) {
   const [assets, assetError] = useAssets([require('../../assets/generated/viewer.html')]);
   const webView = useRef<WebView<object>>(null);
   const [ready, setReady] = useState(false);
@@ -36,8 +45,8 @@ export function WebViewer({
     set({ stepIndex });
   }, [ready, stepIndex, set]);
   useEffect(() => {
-    if (ready) set({ playing, speed, cameraKey, maxDpr });
-  }, [ready, playing, speed, cameraKey, maxDpr, set]);
+    if (ready) set({ playing, speed, cameraKey, maxDpr, framingMargin, offset });
+  }, [ready, playing, speed, cameraKey, maxDpr, framingMargin, offset, set]);
   // Last: the page starts drawing when it gets the steps, with everything else already set.
   useEffect(() => {
     if (ready) set({ steps });
@@ -55,7 +64,7 @@ export function WebViewer({
       allowFileAccess
       scrollEnabled={false}
       bounces={false}
-      style={{ flex: 1, backgroundColor: PHONE_SCENE.background }}
+      style={{ flex: 1, backgroundColor: 'transparent' }}
       // iOS may kill the page in the background: start it again, it gets its state back on 'ready'.
       onContentProcessDidTerminate={() => {
         setReady(false);

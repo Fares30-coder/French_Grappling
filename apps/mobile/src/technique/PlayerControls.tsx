@@ -105,8 +105,8 @@ export function PlayerControls({
             <View
               style={[
                 styles.segment,
-                i < stepIndex && { backgroundColor: colors.ink },
-                i === stepIndex && { backgroundColor: colors.accent },
+                i < stepIndex && { backgroundColor: colors.inkFaint },
+                i === stepIndex && { backgroundColor: colors.brand },
               ]}
             />
           </Pressable>

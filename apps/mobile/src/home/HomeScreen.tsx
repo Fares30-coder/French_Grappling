@@ -1,143 +1,110 @@
 import { useIsFocused } from '@react-navigation/native';
-import type { TechniqueDetail } from '@tatamap/shared';
-import { useEffect, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { techniqueOfDay } from '../../../web/src/features/home/technique-of-day';
 import { byStartPosition } from '../../../web/src/features/library/by-position';
-import { loadTechnique, useCatalog } from '../data/catalog';
+import { keepQuotes } from '../../../web/src/lib/typography';
+import { useCatalog } from '../data/catalog';
 import { openLink, SITE_URL, writeToUs } from '../links';
 import type { TabProps } from '../navigation';
-import { WebViewer } from '../prototypes/WebViewer';
-import { colors } from '../theme';
-import { Button } from '../ui/Button';
-import { FightersLegend } from '../ui/FightersLegend';
+import { colors, display } from '../theme';
 import { plural } from '../ui/plural';
-import { RouteLine } from '../ui/RouteLine';
 import { useReducedMotion } from '../ui/use-reduced-motion';
+import { Hero } from './Hero';
+import { TechniqueOfDay } from './TechniqueOfDay';
 
-/** Technique playing in the demo. */
-const DEMO_TECHNIQUE_SLUG = 'ciseau-garde-fermee';
-
-const ignore = () => {};
-
-/** A technique looping in 3D. Touches go through it: a drag scrolls the page, a tap opens it. */
-function Demo({ onOpen }: { onOpen: (slug: string, name: string) => void }) {
-  const focused = useIsFocused();
-  const reducedMotion = useReducedMotion();
-  // Asked again when the catalog gets further: at the first launch, the network may come late.
-  const { status } = useCatalog();
-  const [technique, setTechnique] = useState<TechniqueDetail | null>(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `status` is the retry trigger
-  useEffect(() => {
-    if (!technique) loadTechnique(DEMO_TECHNIQUE_SLUG).then(setTechnique, ignore);
-  }, [technique, status]);
-
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={technique ? `Voir ${technique.name}` : 'Démonstration'}
-      disabled={!technique}
-      onPress={() => technique && onOpen(technique.slug, technique.name)}
-      style={{ gap: 12 }}
-    >
-      <View style={styles.demo}>
-        {focused && technique && (
-          <WebViewer
-            maxDpr={2}
-            steps={technique.steps}
-            stepIndex={0}
-            playing={!reducedMotion}
-            speed={1}
-            cameraKey={0}
-            onStepChange={ignore}
-            onFirstFrame={ignore}
-            onSample={ignore}
-            onError={ignore}
-          />
-        )}
-        <View style={styles.legend}>
-          <FightersLegend />
-        </View>
-      </View>
-      {technique && (
-        <View style={{ gap: 6 }}>
-          <Text style={styles.demoName}>{technique.name}</Text>
-          <RouteLine from={technique.startPosition.name} to={technique.endPosition?.name} />
-        </View>
-      )}
-    </Pressable>
-  );
-}
+const MIN_HERO_HEIGHT = 540;
 
 export function HomeScreen({ navigation }: TabProps<'Home'>) {
   const { techniques } = useCatalog();
+  const groups = useMemo(() => byStartPosition(techniques ?? []), [techniques]);
+  const ofDay = techniques && techniqueOfDay(techniques, new Date());
   const open = (slug: string, name: string) => navigation.navigate('Technique', { slug, name });
+
+  const focused = useIsFocused();
+  const reducedMotion = useReducedMotion();
+  // The first screen fills the space between the two bars. Only what is on screen moves.
+  const [height, setHeight] = useState(0);
+  const heroHeight = Math.max(height, MIN_HERO_HEIGHT);
+  const [pastHero, setPastHero] = useState(false);
+
   return (
-    <ScrollView contentContainerStyle={styles.page}>
-      <View style={{ gap: 16 }}>
-        <Text accessibilityRole="header" style={styles.hero}>
-          Le jiu-jitsu brésilien en 3D, expliqué en français
-        </Text>
-        <Text style={styles.lead}>
-          {techniques ? plural(techniques.length, 'technique') : 'Des techniques'} décomposées étape
-          par étape, à regarder sous tous les angles, et la carte des positions qui les relie.
-        </Text>
-        <View style={styles.actions}>
-          <Button
-            label="Ouvrir la bibliothèque"
-            primary
-            onPress={() => navigation.navigate('Library')}
-          />
-          <Button label="Voir la carte" onPress={() => navigation.navigate('Map')} />
-        </View>
-      </View>
+    <ScrollView
+      onLayout={(e) => setHeight(e.nativeEvent.layout.height)}
+      scrollEventThrottle={100}
+      onScroll={(e) => setPastHero(e.nativeEvent.contentOffset.y > heroHeight * 0.8)}
+    >
+      {height > 0 && (
+        <Hero
+          groups={groups}
+          count={techniques?.length}
+          height={heroHeight}
+          mounted={focused}
+          playing={!pastHero && !reducedMotion}
+          onOpen={open}
+          onLibrary={() => navigation.navigate('Library')}
+        />
+      )}
 
-      <Demo onOpen={open} />
-
-      {techniques && (
-        <View style={styles.start}>
+      {groups.length > 0 && (
+        <View>
           <Text accessibilityRole="header" style={styles.heading}>
             Par où commencer
           </Text>
-          {byStartPosition(techniques).map((group) => (
+          {groups.map((group) => (
             <View key={group.slug} style={styles.group}>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={`${group.name}, ${plural(group.techniques.length, 'technique')}`}
                 onPress={() => navigation.navigate('Library', { position: group.slug })}
-                style={styles.groupHeader}
+                style={({ pressed }) => pressed && { opacity: 0.6 }}
               >
                 <Text style={styles.groupName}>{group.name}</Text>
-                <Text style={styles.muted}>{plural(group.techniques.length, 'technique')}</Text>
               </Pressable>
-              {group.techniques.map(({ slug, name, endPosition }) => (
-                <Pressable
-                  key={slug}
-                  accessibilityRole="button"
-                  onPress={() => open(slug, name)}
-                  style={({ pressed }) => [styles.technique, pressed && { opacity: 0.6 }]}
-                >
-                  <Text style={styles.techniqueName}>{name}</Text>
-                  <Text
-                    style={{ color: endPosition ? colors.accentBright : colors.opponentBright }}
+              <View>
+                {group.techniques.map(({ slug, name, endPosition }) => (
+                  <Pressable
+                    key={slug}
+                    accessibilityRole="button"
+                    onPress={() => open(slug, name)}
+                    style={({ pressed }) => [
+                      styles.technique,
+                      pressed && { backgroundColor: colors.field },
+                    ]}
                   >
-                    {endPosition?.name ?? 'soumission'}
-                  </Text>
-                </Pressable>
-              ))}
+                    <Text style={styles.techniqueName}>{keepQuotes(name)}</Text>
+                    <Text style={styles.techniqueEnd}>{endPosition?.name ?? 'Soumission'}</Text>
+                  </Pressable>
+                ))}
+              </View>
             </View>
           ))}
         </View>
       )}
 
-      <View style={{ gap: 12 }}>
-        <Text accessibilityRole="header" style={styles.groupName}>
-          Tu donnes des cours ?
+      {ofDay && (
+        <TechniqueOfDay
+          technique={ofDay}
+          playing={focused && pastHero && !reducedMotion}
+          onOpen={open}
+        />
+      )}
+
+      <View style={styles.clubs}>
+        <Text accessibilityRole="header" style={styles.clubsTitle}>
+          Tu donnes des cours{' '}?
         </Text>
-        <Text style={styles.text}>
+        <Text style={styles.clubsText}>
           Projette une technique sur l'écran du dojo, mets-la en pause sur chaque étape, puis envoie
           le lien à tes élèves pour qu'ils la revoient chez eux.
         </Text>
-        <Button label="Écris-nous" onPress={() => writeToUs()} />
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => writeToUs()}
+          style={({ pressed }) => [styles.clubsButton, pressed && { opacity: 0.8 }]}
+        >
+          <Text style={styles.clubsButtonText}>Nous écrire</Text>
+        </Pressable>
       </View>
 
       <View style={styles.footer}>
@@ -167,40 +134,53 @@ function FooterLink({ label, onPress }: { label: string; onPress: () => void }) 
 }
 
 const styles = StyleSheet.create({
-  page: { padding: 16, paddingTop: 24, paddingBottom: 32, gap: 40 },
-  hero: { color: colors.ink, fontSize: 38, lineHeight: 41, fontWeight: '900' },
-  lead: { color: colors.inkMuted, fontSize: 17, lineHeight: 26 },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  demo: {
-    aspectRatio: 4 / 3,
-    borderRadius: 6,
-    overflow: 'hidden',
-    backgroundColor: colors.surfaceSunken,
-    pointerEvents: 'none',
+  heading: {
+    color: colors.ink,
+    ...display(56),
+    paddingHorizontal: 16,
+    paddingTop: 56,
+    paddingBottom: 28,
   },
-  legend: { position: 'absolute', top: 10, left: 14 },
-  demoName: { color: colors.ink, fontSize: 18, fontWeight: '700' },
-  start: { borderTopWidth: 2, borderColor: colors.ink, paddingTop: 18 },
-  heading: { color: colors.ink, fontSize: 28, fontWeight: '800', marginBottom: 4 },
-  group: { paddingVertical: 14, borderBottomWidth: 1, borderColor: colors.line },
-  groupHeader: {
-    minHeight: 44,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-  },
-  groupName: { color: colors.ink, fontSize: 22, fontWeight: '800' },
-  muted: { color: colors.inkMuted, fontSize: 14 },
-  technique: {
-    minHeight: 44,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+  group: {
     gap: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 28,
+    borderTopWidth: 1,
+    borderColor: colors.lineStrong,
   },
-  techniqueName: { color: colors.ink, fontSize: 16, flexShrink: 1 },
-  text: { color: colors.inkMuted, fontSize: 16, lineHeight: 25 },
-  footer: { borderTopWidth: 1, borderColor: colors.line, paddingTop: 12 },
+  groupName: { color: colors.ink, ...display(60) },
+  technique: {
+    minHeight: 52,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 20,
+    marginHorizontal: -12,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 6,
+  },
+  techniqueName: { color: colors.ink, fontSize: 18, fontWeight: '700', flexShrink: 1 },
+  techniqueEnd: { color: colors.inkMuted, fontSize: 16 },
+  clubs: {
+    gap: 24,
+    marginTop: 6,
+    paddingHorizontal: 16,
+    paddingVertical: 40,
+    backgroundColor: colors.brand,
+  },
+  clubsTitle: { color: colors.onBrand, ...display(56) },
+  clubsText: { color: colors.onBrand, fontSize: 18, lineHeight: 28 },
+  clubsButton: {
+    minHeight: 48,
+    justifyContent: 'center',
+    alignSelf: 'flex-start',
+    paddingHorizontal: 24,
+    borderRadius: 24,
+    backgroundColor: colors.onBrand,
+  },
+  clubsButtonText: { color: colors.brand, fontSize: 16, fontWeight: '700' },
+  footer: { padding: 16, paddingBottom: 32 },
   footerLink: { minHeight: 44, justifyContent: 'center' },
+  muted: { color: colors.inkMuted, fontSize: 14 },
 });

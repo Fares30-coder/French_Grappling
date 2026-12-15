@@ -18,7 +18,7 @@ function singleHtml(): Plugin {
         source: `<!doctype html>
 <html lang="fr"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<style>html,body,#root{margin:0;height:100%;overflow:hidden;background:#121517;touch-action:none}</style>
+<style>html,body,#root{margin:0;height:100%;overflow:hidden;background:transparent;touch-action:none}</style>
 </head><body><div id="root"></div><script>${js}</script></body></html>`,
       });
     },

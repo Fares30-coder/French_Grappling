@@ -9,18 +9,18 @@ describe('scoreOf', () => {
       kind: 'points',
       points: 2,
       label: 'Renversement',
-      next: 'position tenue 3 s',
+      next: 'position tenue 3\u00a0s',
     });
     expect(scoreOf({ category: 'sweep', endPosition: end('montee') })).toMatchObject({
       points: 2,
-      next: 'puis +4 en montée (chaque position tenue 3 s)',
+      next: 'puis +4 en montée (chaque position tenue 3\u00a0s)',
     });
   });
 
   it('scores taking the back 4, whatever the category', () => {
     expect(scoreOf({ category: 'sweep', endPosition: end('dos') })).toMatchObject({
       points: 4,
-      next: 'avec les deux crochets, tenus 3 s',
+      next: 'avec les deux crochets, tenus 3\u00a0s',
     });
   });
 

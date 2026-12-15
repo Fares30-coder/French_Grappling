@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { twoLines } from '../../lib/typography';
 import { useMediaQuery } from '../../lib/use-media-query';
 import { useOnScreen } from '../../lib/use-on-screen';
 import type { PositionGroup } from '../library/by-position';
@@ -13,9 +14,6 @@ const TechniqueViewer = lazy(() =>
 
 const OFFSET_WIDE = [0.06, 0.01] as const;
 const OFFSET_TALL = [0, -0.04] as const;
-
-/** "Garde fermée" -> two lines, "Demi-garde" -> "Demi-" and "garde". */
-const twoLines = (name: string): string[] => name.split(/\s+|(?<=-)/).slice(0, 2);
 
 const focusRing =
   'focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-current';

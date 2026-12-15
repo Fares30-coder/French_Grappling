@@ -23,7 +23,7 @@ import {
 } from '../../../web/src/features/map/graph-layout';
 import { refreshCatalog, useCatalog } from '../data/catalog';
 import type { TabProps } from '../navigation';
-import { colors } from '../theme';
+import { colors, display } from '../theme';
 import { Button } from '../ui/Button';
 import { plural } from '../ui/plural';
 
@@ -105,7 +105,7 @@ function NodeButton({
   top: `${number}%`;
   size: `${number}%`;
 }) {
-  const filled = node.role === 'top';
+  const color = node.role === 'top' ? colors.field : colors.fieldInk;
   const role = POSITION_ROLE_LABELS_FR[node.role].toLowerCase();
   return (
     <Pressable
@@ -116,23 +116,16 @@ function NodeButton({
       style={[
         styles.node,
         { left, top, width: size },
-        filled && { backgroundColor: colors.accent },
-        node.role === 'neutral' && { borderStyle: 'dashed' },
-        selected && { borderColor: colors.ink },
+        node.role === 'top' && { backgroundColor: colors.fieldInk },
+        selected && styles.nodeSelected,
         dim && { opacity: 0.7 },
       ]}
     >
-      <Text
-        style={[styles.nodeName, filled && { color: colors.onAccent }]}
-        adjustsFontSizeToFit
-        numberOfLines={2}
-      >
+      <Text style={[styles.nodeName, { color }]} adjustsFontSizeToFit numberOfLines={2}>
         {node.name}
       </Text>
       {node.submissions.length > 0 && (
-        <Text style={[styles.nodeSubs, filled && { color: colors.onAccent }]}>
-          {node.submissions.length} soum.
-        </Text>
+        <Text style={{ color, fontSize: 10 }}>{node.submissions.length} soum.</Text>
       )}
     </Pressable>
   );
@@ -232,7 +225,7 @@ export function MapScreen({ navigation, route }: TabProps<'Map'>) {
             <Text style={styles.muted}>Tu es dessous</Text>
           </View>
           <View style={styles.legendItem}>
-            <View style={[styles.dot, { backgroundColor: colors.accent }]} />
+            <View style={[styles.dot, { backgroundColor: colors.fieldInk }]} />
             <Text style={styles.muted}>Tu es dessus</Text>
           </View>
           <View style={styles.legendItem}>
@@ -240,7 +233,7 @@ export function MapScreen({ navigation, route }: TabProps<'Map'>) {
             <Text style={styles.muted}>Renversement ou prise du dos</Text>
           </View>
           <View style={styles.legendItem}>
-            <Text style={{ color: colors.opponentSoft, fontSize: 13 }}>soum.</Text>
+            <Text style={{ color: colors.ink, fontSize: 13 }}>soum.</Text>
             <Text style={styles.muted}>Soumissions depuis la position</Text>
           </View>
         </View>
@@ -309,18 +302,21 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 4,
     borderRadius: 999,
-    borderWidth: 3,
-    borderColor: colors.accent,
-    backgroundColor: colors.surfaceSunken,
+    backgroundColor: colors.field,
   },
-  nodeName: { color: colors.ink, fontSize: 12, fontWeight: '700', textAlign: 'center' },
-  nodeSubs: { color: colors.opponentSoft, fontSize: 10 },
+  nodeSelected: {
+    outlineWidth: 4,
+    outlineOffset: 4,
+    outlineColor: colors.brand,
+    outlineStyle: 'solid',
+  },
+  nodeName: { ...display(15), textAlign: 'center' },
   legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 20, rowGap: 8 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  dot: { width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: colors.accent },
+  dot: { width: 14, height: 14, borderRadius: 7, backgroundColor: colors.field },
   dash: { width: 20, height: 2, backgroundColor: EDGE },
   panel: { gap: 18, borderTopWidth: 2, borderColor: colors.ink, paddingTop: 18 },
-  title: { color: colors.ink, fontSize: 26, fontWeight: '800' },
+  title: { color: colors.ink, ...display(36) },
   linksTitle: { color: colors.ink, fontSize: 15, fontWeight: '700', marginBottom: 8 },
   link: { gap: 3, paddingVertical: 12, borderTopWidth: 1, borderColor: colors.line },
   linkName: { color: colors.ink, fontSize: 16, fontWeight: '700' },

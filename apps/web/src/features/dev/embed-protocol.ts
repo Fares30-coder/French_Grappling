@@ -11,6 +11,9 @@ export type EmbedState = {
   cameraKey: number;
   /** Pixel ratio cap (the site uses 2). Full device ratio = as many pixels as the native canvas. */
   maxDpr: number;
+  /** Same as the scene's props: how close, and where the fighters sit. */
+  framingMargin: number;
+  offset: readonly [number, number];
 };
 /** Page -> app, JSON through `ReactNativeWebView.postMessage`. */
 export type EmbedMessage =
