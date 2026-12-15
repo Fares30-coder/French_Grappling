@@ -3,17 +3,24 @@
 import './embed-model';
 
 import { Canvas } from '@react-three/fiber';
+import type { CurrentPose } from '@tatamap/shared';
 import { Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { DOJO_CANVAS } from '../viewer/Dojo';
 import { TechniqueScene } from '../viewer/TechniqueScene';
 import { PHONE_FRAMING_MARGIN } from '../viewer/theme';
+import { requestSnapshot, useSnapshot } from '../viewer/thumbnail-store';
+import { SnapshotRenderer } from '../viewer/thumbnails';
 import type { EmbedMessage, EmbedState } from './embed-protocol';
 import { FrameStats } from './FrameStats';
 
 declare global {
   interface Window {
-    tatamap?: { set: (patch: Partial<EmbedState>) => void };
+    tatamap?: {
+      set: (patch: Partial<EmbedState>) => void;
+      /** Draws a technique's still image, answered by a 'snapshot' message. */
+      snapshot: (key: string, pose: CurrentPose) => void;
+    };
     ReactNativeWebView?: { postMessage: (data: string) => void };
   }
 }
@@ -26,7 +33,19 @@ window.addEventListener('unhandledrejection', (e) =>
   send({ type: 'error', message: String(e.reason) }),
 );
 
+/** Cards are as wide as the phone: sharper than on the site. */
+const SNAPSHOT_DPR = 1.5;
+
+function Snapshot({ snapshotKey }: { snapshotKey: string }) {
+  const url = useSnapshot(snapshotKey);
+  useEffect(() => {
+    if (url) send({ type: 'snapshot', key: snapshotKey, url });
+  }, [url, snapshotKey]);
+  return <SnapshotRenderer dpr={SNAPSHOT_DPR} />;
+}
+
 function Embed() {
+  const [snapshotKey, setSnapshotKey] = useState<string | null>(null);
   const [state, setState] = useState<EmbedState>({
     steps: [],
     stepIndex: 0,
@@ -38,9 +57,16 @@ function Embed() {
     offset: [0, 0],
   });
   useEffect(() => {
-    window.tatamap = { set: (patch) => setState((s) => ({ ...s, ...patch })) };
+    window.tatamap = {
+      set: (patch) => setState((s) => ({ ...s, ...patch })),
+      snapshot: (key, pose) => {
+        requestSnapshot(key, pose);
+        setSnapshotKey(key);
+      },
+    };
     send({ type: 'ready' });
   }, []);
+  if (snapshotKey) return <Snapshot snapshotKey={snapshotKey} />;
   if (state.steps.length === 0) return null;
   return (
     // Transparent, like the site's pages: the app paints the mat's color, and may print text on it.

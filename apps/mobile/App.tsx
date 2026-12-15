@@ -9,6 +9,7 @@ import { AboutScreen } from './src/about/AboutScreen';
 import { refreshCatalog } from './src/data/catalog';
 import { HomeScreen } from './src/home/HomeScreen';
 import { LibraryScreen } from './src/library/LibraryScreen';
+import { PreviewRenderer } from './src/library/PreviewRenderer';
 import { MapScreen } from './src/map/MapScreen';
 import type { Screens, Tabs } from './src/navigation';
 import { TechniqueScreen } from './src/technique/TechniqueScreen';
@@ -69,6 +70,8 @@ export default function App() {
   if (!fontLoaded && !fontError) return null;
   return (
     <NavigationContainer theme={theme}>
+      {/* First, so under the screens. */}
+      <PreviewRenderer />
       <StatusBar style="light" />
       <Stack.Navigator
         screenOptions={{ headerBackButtonDisplayMode: 'minimal', headerTitleStyle: titleStyle }}

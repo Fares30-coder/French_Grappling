@@ -1,6 +1,7 @@
 import { Canvas, useFrame } from '@react-three/fiber';
 import { type CurrentPose, DEFAULT_TRANSITION_MS } from '@tatamap/shared';
 import { useCallback, useMemo, useRef, useState } from 'react';
+import { headroomShift } from './camera';
 import { DOJO_CANVAS } from './Dojo';
 import { TechniqueScene, type ViewerStep } from './TechniqueScene';
 import { setSnapshot, usePendingSnapshot } from './thumbnail-store';
@@ -16,8 +17,12 @@ const SNAPSHOT_WIDTH = 720;
 const SNAPSHOT_HEIGHT = 450;
 const FRAMING_MARGIN = 0.92;
 
+/** Moves the fighters down when a standing one's head would be cut. */
+const offsetOf = (pose: CurrentPose) =>
+  [0, headroomShift(pose, SNAPSHOT_WIDTH / SNAPSHOT_HEIGHT, FRAMING_MARGIN)] as const;
+
 /** Renders the queued stills, one per mount, then unmounts (freeing its WebGL context). */
-export function SnapshotRenderer() {
+export function SnapshotRenderer({ dpr = 1 }: { dpr?: number }) {
   const pending = usePendingSnapshot();
   if (!pending) return null;
   return (
@@ -32,7 +37,7 @@ export function SnapshotRenderer() {
         pointerEvents: 'none',
       }}
     >
-      <Canvas dpr={1} frameloop="always" {...DOJO_CANVAS}>
+      <Canvas dpr={dpr} frameloop="always" {...DOJO_CANVAS}>
         {/* Keyed: a fresh scene and capture for each image. */}
         <Still
           key={pending.key}
@@ -57,6 +62,7 @@ function Still({ pose, onCapture }: { pose: CurrentPose; onCapture: (url: string
         playing={false}
         interactive={false}
         framingMargin={FRAMING_MARGIN}
+        offset={offsetOf(pose)}
         onFightersSettled={onSettled}
         dojo
       />
@@ -87,6 +93,7 @@ export function LiveThumbnail({ steps }: { steps: ReadonlyArray<ViewerStep> }) {
         playing
         interactive={false}
         framingMargin={FRAMING_MARGIN}
+        offset={steps[0] && offsetOf(steps[0].pose)}
         dojo
       />
     </Canvas>

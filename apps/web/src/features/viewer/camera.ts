@@ -1,4 +1,4 @@
-import { type CameraHint, DEFAULT_CAMERA } from '@tatamap/shared';
+import { type CameraHint, type CurrentPose, DEFAULT_CAMERA } from '@tatamap/shared';
 
 /** 'step': perspective, camera hint of the step (or DEFAULT_CAMERA).
  *  'front' | 'side' | 'top': orthographic axis views (looking along -z, -x, -y) centred on the target. */
@@ -77,4 +77,30 @@ export function fitStepCamera(position: Vec3, target: Vec3, aspect: number, marg
     target[1] + (position[1] - target[1]) * factor,
     target[2] + (position[2] - target[2]) * factor,
   ];
+}
+
+/** Vertical field of view of the 'step' camera, in degrees. */
+export const STEP_FOV = 40;
+/** Head radius and a little air above it, in cm. */
+const HEADROOM_CM = 22;
+
+/**
+ * How far down to move a still (fraction of its height, as the scene's `offset`) so that no head
+ * is cut at the top; 0 when both already fit. `aspect` and `margin`: those of fitStepCamera.
+ */
+export function headroomShift(pose: CurrentPose, aspect: number, margin: number): number {
+  const { position, target } = pose.camera ?? DEFAULT_CAMERA;
+  const [px, py, pz] = fitStepCamera(position, target, aspect, margin);
+  const look = [target[0] - px, target[1] - py, target[2] - pz] as const;
+  const length = Math.hypot(...look) || 1;
+  const [fx, fy, fz] = [look[0] / length, look[1] / length, look[2] / length];
+  const cosPitch = Math.hypot(fx, fz) || 1;
+  const halfHeight = Math.tan((STEP_FOV * Math.PI) / 360);
+  const tops = [pose.fighters.me.head, pose.fighters.opponent.head].map(([x, y, z]) => {
+    const v = [x - px, y + HEADROOM_CM - py, z - pz] as const;
+    const depth = Math.max(v[0] * fx + v[1] * fy + v[2] * fz, 1);
+    // Height on screen: -1 (bottom) to 1 (top).
+    return (v[1] - depth * fy) / cosPitch / (depth * halfHeight);
+  });
+  return Math.max(0, Math.max(...tops) - 1) / 2;
 }

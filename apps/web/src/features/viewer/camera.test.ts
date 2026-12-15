@@ -1,6 +1,6 @@
-import { type CameraHint, DEFAULT_CAMERA } from '@tatamap/shared';
+import { type CameraHint, DEFAULT_CAMERA, STARTER_POSE } from '@tatamap/shared';
 import { describe, expect, it } from 'vitest';
-import { fitStepCamera, frameCamera, REFERENCE_ASPECT, type Vec3 } from './camera';
+import { fitStepCamera, frameCamera, headroomShift, REFERENCE_ASPECT, type Vec3 } from './camera';
 
 const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const cross = (a: Vec3, b: Vec3): Vec3 => [
@@ -82,5 +82,25 @@ describe('fitStepCamera', () => {
     const narrow = fitStepCamera(position, target, REFERENCE_ASPECT / 2);
     expect(narrow[0]).toBeCloseTo(200);
     expect(narrow[1]).toBeCloseTo(150);
+  });
+});
+
+describe('headroomShift', () => {
+  // Level camera, 300 cm away: it sees 109 cm above its target.
+  const withHeadAt = (y: number) => {
+    const pose = structuredClone(STARTER_POSE);
+    pose.camera = { position: [0, 60, 300], target: [0, 60, 0] };
+    pose.fighters.me.head = [0, 40, 0];
+    pose.fighters.opponent.head = [0, y, 0];
+    return pose;
+  };
+
+  it('leaves a scene whose heads fit where it is', () => {
+    expect(headroomShift(withHeadAt(140), REFERENCE_ASPECT, 1)).toBe(0);
+  });
+
+  it('moves a standing fighter down by what sticks out', () => {
+    // 170 + 22 of headroom = 132 cm above the target, 22.8 too many out of 218.4 visible.
+    expect(headroomShift(withHeadAt(170), REFERENCE_ASPECT, 1)).toBeCloseTo(0.104, 3);
   });
 });

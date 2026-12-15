@@ -82,13 +82,7 @@ export function HomeScreen({ navigation }: TabProps<'Home'>) {
         </View>
       )}
 
-      {ofDay && (
-        <TechniqueOfDay
-          technique={ofDay}
-          playing={focused && pastHero && !reducedMotion}
-          onOpen={open}
-        />
-      )}
+      {ofDay && <TechniqueOfDay technique={ofDay} onOpen={open} />}
 
       <View style={styles.clubs}>
         <Text accessibilityRole="header" style={styles.clubsTitle}>
