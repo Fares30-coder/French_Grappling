@@ -2,8 +2,8 @@ import { DEFAULT_TRANSITION_MS, type TechniqueListItem } from '@tatamap/shared';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { scoreOf } from '../../lib/score';
+import { keepQuotes } from '../../lib/typography';
 import { Belt } from '../../ui/Belt';
-import { RouteLine } from '../../ui/RouteLine';
 import { ScoreChip } from '../../ui/Score';
 import { useTechnique } from '../techniques/use-technique';
 import { requestSnapshot, useSnapshot } from '../viewer/thumbnail-store';
@@ -46,9 +46,6 @@ function useCardPlaying(ref: React.RefObject<HTMLElement | null>) {
   return { playing, handlers };
 }
 
-/** Same color as the stills (PUBLIC_SCENE.thumbnail), shown until the image is ready. */
-const thumbBackground = 'relative overflow-hidden bg-[#16201e]';
-
 /** A library card. The 3D thumbnail loads after the text. */
 export function TechniqueCard({ technique }: { technique: TechniqueListItem }) {
   const ref = useRef<HTMLAnchorElement>(null);
@@ -72,9 +69,9 @@ export function TechniqueCard({ technique }: { technique: TechniqueListItem }) {
       ref={ref}
       to={`/techniques/${technique.slug}`}
       {...handlers}
-      className="group flex w-full flex-col gap-3 rounded-md text-ink no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-bright"
+      className="group flex w-full flex-col overflow-hidden rounded-md bg-field text-field-ink no-underline focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand"
     >
-      <div className={`${thumbBackground} aspect-[16/10] rounded-md`}>
+      <div className="relative aspect-[16/10] mask-b-from-80%">
         {snapshot && (
           <img src={snapshot} alt="" className="absolute inset-0 size-full object-cover" />
         )}
@@ -87,12 +84,11 @@ export function TechniqueCard({ technique }: { technique: TechniqueListItem }) {
         )}
         <ScoreChip score={scoreOf(technique)} />
       </div>
-      <div className="flex flex-col gap-1.5">
-        <span className="text-[17px] leading-tight font-bold group-hover:underline">
-          {technique.name}
+      <div className="flex flex-1 flex-col justify-between gap-4 p-4 pt-1 md:p-5 md:pt-1">
+        <span className="font-display text-[30px] leading-[0.95] group-hover:underline group-hover:decoration-3 group-hover:underline-offset-4">
+          {keepQuotes(technique.name)}
         </span>
-        <RouteLine from={technique.startPosition.name} to={technique.endPosition?.name} />
-        <span className="flex items-center gap-4 text-[13px] text-ink-muted">
+        <span className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm font-medium">
           <Belt level={technique.level} />
           <span>{technique.stepCount} étapes</span>
         </span>

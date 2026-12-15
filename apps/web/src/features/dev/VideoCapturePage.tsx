@@ -3,7 +3,7 @@ import { contentTechniqueSchema } from '@tatamap/shared';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { type Object3D, PerspectiveCamera, type SkinnedMesh } from 'three';
 import { TechniqueViewer, type ViewerStep } from '../viewer/TechniqueViewer';
-import { PUBLIC_SCENE } from '../viewer/theme';
+import { VIDEO_BACKGROUND } from '../viewer/theme';
 
 /**
  * DEV ONLY (the route is not registered in production builds). Renders the real TechniqueViewer
@@ -160,7 +160,7 @@ export function VideoCapturePage() {
         width: WIDTH_PX,
         height: HEIGHT_PX,
         overflow: 'hidden',
-        background: PUBLIC_SCENE.background,
+        background: VIDEO_BACKGROUND,
       }}
     >
       <TechniqueViewer
@@ -169,8 +169,7 @@ export function VideoCapturePage() {
         stepIndex={0}
         playing={false}
         interactive={false}
-        background={PUBLIC_SCENE.background}
-        tatamiColor={PUBLIC_SCENE.tatami}
+        dojo
         {...(request ? { timeMs: request.timeMs } : {})}
       >
         {request && (

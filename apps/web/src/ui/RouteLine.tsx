@@ -6,6 +6,8 @@ type RouteLineProps = {
   /** End position; absent for a submission, which ends on the opponent's color. */
   to?: ReactNode;
   size?: 'sm' | 'lg';
+  /** 'field': in the ink of the colored mat it sits on. */
+  tone?: 'fighter' | 'field';
   className?: string;
 };
 
@@ -13,9 +15,15 @@ type RouteLineProps = {
  * A technique drawn as a path on the map: "Garde fermée ━━━● Montée". Green when it leads to a
  * position (me), orange when it ends in a submission (the opponent taps).
  */
-export function RouteLine({ from, to, size = 'sm', className = '' }: RouteLineProps) {
+export function RouteLine({
+  from,
+  to,
+  size = 'sm',
+  tone = 'fighter',
+  className = '',
+}: RouteLineProps) {
   const submission = to === undefined || to === null;
-  const color = submission ? 'bg-opponent' : 'bg-accent';
+  const color = tone === 'field' ? 'bg-current' : submission ? 'bg-opponent' : 'bg-accent';
   const large = size === 'lg';
   return (
     <span

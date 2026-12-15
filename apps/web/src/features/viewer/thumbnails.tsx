@@ -1,8 +1,8 @@
 import { Canvas, useFrame } from '@react-three/fiber';
 import { DEFAULT_TRANSITION_MS } from '@tatamap/shared';
 import { Fragment, useRef } from 'react';
+import { DOJO_CANVAS } from './Dojo';
 import { TechniqueScene, type ViewerStep } from './TechniqueScene';
-import { PUBLIC_SCENE } from './theme';
 import { setSnapshot, usePendingSnapshot } from './thumbnail-store';
 
 // Lazy-loaded by the library: three.js stays out of the first paint.
@@ -12,9 +12,9 @@ import { setSnapshot, usePendingSnapshot } from './thumbnail-store';
 // and only the playing card mounts a live canvas inside itself.
 
 /** Size of the still images: the cards' 16:10 frame. */
-const SNAPSHOT_WIDTH = 480;
-const SNAPSHOT_HEIGHT = 300;
-const FRAMING_MARGIN = 1.15;
+const SNAPSHOT_WIDTH = 720;
+const SNAPSHOT_HEIGHT = 450;
+const FRAMING_MARGIN = 0.92;
 
 /** Renders the queued stills, one per mount, then unmounts (freeing its WebGL context). */
 export function SnapshotRenderer() {
@@ -32,8 +32,7 @@ export function SnapshotRenderer() {
         pointerEvents: 'none',
       }}
     >
-      <Canvas dpr={1} frameloop="always">
-        <color attach="background" args={[PUBLIC_SCENE.thumbnail]} />
+      <Canvas dpr={1} frameloop="always" {...DOJO_CANVAS}>
         {/* Keyed: a fresh scene and capture for each image. */}
         <Fragment key={pending.key}>
           <TechniqueScene
@@ -42,7 +41,7 @@ export function SnapshotRenderer() {
             playing={false}
             interactive={false}
             framingMargin={FRAMING_MARGIN}
-            tatamiColor={PUBLIC_SCENE.tatami}
+            dojo
           />
           <Capture onCapture={(url) => setSnapshot(pending.key, url)} />
         </Fragment>
@@ -66,15 +65,14 @@ function Capture({ onCapture }: { onCapture: (url: string) => void }) {
 /** The playing card's own small live canvas, same framing and colors as its still image. */
 export function LiveThumbnail({ steps }: { steps: ReadonlyArray<ViewerStep> }) {
   return (
-    <Canvas aria-hidden="true" dpr={[1, 2]} frameloop="always">
-      <color attach="background" args={[PUBLIC_SCENE.thumbnail]} />
+    <Canvas aria-hidden="true" dpr={[1, 2]} frameloop="always" {...DOJO_CANVAS}>
       <TechniqueScene
         steps={steps}
         stepIndex={0}
         playing
         interactive={false}
         framingMargin={FRAMING_MARGIN}
-        tatamiColor={PUBLIC_SCENE.tatami}
+        dojo
       />
     </Canvas>
   );

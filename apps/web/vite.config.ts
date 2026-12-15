@@ -2,7 +2,13 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 
-const apiProxy = { '/api': process.env.API_PROXY_TARGET ?? 'http://127.0.0.1:3000' };
+const apiProxy = {
+  '/api': process.env.API_PROXY_TARGET ?? 'http://127.0.0.1:3000',
+  // VITE_DATA_SOURCE=static DATA_PROXY_TARGET=https://tatamap.fr: front only, no API or database.
+  ...(process.env.DATA_PROXY_TARGET
+    ? { '/data': { target: process.env.DATA_PROXY_TARGET, changeOrigin: true } }
+    : {}),
+};
 
 /**
  * When VITE_ADSENSE_CLIENT is set at build time: emits `ads.txt` (required by AdSense) and adds the

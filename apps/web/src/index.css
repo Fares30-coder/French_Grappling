@@ -4,7 +4,7 @@
 
 /*
  * Design tokens of the public site (dark only): neutral graphite, color reserved for meaning
- * (green = me, orange = the opponent). Redesign of 2026-12-14 (canvas "Tatamap : refonte").
+ * (green = me, orange = the opponent, blue = the mat). Redesign of 2026-12-14 (canvas "Tatamap : refonte").
  * Usable as Tailwind utilities: bg-ground, text-ink-muted, border-line...
  * The admin keeps the default light palette (slate).
  */
@@ -30,7 +30,16 @@
   --color-ink-muted: #a3aca9;
   --color-ink-faint: #8e9895;
 
-  /* `me` and the brand accent. Text on a filled accent uses on-accent (AA contrast). */
+  /* The one color of the site: the blue of the mat. The rest is graphite and off-white. */
+  --color-field: #334b78;
+  --color-field-ink: #ebe7db;
+
+  /* Actions and what is selected: off-white. */
+  --color-brand: #ebe7db;
+  --color-brand-bright: #f8f6ef;
+  --color-on-brand: #1c1f21;
+
+  /* `me`, and what is won (points, a better position). Text on it uses on-accent (AA contrast). */
   --color-accent: #1d9e75;
   --color-accent-bright: #3cc596;
   --color-accent-soft: #7bddb9;
@@ -43,6 +52,16 @@
   --color-opponent-bright: #ee8460;
   --color-opponent-soft: #f3a383;
   --color-opponent-tint: #3a2119;
+}
+
+/* The home page's opening scene: the first screen, under the top bar and above the phone tab bar. */
+:root {
+  --hero-height: max(calc(100svh - 64px - 76px), 640px);
+}
+@media (min-width: 768px) {
+  :root {
+    --hero-height: clamp(560px, calc(100svh - 72px), 1000px);
+  }
 }
 
 /* Condensed display cut of Archivo, for titles. */

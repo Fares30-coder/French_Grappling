@@ -21,8 +21,13 @@ import {
   useRef,
   useState,
 } from 'react';
-import { OrthographicCamera as OrthographicCameraImpl, Vector3 } from 'three';
+import {
+  OrthographicCamera as OrthographicCameraImpl,
+  PerspectiveCamera as PerspectiveCameraImpl,
+  Vector3,
+} from 'three';
 import { type CameraFrame, fitStepCamera, frameCamera, type ViewPreset } from './camera';
+import { Dojo } from './Dojo';
 import { FighterMesh, type FighterMeshHandle } from './FighterMesh';
 import { shouldReapplyPose } from './reapply';
 import { Tatami } from './Tatami';
@@ -72,8 +77,15 @@ export type TechniqueSceneProps = {
   /** Editor: translucent "onion skin" pose (e.g. previous step). Not pickable. */
   ghostPose?: CurrentPose | null;
 
-  /** Mat color (default: the editor's light grey). */
-  tatamiColor?: string;
+  /** Public pages: transparent mat, shadows and rim lights (its canvas takes DOJO_CANVAS). */
+  dojo?: boolean;
+  /** Mouse wheel and pinch zoom (default true). Off where the page must scroll over the scene. */
+  zoomable?: boolean;
+  /**
+   * Where the fighters sit, as a fraction of the viewport off its centre ([0.2, 0] = to the
+   * right, [0, 0.2] = lower), to leave room for text. The rotation stays centred on them.
+   */
+  offset?: readonly [number, number];
 
   /** Extra 3D content rendered inside the scene (TransformControls, camera capture...). */
   children?: ReactNode;
@@ -105,7 +117,9 @@ export function TechniqueScene({
   onJointPointerDown,
   selectedJoint = null,
   ghostPose = null,
-  tatamiColor,
+  dojo = false,
+  zoomable = true,
+  offset,
   children,
 }: TechniqueSceneProps) {
   const meRef = useRef<FighterMeshHandle>(null);
@@ -276,6 +290,15 @@ export function TechniqueScene({
     invalidate();
   }, [camera, controls, view, cameraKey, isOrthoView, interactive, invalidate]);
 
+  const [offsetX, offsetY] = offset ?? [0, 0];
+  useLayoutEffect(() => {
+    if (!(camera instanceof PerspectiveCameraImpl)) return;
+    const { width, height } = size;
+    if (offsetX === 0 && offsetY === 0) camera.clearViewOffset();
+    else camera.setViewOffset(width, height, -offsetX * width, -offsetY * height, width, height);
+    invalidate();
+  }, [camera, size, offsetX, offsetY, invalidate]);
+
   // Follow the step cameras: glide (exponential damping) towards the shown step's framing and
   // keep rendering until there. Works paused too: a step change invalidates a first frame.
   const desired = useMemo(() => new Vector3(), []);
@@ -302,9 +325,15 @@ export function TechniqueScene({
       ) : (
         <PerspectiveCamera makeDefault fov={40} near={1} far={5000} />
       )}
-      <ambientLight intensity={0.7} />
-      <directionalLight position={[200, 400, 300]} intensity={1.6} />
-      <Tatami {...(tatamiColor ? { color: tatamiColor } : {})} />
+      {dojo ? (
+        <Dojo />
+      ) : (
+        <>
+          <ambientLight intensity={0.7} />
+          <directionalLight position={[200, 400, 300]} intensity={1.6} />
+          <Tatami />
+        </>
+      )}
       <FighterMesh
         fighter="me"
         ref={meRef}
@@ -329,6 +358,8 @@ export function TechniqueScene({
           makeDefault
           // Orthographic axis views only pan and zoom.
           enableRotate={!isOrthoView}
+          enableZoom={zoomable}
+          enablePan={zoomable}
           onStart={() => {
             userMovedRef.current = true;
           }}

@@ -5,7 +5,7 @@ import { AdRail } from '../ads/AdRail';
 import { isActive, NAV_ITEMS } from './nav';
 
 const focusRing =
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-bright';
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand';
 
 /** Top bar: the name and the sections, on tablets and computers (phones get the tab bar). */
 function TopBar({ pathname }: { pathname: string }) {
@@ -29,7 +29,7 @@ function TopBar({ pathname }: { pathname: string }) {
                   aria-current={active ? 'page' : undefined}
                   className={`flex items-center text-base no-underline ${focusRing} ${
                     active
-                      ? 'font-bold text-ink shadow-[inset_0_-3px_0_var(--color-ink)]'
+                      ? 'font-bold text-ink shadow-[inset_0_-3px_0_var(--color-brand)]'
                       : 'text-ink-muted hover:text-ink'
                   }`}
                 >
@@ -58,7 +58,7 @@ function TabBar({ pathname }: { pathname: string }) {
             to={item.to}
             aria-current={active ? 'page' : undefined}
             className={`flex min-h-13 flex-1 flex-col items-center justify-center gap-1 rounded-md text-xs no-underline ${focusRing} ${
-              active ? 'bg-surface font-bold text-ink' : 'text-ink-muted'
+              active ? 'bg-surface font-bold text-brand' : 'text-ink-muted'
             }`}
           >
             {item.icon}
@@ -79,7 +79,7 @@ export function PublicLayout() {
     <div className="flex min-h-dvh flex-col overflow-x-clip bg-ground font-sans text-ink antialiased">
       <a
         href="#contenu"
-        className="sr-only z-30 rounded-md bg-accent px-4 py-2 font-bold text-on-accent focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        className="sr-only z-30 rounded-md bg-brand px-4 py-2 font-bold text-on-brand focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
         Aller au contenu
       </a>
