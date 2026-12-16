@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
+import { useNoAds } from '../purchases/purchases';
 import { colors } from '../theme';
 import { SponsorCard } from '../ui/SponsorCard';
 import { admob, startAds } from './ads';
@@ -16,18 +17,21 @@ const unitId = admob && bannerUnitId(__DEV__, admob.TestIds.BANNER, RELEASE_ID);
  * The app's only ad, in the flow of the technique page like the site's: an AdMob banner, or
  * "become a sponsor" when there is none (refused, offline, nothing to show). The frame has the
  * banner's size from the start: the text around never moves under a finger.
+ * Nothing at all for someone who bought "no ads", and no consent form before knowing it.
  */
 export function AdSlot() {
+  const { status } = useNoAds();
   const [state, setState] = useState<'waiting' | 'ready' | 'none'>(unitId ? 'waiting' : 'none');
   useEffect(() => {
-    if (!unitId) return;
+    if (!unitId || status !== 'free') return;
     let mounted = true;
     void startAds().then((ok) => mounted && setState(ok ? 'ready' : 'none'));
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [status]);
 
+  if (status === 'owned' || (status === 'unknown' && state === 'none')) return null;
   if (state === 'none' || !admob || !unitId) return <SponsorCard />;
   const { BannerAd, BannerAdSize } = admob;
   return (

@@ -15,6 +15,7 @@ Démarré le 2026-12-15. Guide de démarrage : `docs/retex-pige-app-mobile.md` (
 - 2026-12-15 : **prototype comparatif** Expo + React Three Fiber natif contre Expo + WebView du viewer web, FPS mesurés sur un Android d'entrée de gamme, puis ADR 0008 (stack mobile).
 - 2026-12-15 : **pub et achat unique « Sans pub » dès la v1** (business plan : 4,99 €, RevenueCat, aucun abonnement). Pub = bannière ou encart seulement : la règle « pas de pop-ups » du site s'applique à l'app tant qu'un ADR ne la remplace pas.
 - 2026-12-15 : **mêmes fonctions que tatamap.fr pour l'instant** : accueil, bibliothèque, page technique, carte des positions, À propos. Les favoris sont reportés, la carte entre dans le MVP. Seul ajout : le hors ligne.
+- 2026-12-15 : **SDK RevenueCat 11, pas 12** : la version 12 n'est plus publiée sur CocoaPods (dépôt en lecture seule depuis le 2026-12-02), qu'Expo utilise encore. À revoir quand Expo passera à Swift Package Manager.
 - Code dans le monorepo : `apps/mobile` (réutilise `@tatamap/shared`, `rig.ts`, `fighter.v3.glb`). Données lues depuis `/data/v1/*.json` (ADR 0006), comme le site.
 
 ## Tâches
@@ -31,10 +32,11 @@ Démarré le 2026-12-15. Guide de démarrage : `docs/retex-pige-app-mobile.md` (
 | 6 | MVP : bibliothèque (faite), hors ligne (fait, vérifié sur simulateur), page technique, accueil, carte des positions, À propos (faits) ; reste à les essayer sur téléphone | en cours | 5 | indispensable |
 | 7a | Version de développement (`expo-dev-client`, installée en Wi-Fi sur l'iPhone 12) et pub AdMob : une bannière 300 × 250 dans la page technique, consentement UMP puis ATT, encart sponsor sans annonce (validé sur iPhone 12 le 2026-12-15 avec les annonces de test ; reste à essayer sur Android) | fait | 6 | indispensable |
 | 7b | AdMob, côté console (Fares) : apps iOS et Android, une bannière chacune, messages RGPD et IDFA en français. Au build de release : `ADMOB_IOS_APP_ID`, `ADMOB_ANDROID_APP_ID`, `EXPO_PUBLIC_ADMOB_BANNER_IOS`, `EXPO_PUBLIC_ADMOB_BANNER_ANDROID` | à faire (Fares) | | indispensable |
-| 7c | Achat unique « Sans pub » (RevenueCat) : masque la bannière et le lien « Choix publicitaires », aucun consentement demandé ; restauration des achats | à faire | 7a | indispensable |
+| 7c | Achat unique « Sans pub » (RevenueCat, 4,99 € confirmé le 2026-12-15) : bouton en bas de l'accueil avec le prix du store, « Restaurer mes achats » ; un acheteur n'a ni bannière, ni encart sponsor, ni « Choix publicitaires », ni demande de consentement. Essayé sur iPhone 12 le 2026-12-16 avec le Test Store : achat enregistré, et reconnu au redémarrage avec RevenueCat injoignable ; affichage avant et après l'achat validé. La restauration reste à essayer en sandbox (7d), et l'achat sur Android | fait | 7a | indispensable |
+| 7d | Achat « Sans pub », côté stores (Fares) : produit non consommable à 4,99 € dans App Store Connect et la Play Console, apps iOS et Android ajoutées au projet RevenueCat « Tatamap » et reliées au droit `no_ads` et au paquet `$rc_lifetime` de l'offre `default`, puis essai en sandbox (achat et restauration). Au build de release : `EXPO_PUBLIC_REVENUECAT_IOS`, `EXPO_PUBLIC_REVENUECAT_ANDROID`. En développement : `EXPO_PUBLIC_REVENUECAT_TEST` (clé du Test Store) dans `apps/mobile/.env.local` | à faire (Fares) | 2, 7c | indispensable |
 | 8 | Test fermé Google Play (14 jours, 12 testeurs) | à faire | 6 | indispensable |
 | 9 | Analytics et plantages (PostHog UE, Sentry UE) | à faire | 6 | |
-| 10 | Fiches stores, confidentialité, soumission | à faire | 7a, 7b, 7c, 8 | indispensable |
+| 10 | Fiches stores, confidentialité (y déclarer AdMob et RevenueCat), soumission | à faire | 7a, 7b, 7c, 7d, 8 | indispensable |
 
 ## Mesures des prototypes (pour l'ADR 0008)
 
