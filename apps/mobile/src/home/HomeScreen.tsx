@@ -8,10 +8,12 @@ import { admob, changeAdChoices } from '../ads/ads';
 import { useCatalog } from '../data/catalog';
 import { openLink, SITE_URL, writeToUs } from '../links';
 import type { TabProps } from '../navigation';
+import { useNoAds } from '../purchases/purchases';
 import { colors, display } from '../theme';
 import { plural } from '../ui/plural';
 import { useReducedMotion } from '../ui/use-reduced-motion';
 import { Hero } from './Hero';
+import { RemoveAds } from './RemoveAds';
 import { TechniqueOfDay } from './TechniqueOfDay';
 
 const MIN_HERO_HEIGHT = 540;
@@ -22,6 +24,7 @@ export function HomeScreen({ navigation }: TabProps<'Home'>) {
   const ofDay = techniques && techniqueOfDay(techniques, new Date());
   const open = (slug: string, name: string) => navigation.navigate('Technique', { slug, name });
 
+  const { status } = useNoAds();
   const focused = useIsFocused();
   const reducedMotion = useReducedMotion();
   // The first screen fills the space between the two bars. Only what is on screen moves.
@@ -103,6 +106,7 @@ export function HomeScreen({ navigation }: TabProps<'Home'>) {
       </View>
 
       <View style={styles.footer}>
+        <RemoveAds />
         <FooterLink label="À propos" onPress={() => navigation.navigate('About')} />
         <FooterLink
           label="Mentions légales"
@@ -112,7 +116,9 @@ export function HomeScreen({ navigation }: TabProps<'Home'>) {
           label="Confidentialité"
           onPress={() => openLink(`${SITE_URL}/confidentialite`)}
         />
-        {admob && <FooterLink label="Choix publicitaires" onPress={() => void changeAdChoices()} />}
+        {admob && status === 'free' && (
+          <FooterLink label="Choix publicitaires" onPress={() => void changeAdChoices()} />
+        )}
         <Text style={styles.muted}>
           © {new Date().getFullYear()} Tatamap, créé par Fares Haouari
         </Text>
