@@ -1,11 +1,12 @@
 import { useIsFocused } from '@react-navigation/native';
 import type { TechniqueDetail } from '@tatamap/shared';
-import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { loadTechnique } from '../data/catalog';
 import { shareTechnique } from '../links';
 import type { ScreenProps } from '../navigation';
+import { stats } from '../stats';
 import { colors } from '../theme';
 import { Button } from '../ui/Button';
 import { FightersLegend } from '../ui/FightersLegend';
@@ -34,6 +35,12 @@ export function TechniqueScreen({ route, navigation }: ScreenProps<'Technique'>)
     loadTechnique(slug).then(setTechnique, () => setLoadFailed(true));
   }, [slug]);
   useEffect(load, [load]);
+
+  const loaded = technique !== null;
+  useEffect(() => {
+    if (loaded) stats.techniqueViewed(slug);
+  }, [loaded, slug]);
+  const completed = useRef(false);
 
   useLayoutEffect(() => {
     navigation.setOptions({ headerShown: !fullscreen, gestureEnabled: !fullscreen });
@@ -71,6 +78,14 @@ export function TechniqueScreen({ route, navigation }: ScreenProps<'Technique'>)
     setPlaying(false);
     setStepIndex(index);
   };
+  // Only called by the playback, never when a step is picked by hand.
+  const onStepPlayed = (index: number) => {
+    setStepIndex(index);
+    if (index !== technique.steps.length - 1 || completed.current) return;
+    // Once per visit, however many times the animation is replayed.
+    completed.current = true;
+    stats.animationCompleted(slug);
+  };
   const step = technique.steps[stepIndex];
 
   return (
@@ -91,7 +106,7 @@ export function TechniqueScreen({ route, navigation }: ScreenProps<'Technique'>)
             playing,
             speed,
             cameraKey,
-            onStepChange: setStepIndex,
+            onStepChange: onStepPlayed,
             onError: setViewerError,
           })}
         <View style={styles.legend}>
