@@ -5,6 +5,7 @@ import { ABOUT_TITLE } from '@tatamap/shared';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { AppState } from 'react-native';
 import { AboutScreen } from './src/about/AboutScreen';
 import { refreshCatalog } from './src/data/catalog';
 import { HomeScreen } from './src/home/HomeScreen';
@@ -12,6 +13,7 @@ import { LibraryScreen } from './src/library/LibraryScreen';
 import { PreviewRenderer } from './src/library/PreviewRenderer';
 import { MapScreen } from './src/map/MapScreen';
 import type { Screens, Tabs } from './src/navigation';
+import { stats } from './src/stats';
 import { TechniqueScreen } from './src/technique/TechniqueScreen';
 import { colors, DISPLAY_FONT, display } from './src/theme';
 import { Wordmark } from './src/ui/Logo';
@@ -66,6 +68,12 @@ export default function App() {
   });
   useEffect(() => {
     void refreshCatalog();
+    stats.opened();
+    // The app can stay in memory for days: coming back to it counts as opening it.
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') stats.opened();
+    });
+    return () => subscription.remove();
   }, []);
   if (!fontLoaded && !fontError) return null;
   return (
