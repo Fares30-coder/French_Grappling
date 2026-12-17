@@ -111,9 +111,9 @@ export function legalNoticeSections(legal: LegalIdentity): ReadonlyArray<LegalSe
 
 export const PRIVACY_TITLE = 'Politique de confidentialité';
 export const PRIVACY_LEAD =
-  'Tatamap collecte le strict minimum : pas de compte, pas de base de données en ligne, pas de statistiques, pas de traceur de notre part.';
+  "Tatamap collecte le strict minimum, sur le site comme dans l'application : pas de compte, pas de nom ni d'adresse e-mail demandés. Le site n'a pas de statistiques ; l'application compte quelques actions de façon anonyme, et tu peux le refuser.";
 export const PRIVACY_DESCRIPTION =
-  'Les données traitées par Tatamap, la publicité Google AdSense, les cookies, le consentement et tes droits.';
+  "Les données traitées par le site et l'application Tatamap : statistiques, publicité, achats, consentement et tes droits.";
 
 /** `adsense`: the build carries an AdSense client, so ads do show (they only may otherwise). */
 export function privacySections(
@@ -145,7 +145,7 @@ export function privacySections(
               ` Pour servir le site et le protéger (sécurité, lutte contre les abus), ${HOST.name} traite l'adresse IP, la date, la page demandée et des informations techniques sur le navigateur, pendant une durée limitée fixée par l'hébergeur. Base légale : intérêt légitime (sécurité du service).`,
             ],
             [
-              strong('Aucun autre traceur.'),
+              strong('Aucun autre traceur sur le site.'),
               " Pas d'outil de statistiques, pas de pixel publicitaire de notre part, pas de réseau social intégré.",
             ],
           ],
@@ -156,7 +156,7 @@ export function privacySections(
       ],
     },
     {
-      title: 'Publicité (Google AdSense)',
+      title: 'Publicité sur le site (Google AdSense)',
       blocks: [
         p(
           `Une colonne de publicité ${adsense ? "s'affiche" : "peut s'afficher"} à droite des pages sur ordinateur, et un encart dans les pages techniques sur mobile et tablette. Ils sont fournis par Google AdSense. Google est alors destinataire de données de ta navigation (adresse IP, identifiants publicitaires, informations sur ton navigateur) et peut déposer ou lire des cookies pour choisir et mesurer les annonces. Ces traitements ne se font qu'avec ton accord : à ta première visite, le gestionnaire de consentement de Google (conforme au cadre TCF) te demande de les accepter ou de les refuser. Tu peux modifier ton choix à tout moment depuis ce même gestionnaire, et en savoir plus sur `,
@@ -168,11 +168,61 @@ export function privacySections(
         ),
       ],
     },
+    // The mobile app (apps/mobile). Keep in step with its code: src/stats, src/ads, src/purchases.
+    {
+      title: "L'application mobile : ce qui reste sur ton téléphone",
+      blocks: [
+        p(
+          "L'application garde sur ton téléphone les techniques, leurs aperçus et tes réglages, pour fonctionner hors ligne. La désinstaller les efface du téléphone. Elle télécharge les techniques depuis tatamap.fr : les journaux techniques décrits plus haut s'appliquent donc aussi à elle.",
+        ),
+      ],
+    },
+    {
+      title: "L'application mobile : statistiques anonymes",
+      blocks: [
+        p(
+          "Pour savoir ce qui sert et améliorer l'application, nous comptons les ouvertures (une fois par jour au plus), le retour sept jours après la première ouverture, les techniques vues et les animations regardées jusqu'au bout. Chaque envoi contient aussi l'heure arrondie, la version de l'application et le système (iOS ou Android).",
+        ),
+        p(
+          "Nous n'envoyons ni nom, ni adresse e-mail, ni identifiant de ton téléphone, et l'adresse IP n'est pas enregistrée avec ces statistiques. La date de ta première ouverture reste sur ton téléphone.",
+        ),
+        // One year: the retention of PostHog's free plan. A paid plan keeps events longer.
+        p(
+          "Ces statistiques sont hébergées dans l'Union européenne par PostHog, notre sous-traitant, et conservées un an avant d'être supprimées. Base légale : intérêt légitime (mesurer l'usage et améliorer l'application).",
+        ),
+        p(
+          strong('Pour refuser :'),
+          " ouvre « À propos », puis désactive « Statistiques anonymes ». Plus rien n'est envoyé, et ce qui attendait de l'être est effacé. Comme rien ne relie ces statistiques à toi, nous ne pouvons pas retrouver celles déjà envoyées.",
+        ),
+      ],
+    },
+    {
+      title: "L'application mobile : publicité (Google AdMob)",
+      blocks: [
+        p(
+          "La page d'une technique peut afficher une publicité fournie par Google AdMob. Google peut alors traiter ton adresse IP, l'identifiant publicitaire de ton téléphone et des informations sur l'appareil, pour choisir les annonces, les mesurer et lutter contre la fraude.",
+        ),
+        p(
+          "Avant la première annonce, le formulaire de Google te demande ton accord. Sur iPhone, Apple peut aussi te demander si tu autorises le suivi. Si tu refuses, les annonces éventuelles ne sont pas personnalisées. Tu peux changer d'avis avec « Choix publicitaires » dans l'application. Si tu as acheté « Sans pub », aucune annonce n'est demandée.",
+        ),
+      ],
+    },
+    {
+      title: "L'application mobile : achat « Sans pub »",
+      blocks: [
+        p(
+          "Le paiement est géré par l'App Store ou Google Play : nous ne voyons jamais tes données bancaires. Pour vérifier et restaurer l'achat, notre sous-traitant RevenueCat, établi aux États-Unis, crée un identifiant aléatoire pour ton installation, même sans achat. Il traite aussi l'historique de cet achat et des informations techniques, dont l'adresse IP lors de la connexion.",
+        ),
+        p(
+          "Ces données sont gardées tant qu'elles sont nécessaires pour reconnaître ton achat. Base légale : exécution du contrat pour l'achat, intérêt légitime pour le reste. Pour demander leur effacement, écris-nous avec le numéro de commande de ton reçu ; l'achat pourrait alors devoir être restauré depuis le store.",
+        ),
+      ],
+    },
     {
       title: 'Hébergement, transferts hors Union européenne et conservation',
       blocks: [
         p(
-          `Le site est hébergé par ${HOST.name}, société établie aux États-Unis, qui le diffuse depuis des serveurs situés dans de nombreux pays. Les transferts de données qui en résultent (adresse IP et journaux techniques) reposent sur le cadre de protection des données UE-États-Unis (Data Privacy Framework) lorsque le destinataire y adhère, ou à défaut sur les clauses contractuelles types de la Commission européenne ; il en va de même pour Google (voir ci-dessus). Les durées de conservation des journaux sont celles fixées par ces prestataires. Le site ne dépose lui-même aucun cookie.`,
+          `Le site est hébergé par ${HOST.name}, société établie aux États-Unis, qui le diffuse depuis des serveurs situés dans de nombreux pays. Les transferts de données qui en résultent (adresse IP et journaux techniques) reposent sur le cadre de protection des données UE-États-Unis (Data Privacy Framework) lorsque le destinataire y adhère, ou à défaut sur les clauses contractuelles types de la Commission européenne ; il en va de même pour Google et, pour l'application, RevenueCat (voir ci-dessus). Les durées de conservation des journaux sont celles fixées par ces prestataires. Le site ne dépose lui-même aucun cookie.`,
         ),
       ],
     },
