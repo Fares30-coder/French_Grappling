@@ -31,7 +31,12 @@ module.exports = ({ config }) => ({
       'expo-build-properties',
       {
         android: {
-          extraProguardRules: '-keep class com.google.android.gms.internal.consent_sdk.** { *; }',
+          extraProguardRules: [
+            '-keep class com.google.android.gms.internal.consent_sdk.** { *; }',
+            // WorkManager (brought by AdMob) creates its Room database by reflection. Room 2.2.5 keeps
+            // the class but not its constructor: without this, the release app crashes at launch.
+            '-keep class * extends androidx.room.RoomDatabase { <init>(); }',
+          ].join('\n'),
         },
       },
     ],
