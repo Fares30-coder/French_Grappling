@@ -38,6 +38,7 @@
     "build:viewer": "pnpm --filter @tatamap/web exec vite build -c vite.embed.config.ts",
     "start": "pnpm build:viewer && expo start",
     "android": "pnpm build:viewer && expo run:android",
+    "build:android": "scripts/build-android.sh",
     "ios": "pnpm build:viewer && expo run:ios",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"

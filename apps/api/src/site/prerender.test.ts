@@ -124,8 +124,8 @@ describe('prerenderPages', () => {
     expect(notice).toContain('<a href="/confidentialite">politique de confidentialité</a>');
 
     const privacy = pages().get('confidentialite.html') ?? '';
-    expect(privacy).toContain('<h2>Publicité (Google AdSense)</h2>');
-    expect(privacy).toContain('<strong>Aucun autre traceur.</strong>');
+    expect(privacy).toContain('<h2>Publicité sur le site (Google AdSense)</h2>');
+    expect(privacy).toContain('<strong>Aucun autre traceur sur le site.</strong>');
     expect(privacy).toContain('en écrivant à contact@example.org.');
     expect(privacy).toContain('Une colonne de publicité s&#39;affiche');
     expect(pages(false).get('confidentialite.html')).toContain('peut s&#39;afficher');

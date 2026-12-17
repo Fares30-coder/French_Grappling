@@ -6,7 +6,8 @@ import { createNoAds, type Sdk, storeKey } from './no-ads';
 // Written in full: Metro replaces these names by their values at build time.
 const key = storeKey(
   __DEV__,
-  process.env.EXPO_PUBLIC_REVENUECAT_TEST,
+  // Not even present in a release's code.
+  __DEV__ ? process.env.EXPO_PUBLIC_REVENUECAT_TEST : undefined,
   Platform.select({
     ios: process.env.EXPO_PUBLIC_REVENUECAT_IOS,
     android: process.env.EXPO_PUBLIC_REVENUECAT_ANDROID,
