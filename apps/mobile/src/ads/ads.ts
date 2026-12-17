@@ -1,5 +1,6 @@
 import { isRunningInExpoGo } from 'expo';
-import { Alert } from 'react-native';
+import { Alert, Platform } from 'react-native';
+import { bannerUnitId } from './unit-id';
 
 type AdsModule = typeof import('react-native-google-mobile-ads');
 
@@ -7,6 +8,14 @@ type AdsModule = typeof import('react-native-google-mobile-ads');
 export const admob: AdsModule | null = isRunningInExpoGo()
   ? null
   : (require('react-native-google-mobile-ads') as AdsModule);
+
+// Written in full: Metro replaces these names by their values at build time.
+const RELEASE_ID = Platform.select({
+  ios: process.env.EXPO_PUBLIC_ADMOB_BANNER_IOS,
+  android: process.env.EXPO_PUBLIC_ADMOB_BANNER_ANDROID,
+});
+/** This build's banner, or null when it can't show any ad. */
+export const unitId = admob && bannerUnitId(__DEV__, admob.TestIds.BANNER, RELEASE_ID);
 
 async function start(ads: AdsModule): Promise<boolean> {
   const { AdsConsent, AdsConsentDebugGeography, MaxAdContentRating } = ads;
