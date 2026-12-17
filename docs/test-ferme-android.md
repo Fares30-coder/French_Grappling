@@ -33,7 +33,9 @@ security add-generic-password -a "$USER" -s tatamap-upload-key -w
 pnpm --filter @tatamap/mobile build:android
 ```
 
-Le fichier à envoyer est `apps/mobile/android/app/build/outputs/bundle/release/app-release.aab`. Le build est découpé en étapes pour tenir sur un Mac de 8 Go : prévoir 5 Go libres et de 10 min à 1 h 15, Mac branché et applications fermées. **Allé au bout le 2026-12-17** avec une clé jetable : fichier de 44 Mo, arm64 et ARM 32 bits, signature valide, bibliothèques 64 bits alignées sur 16 Ko, clé de test RevenueCat absente. Refait et vérifié le même jour avec la vraie clé (`versionCode` 1), copie dans `~/.tatamap/`. Si le build s'arrête faute de place, le reprendre avec `pnpm --filter @tatamap/mobile build:android --resume`. Cette version n'a pas encore été lancée sur un téléphone. Avant chaque nouvel envoi, augmenter `versionCode` dans `apps/mobile/app.json`.
+Le fichier à envoyer est `apps/mobile/android/app/build/outputs/bundle/release/app-release.aab`. Le build est découpé en étapes pour tenir sur un Mac de 8 Go : prévoir 5 Go libres et de 10 min à 1 h 15, Mac branché et applications fermées. **Allé au bout le 2026-12-17** avec une clé jetable : fichier de 44 Mo, arm64 et ARM 32 bits, signature valide, bibliothèques 64 bits alignées sur 16 Ko, clé de test RevenueCat absente. Refait et vérifié le même jour avec la vraie clé (`versionCode` 1), copie dans `~/.tatamap/`. Si le build s'arrête faute de place, le reprendre avec `pnpm --filter @tatamap/mobile build:android --resume`. Avant chaque nouvel envoi, augmenter `versionCode` dans `apps/mobile/app.json`.
+
+**Toujours lancer la version signée avant de l'envoyer** : l'optimiseur de code (R8) ne tourne pas en développement. Au premier essai, le 2026-12-17, elle plantait au lancement (constructeur de la base de WorkManager supprimé) ; corrigé par une règle dans `app.config.js`, build refait et vérifié, copie dans `~/.tatamap/`. Essayée ensuite sur l'émulateur : 3D, rotation, hors ligne (15 sur 15), lien de confidentialité et statistiques bons. Pour installer un `.aab` sur l'émulateur : [`bundletool`](https://github.com/google/bundletool/releases) (`build-apks --connected-device`, puis `install-apks`), signé avec la clé de debug : essai local seulement, ne jamais distribuer ce fichier. Cet essai ne valide ni la signature finale ni l'achat : refaire un essai depuis la piste de test du Play Store.
 
 Un premier build sans les identifiants AdMob et RevenueCat est possible : l'app affiche alors l'encart « Devenir sponsor » et pas de bouton d'achat. Cela permet de lancer les 14 jours sans attendre les tâches 7b et 7d.
 
@@ -48,7 +50,7 @@ Un premier build sans les identifiants AdMob et RevenueCat est possible : l'app 
    - Classification du contenu : questionnaire à remplir ; sport de combat, sans sang ni arme
    - Identifiant publicitaire : oui, pour la publicité
    - Sécurité des données : tableau ci-dessous
-3. **Fiche du store** : icône 512 × 512, bannière 1024 × 500, au moins 2 captures de téléphone, description courte (80 caractères) et longue.
+3. **Fiche du store** : tout est prêt dans `content/marketing/play-store/` (dépôt privé) : `fiche.md`, icône 512 × 512, bannière 1024 × 500, 5 captures 1080 × 1920 (Google refuse plus allongé que 2:1).
 4. **Tests > Test fermé** : créer la piste, choisir les pays (France, Belgique, Suisse, Luxembourg, Canada), ajouter la liste d'adresses Gmail ou un groupe Google, envoyer le fichier `.aab`, accepter Play App Signing.
 5. Envoyer le lien d'inscription aux testeurs, puis vérifier chaque semaine que 12 au moins sont toujours inscrits.
 6. Après le premier envoi : créer le produit « Sans pub » à 4,99 € (tâche 7d), et ajouter ton adresse aux [testeurs de licence](https://support.google.com/googleplay/android-developer/answer/6062777?hl=fr). **Un testeur absent de cette liste paierait pour de vrai.**
@@ -87,9 +89,9 @@ Il faut un téléphone Android et un compte Google. Pistes : ton club d'abord, p
 
 **Avant le test fermé**
 
-- Politique de confidentialité : texte de l'app écrit dans `packages/shared/src/legal.ts` le 2026-12-17. Elle doit être **en ligne** sur tatamap.fr/confidentialite (PR mergée et déployée) avant l'envoi. L'app y renvoie déjà, en bas de l'accueil.
+- Politique de confidentialité : texte de l'app écrit dans `packages/shared/src/legal.ts` le 2026-12-17. **En ligne** depuis le 2026-12-17 (PR #65). L'app y renvoie, en bas de l'accueil.
 - Accepter le DPA de PostHog et celui de RevenueCat (durée de conservation et transferts hors UE à vérifier chez RevenueCat). Conservation PostHog : 1 an avec l'offre gratuite, donc sous les 25 mois ; une offre payante passe à 2 ans et demande de corriger le texte.
-- Fiche du store et captures.
+- Relire la fiche du store (`content/marketing/play-store/`).
 - Un essai sur au moins un vrai téléphone Android.
 
 **Avant la publication**
