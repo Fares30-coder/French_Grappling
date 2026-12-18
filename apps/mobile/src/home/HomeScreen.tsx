@@ -117,6 +117,10 @@ export function HomeScreen({ navigation }: TabProps<'Home'>) {
           label="Confidentialité"
           onPress={() => openLink(`${SITE_URL}/confidentialite`)}
         />
+        <FooterLink
+          label="Conditions d'utilisation"
+          onPress={() => openLink(`${SITE_URL}/conditions`)}
+        />
         {hasAdChoices(unitId, status) && (
           <FooterLink label="Choix publicitaires" onPress={() => void changeAdChoices()} />
         )}

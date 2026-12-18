@@ -52,7 +52,7 @@ Un premier build sans les identifiants AdMob et RevenueCat est possible : l'app 
 | Classification | « Autres applications ». Oui : contenu dans l'app, contenu en ligne (techniques téléchargées depuis tatamap.fr), violence (objet principal, visuelle, dans le texte), achats numériques, produit d'éducation. **Non** : violence sanglante ou dégoûtante (un « Oui » par erreur donnait PEGI 18), violence burlesque ou caricaturale (les corps sont réalistes), tout le reste. Résultat : PEGI « Accord parental », USK 12, ESRB 10+, IARC 12+ |
 | Fonctionnalités financières | Aucune |
 | Santé | Aucune fonctionnalité de santé |
-| Statut de professionnel | Oui. Conditions d'utilisation : vide (Tatamap n'en a pas) |
+| Statut de professionnel | Oui. Conditions d'utilisation : `https://tatamap.fr/conditions` (page ajoutée le 2026-12-18, à saisir une fois en ligne) |
 | Éléments d'IA | Ne pas signaler (images tirées de l'app, aucune image générée) |
 | Identifiant publicitaire | Oui (AdMob ajoute `AD_ID`) : publicité, prévention des fraudes |
 | Catégorie et tags | Sports ; Arts martiaux, Enseignement, Sports |
@@ -110,4 +110,4 @@ Il faut un téléphone Android et un compte Google. Pistes : ton club d'abord, p
 - 5 : mesure sur un Android d'entrée de gamme (ADR 0008).
 - 10 : fiches des deux stores et soumission.
 - Adresse publique : le statut de professionnel affiche aux utilisateurs de l'UE les coordonnées du compte développeur. Domiciliation à prévoir si Fares ne veut pas montrer son domicile.
-- Conditions d'utilisation (et sans doute conditions de vente pour l'achat) : aucune page aujourd'hui, champ laissé vide dans la Play Console.
+- Conditions d'utilisation : page `/conditions` écrite le 2026-12-18 (texte validé par Fares, pas relu par un juriste). Avant de vendre « Sans pub » : vérifier l'obligation d'un médiateur de la consommation, et le droit de rétractation (l'app ne demande pas l'accord exprès de l'acheteur).

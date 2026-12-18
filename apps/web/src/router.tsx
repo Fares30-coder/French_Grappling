@@ -9,6 +9,7 @@ import { AboutPage } from './pages/about';
 import { NotFoundPage, RouteErrorPage } from './pages/errors';
 import { LegalNoticePage } from './pages/legal-notice';
 import { PrivacyPage } from './pages/privacy';
+import { TermsPage } from './pages/terms';
 
 // Keyed by slug so TechniquePage local state (current step...) resets when the technique changes.
 function KeyedTechniquePage() {
@@ -97,6 +98,7 @@ export const router = createBrowserRouter([
           { path: 'a-propos', element: <AboutPage /> },
           { path: 'mentions-legales', element: <LegalNoticePage /> },
           { path: 'confidentialite', element: <PrivacyPage /> },
+          { path: 'conditions', element: <TermsPage /> },
           { path: '*', element: <NotFoundPage /> },
         ],
       },

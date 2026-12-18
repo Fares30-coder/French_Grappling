@@ -21,9 +21,13 @@ import {
   PRIVACY_LEAD,
   PRIVACY_TITLE,
   privacySections,
+  TERMS_DESCRIPTION,
+  TERMS_LEAD,
+  TERMS_TITLE,
   type TechniqueDetail,
   type TechniqueList,
   type TechniqueSummary,
+  termsSections,
 } from '@tatamap/shared';
 
 // Static HTML of the public pages (ADR 0006): the app is a client-rendered SPA, so without this
@@ -235,6 +239,15 @@ function privacyPage(legal: LegalIdentity, adsense: boolean): Page {
   };
 }
 
+function termsPage(legal: LegalIdentity): Page {
+  return {
+    path: '/conditions',
+    title: `${TERMS_TITLE} · Tatamap`,
+    description: TERMS_DESCRIPTION,
+    body: `${nav}<h1>${e(TERMS_TITLE)}</h1><p>${e(TERMS_LEAD)}</p>${legalSections(termsSections(legal))}`,
+  };
+}
+
 function techniquePage(t: TechniqueDetail, list: TechniqueList): Page {
   const route = t.endPosition
     ? `<p>Départ : ${e(t.startPosition.name)}. Arrivée : ${e(t.endPosition.name)}.</p>`
@@ -276,6 +289,7 @@ const FILE: Record<string, string> = {
   '/a-propos': 'a-propos.html',
   '/mentions-legales': 'mentions-legales.html',
   '/confidentialite': 'confidentialite.html',
+  '/conditions': 'conditions.html',
 };
 
 export function prerenderPages(input: PrerenderInput): PrerenderedPages {
@@ -287,6 +301,7 @@ export function prerenderPages(input: PrerenderInput): PrerenderedPages {
     aboutPage(),
     legalNoticePage(legal),
     privacyPage(legal, adsense),
+    termsPage(legal),
     ...details.map((t) => techniquePage(t, list)),
   ];
   const out: PrerenderedPages = new Map();
@@ -304,6 +319,7 @@ export function renderSitemap(origin: string, list: TechniqueList): string {
     '/a-propos',
     '/mentions-legales',
     '/confidentialite',
+    '/conditions',
     ...list.techniques.map((t) => techniqueUrl(t.slug)),
   ];
   const urls = paths.map((p) => `  <url><loc>${e(`${origin}${p}`)}</loc></url>`).join('\n');
