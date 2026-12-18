@@ -41,33 +41,44 @@ Un premier build sans les identifiants AdMob et RevenueCat est possible : l'app 
 
 ## 3. Dans la Play Console
 
-1. **Créer l'application** : nom « Tatamap », français (France), application, gratuite. L'identifiant `com.tatamap.app` devient définitif au premier envoi.
-2. **Contenu de l'application** :
-   - Politique de confidentialité : `https://tatamap.fr/confidentialite` (**à mettre à jour avant**, voir plus bas)
-   - Annonces : oui
-   - Accès à l'app : tout est accessible sans compte
-   - Public cible : 16 ans et plus (aucune tranche « enfants », sinon les règles Familles s'appliquent)
-   - Classification du contenu : questionnaire à remplir ; sport de combat, sans sang ni arme
-   - Identifiant publicitaire : oui, pour la publicité
-   - Sécurité des données : tableau ci-dessous
-3. **Fiche du store** : tout est prêt dans `content/marketing/play-store/` (dépôt privé) : `fiche.md`, icône 512 × 512, bannière 1024 × 500, 5 captures 1080 × 1920 (Google refuse plus allongé que 2:1).
-4. **Tests > Test fermé** : créer la piste, choisir les pays (France, Belgique, Suisse, Luxembourg, Canada), ajouter la liste d'adresses Gmail ou un groupe Google, envoyer le fichier `.aab`, accepter Play App Signing.
-5. Envoyer le lien d'inscription aux testeurs, puis vérifier chaque semaine que 12 au moins sont toujours inscrits.
-6. Après le premier envoi : créer le produit « Sans pub » à 4,99 € (tâche 7d), et ajouter ton adresse aux [testeurs de licence](https://support.google.com/googleplay/android-developer/answer/6062777?hl=fr). **Un testeur absent de cette liste paierait pour de vrai.**
+**Fait le 2026-12-18** : app créée (« Tatamap : JJB en 3D », `com.tatamap.app`, gratuite), toutes les déclarations remplies, fiche du store remplie avec `content/marketing/play-store/`, version `1.0 (1)` (`versionCode` 1) envoyée à l'examen sur la piste de test fermé, sans erreur ni avertissement, avec la seule adresse de Fares dans la liste « Testeurs Tatamap ». Les réponses ci-dessous servent à refaire ou corriger une déclaration (Play Console, « Contenu de l'application »).
 
-### Réponses pour « Sécurité des données »
+| Déclaration | Réponse |
+| --- | --- |
+| Règles de confidentialité | `https://tatamap.fr/confidentialite` |
+| Informations de connexion (ex-« Accès à l'appli ») | Non : rien n'est limité. À revoir si des comptes arrivent, et à l'ajout de l'achat « Sans pub » (il ne bloque aucun contenu, donc « Non » devrait rester juste) |
+| Annonces | Oui (déclaré dès le build sans AdMob) |
+| Âge cible | 16-17 et 18 ans et plus seulement (en dessous, le programme Familles s'applique) |
+| Classification | « Autres applications ». Oui : contenu dans l'app, contenu en ligne (techniques téléchargées depuis tatamap.fr), violence (objet principal, visuelle, dans le texte), achats numériques, produit d'éducation. **Non** : violence sanglante ou dégoûtante (un « Oui » par erreur donnait PEGI 18), violence burlesque ou caricaturale (les corps sont réalistes), tout le reste. Résultat : PEGI « Accord parental », USK 12, ESRB 10+, IARC 12+ |
+| Fonctionnalités financières | Aucune |
+| Santé | Aucune fonctionnalité de santé |
+| Statut de professionnel | Oui. Conditions d'utilisation : vide (Tatamap n'en a pas) |
+| Éléments d'IA | Ne pas signaler (images tirées de l'app, aucune image générée) |
+| Identifiant publicitaire | Oui (AdMob ajoute `AD_ID`) : publicité, prévention des fraudes |
+| Catégorie et tags | Sports ; Arts martiaux, Enseignement, Sports |
+| Coordonnées | `contact@tatamap.fr`, `https://tatamap.fr`, pas de téléphone |
 
-Préparées d'après le code et les pages de [Google AdMob](https://developers.google.com/admob/android/privacy/play-data-disclosure) et de [RevenueCat](https://www.revenuecat.com/docs/platform-resources/google-platform-resources/google-plays-data-safety). À relire au moment de remplir le formulaire.
+### Sécurité des données
 
-| Donnée | Qui | Collectée | Partagée | Pourquoi |
-| --- | --- | --- | --- | --- |
-| Position approximative (déduite de l'adresse IP) | AdMob, RevenueCat | oui | oui (AdMob) | publicité, statistiques, lutte contre la fraude |
-| Interactions avec l'app | AdMob, PostHog | oui | oui (AdMob) | publicité, statistiques |
-| Plantages et diagnostics | AdMob | oui | oui | publicité, statistiques |
-| Identifiants de l'appareil (identifiant publicitaire) | AdMob | oui | oui | publicité, lutte contre la fraude |
-| Historique des achats | RevenueCat | oui | non | fonctionnement de l'app |
+Réponses d'après le code et les pages de [Google AdMob](https://developers.google.com/admob/android/privacy/play-data-disclosure) et de [RevenueCat](https://www.revenuecat.com/docs/platform-resources/google-platform-resources/google-plays-data-safety). Déclarées pour la version complète (AdMob, RevenueCat, PostHog), même si le premier build n'a ni pub ni achat. Vérifiées le 2026-12-18 sur l'export CSV de la Play Console.
 
-Données chiffrées pendant le transfert : oui. Les statistiques PostHog peuvent être refusées dans « À propos ». RevenueCat donne à chaque installation un identifiant anonyme : prévoir comment répondre à une demande d'effacement (suppression du client dans son tableau de bord). Si le premier build part sans AdMob ni RevenueCat, déclarer quand même la version complète évite de refaire le formulaire.
+Collecte : oui ; chiffrement pendant le transfert : oui ; pas de compte ; suppression des données : oui, `https://tatamap.fr/confidentialite#tes-droits` (ancre ajoutée par la PR #68, ne jamais la renommer).
+
+| Donnée | Qui | Collectée / partagée | Requise | Pourquoi (collecte) | Pourquoi (partage) |
+| --- | --- | --- | --- | --- | --- |
+| Position approximative (déduite de l'adresse IP) | AdMob, RevenueCat | les deux | oui | analyse, publicité, fraude | les mêmes |
+| Historique des achats | RevenueCat | collectée | oui | fonctionnement de l'appli | — |
+| Interactions avec l'appli | AdMob, PostHog | les deux | oui | analyse, publicité | les mêmes |
+| Journaux de plantage, diagnostics | AdMob | les deux | oui | analyse | analyse |
+| ID de l'appareil ou autres ID | AdMob (identifiant publicitaire), RevenueCat (identifiant anonyme) | les deux | oui | fonctionnement, publicité, fraude | publicité, fraude |
+
+« Requise » partout : PostHog peut être refusé dans « À propos », mais pas la collecte d'AdMob. PostHog et RevenueCat sont des sous-traitants : ce qu'ils reçoivent est « collecté », pas « partagé ». Pour effacer un acheteur : retrouver son client RevenueCat grâce au numéro de commande de son reçu.
+
+### Après l'examen
+
+1. Copier le lien d'inscription de la piste de test fermé et l'envoyer aux testeurs ; ajouter leurs adresses à la liste « Testeurs Tatamap ».
+2. Les 14 jours ne comptent qu'à partir de 12 inscrits : vérifier chaque semaine qu'ils sont toujours 12 au moins.
+3. Créer le produit « Sans pub » à 4,99 € (tâche 7d), et ajouter ton adresse aux [testeurs de licence](https://support.google.com/googleplay/android-developer/answer/6062777?hl=fr). **Un testeur absent de cette liste paierait pour de vrai.**
 
 ## 4. Trouver les testeurs
 
@@ -87,11 +98,10 @@ Il faut un téléphone Android et un compte Google. Pistes : ton club d'abord, p
 
 ## 5. Ce qui bloque
 
-**Avant le test fermé**
+**Avant d'inviter les testeurs**
 
-- Politique de confidentialité : texte de l'app écrit dans `packages/shared/src/legal.ts` le 2026-12-17. **En ligne** depuis le 2026-12-17 (PR #65). L'app y renvoie, en bas de l'accueil.
 - Accepter le DPA de PostHog et celui de RevenueCat (durée de conservation et transferts hors UE à vérifier chez RevenueCat). Conservation PostHog : 1 an avec l'offre gratuite, donc sous les 25 mois ; une offre payante passe à 2 ans et demande de corriger le texte.
-- Un essai sur au moins un vrai téléphone Android.
+- Un essai sur au moins un vrai téléphone Android : le premier testeur inscrit peut le faire, depuis la piste de test fermé.
 
 **Avant la publication**
 
@@ -99,3 +109,5 @@ Il faut un téléphone Android et un compte Google. Pistes : ton club d'abord, p
 - 7d : produit « Sans pub » dans les deux stores, relié à RevenueCat, puis achat et restauration essayés en sandbox.
 - 5 : mesure sur un Android d'entrée de gamme (ADR 0008).
 - 10 : fiches des deux stores et soumission.
+- Adresse publique : le statut de professionnel affiche aux utilisateurs de l'UE les coordonnées du compte développeur. Domiciliation à prévoir si Fares ne veut pas montrer son domicile.
+- Conditions d'utilisation (et sans doute conditions de vente pour l'achat) : aucune page aujourd'hui, champ laissé vide dans la Play Console.
