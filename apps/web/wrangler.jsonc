@@ -17,6 +17,7 @@
       "!/data/*",
       "!/models/*",
       "!/ads.txt",
+      "!/app-ads.txt",
       "!/robots.txt",
       "!/sitemap.xml",
       "!/.well-known/*",

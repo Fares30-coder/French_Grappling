@@ -11,7 +11,8 @@ const apiProxy = {
 };
 
 /**
- * When VITE_ADSENSE_CLIENT is set at build time: emits `ads.txt` (required by AdSense) and adds the
+ * When VITE_ADSENSE_CLIENT is set at build time: emits `ads.txt` (required by AdSense) and its twin
+ * `app-ads.txt` (required by AdMob for the mobile app, same publisher account), and adds the
  * `google-adsense-account` meta tag, which lets Google verify the site even though the AdSense
  * script itself only loads with the first ad shown (wide screens, slot configured).
  */
@@ -36,11 +37,10 @@ function adsense(): Plugin {
     generateBundle() {
       if (!client) return;
       const publisher = client.replace(/^ca-/, '');
-      this.emitFile({
-        type: 'asset',
-        fileName: 'ads.txt',
-        source: `google.com, ${publisher}, DIRECT, f08c47fec0942fa0\n`,
-      });
+      const source = `google.com, ${publisher}, DIRECT, f08c47fec0942fa0\n`;
+      for (const fileName of ['ads.txt', 'app-ads.txt']) {
+        this.emitFile({ type: 'asset', fileName, source });
+      }
     },
   };
 }
