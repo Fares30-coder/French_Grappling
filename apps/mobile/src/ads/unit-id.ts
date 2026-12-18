@@ -9,3 +9,8 @@ export function bannerUnitId(
 ): string | null {
   return dev ? testId : releaseId?.trim() || null;
 }
+
+/** "Ad choices" only makes sense where an ad can show: a build with a banner, for a non-buyer. */
+export function hasAdChoices(unitId: string | null, status: 'unknown' | 'free' | 'owned'): boolean {
+  return unitId !== null && status === 'free';
+}

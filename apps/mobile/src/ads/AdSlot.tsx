@@ -1,17 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useNoAds } from '../purchases/purchases';
 import { colors } from '../theme';
 import { SponsorCard } from '../ui/SponsorCard';
-import { admob, startAds } from './ads';
-import { bannerUnitId } from './unit-id';
-
-// Written in full: Metro replaces these names by their values at build time.
-const RELEASE_ID = Platform.select({
-  ios: process.env.EXPO_PUBLIC_ADMOB_BANNER_IOS,
-  android: process.env.EXPO_PUBLIC_ADMOB_BANNER_ANDROID,
-});
-const unitId = admob && bannerUnitId(__DEV__, admob.TestIds.BANNER, RELEASE_ID);
+import { admob, startAds, unitId } from './ads';
 
 /**
  * The app's only ad, in the flow of the technique page like the site's: an AdMob banner, or
