@@ -108,6 +108,9 @@ export function PublicLayout() {
         <Link to="/confidentialite" className={`rounded text-ink-muted ${focusRing}`}>
           Confidentialité
         </Link>
+        <Link to="/conditions" className={`rounded text-ink-muted ${focusRing}`}>
+          Conditions d'utilisation
+        </Link>
         <span className="md:ml-auto">
           © {new Date().getFullYear()} Tatamap, créé par Fares Haouari
         </span>

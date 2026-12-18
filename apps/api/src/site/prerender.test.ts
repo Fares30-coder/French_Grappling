@@ -88,6 +88,7 @@ describe('prerenderPages', () => {
       'a-propos.html',
       'mentions-legales.html',
       'confidentialite.html',
+      'conditions.html',
       'techniques/ciseau.html',
     ]);
   });
@@ -131,6 +132,14 @@ describe('prerenderPages', () => {
     expect(privacy).toContain('<h2 id="tes-droits">Tes droits</h2>');
     expect(privacy).toContain('Une colonne de publicité s&#39;affiche');
     expect(pages(false).get('confidentialite.html')).toContain('peut s&#39;afficher');
+
+    const terms = pages().get('conditions.html') ?? '';
+    expect(terms).toContain('<title data-prerender>Conditions d&#39;utilisation · Tatamap</title>');
+    expect(terms).toContain('<p>Dernière mise à jour : 18 décembre 2026.</p>');
+    expect(terms).toContain(
+      'édités par Jeanne &lt;Test&gt; (voir les <a href="/mentions-legales">mentions légales</a>)',
+    );
+    expect(terms).toContain('<h2>Achat « Sans pub » (application)</h2>');
   });
 
   it('refuses a template without the expected title or root', () => {
@@ -146,6 +155,7 @@ describe('renderSitemap', () => {
     expect(xml).toContain('<loc>https://tatamap.fr/</loc>');
     expect(xml).toContain('<loc>https://tatamap.fr/carte</loc>');
     expect(xml).toContain('<loc>https://tatamap.fr/techniques/kimura</loc>');
-    expect(xml.match(/<url>/g)).toHaveLength(8);
+    expect(xml).toContain('<loc>https://tatamap.fr/conditions</loc>');
+    expect(xml.match(/<url>/g)).toHaveLength(9);
   });
 });

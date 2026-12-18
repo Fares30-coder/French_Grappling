@@ -1,4 +1,4 @@
-// Text of the "Mentions légales" and "Politique de confidentialité" pages, shared by the app
+// Text of the "Mentions légales", "Politique de confidentialité" and "Conditions d'utilisation" pages, shared by the app
 // (pages/legal-notice.tsx, pages/privacy.tsx) and the static prerender
 // (apps/api/src/site/prerender.ts) so both always say the same thing.
 // The publisher's identity is a parameter: it comes from build-time variables (VITE_LEGAL_*), never
@@ -242,6 +242,85 @@ export function privacySections(
           link('cnil.fr', 'https://www.cnil.fr'),
           ').',
         ),
+      ],
+    },
+  ];
+}
+
+export const TERMS_TITLE = "Conditions d'utilisation";
+/** Change it with any change to the text below: users are told to look at it. */
+export const TERMS_LEAD = 'Dernière mise à jour : 18 décembre 2026.';
+export const TERMS_DESCRIPTION =
+  "Les règles d'utilisation du site et de l'application Tatamap : accès, pratique des techniques, contenus, publicité et achat « Sans pub ».";
+
+export function termsSections(legal: LegalIdentity): ReadonlyArray<LegalSection> {
+  return [
+    {
+      title: 'Objet',
+      blocks: [
+        p(
+          "Ces conditions encadrent l'utilisation du site tatamap.fr et de l'application Tatamap, édités par ",
+          field(legal, 'name'),
+          ' (voir les ',
+          link('mentions légales', '/mentions-legales'),
+          "). Utiliser l'un ou l'autre vaut acceptation de ces conditions.",
+        ),
+      ],
+    },
+    {
+      title: 'Accès',
+      blocks: [
+        p(
+          "Tatamap est gratuit et sans compte. Le contenu peut évoluer : techniques ajoutées, corrigées ou retirées. Nous faisons de notre mieux pour que le service reste disponible, sans pouvoir le garantir. L'application fonctionne hors ligne une fois les techniques chargées.",
+        ),
+      ],
+    },
+    {
+      title: 'Pratique des techniques',
+      blocks: [
+        p(
+          "Le contenu est pédagogique et ne remplace pas un professeur. Le jiu-jitsu est un sport de contact : pratique dans un club, avec un partenaire consentant, et relâche dès qu'il tape. Dans les limites permises par la loi, l'éditeur n'est pas responsable d'une blessure liée à la pratique.",
+        ),
+      ],
+    },
+    {
+      title: 'Propriété intellectuelle',
+      blocks: [
+        p(
+          "Les textes, animations, poses et visuels appartiennent à l'éditeur. Tu peux les consulter pour ton usage personnel. Si tu enseignes, tu peux les montrer en cours et partager les liens de Tatamap avec tes élèves. Il est interdit de les copier, de les extraire ou de les rediffuser ailleurs, y compris pour entraîner un modèle d'IA, sans autorisation écrite.",
+        ),
+      ],
+    },
+    {
+      title: 'Publicité',
+      blocks: [p('Tatamap est financé par la publicité et des sponsors, jamais en pop-up.')],
+    },
+    {
+      title: 'Achat « Sans pub » (application)',
+      blocks: [
+        p(
+          "Achat unique, au prix affiché par l'App Store ou Google Play, sans abonnement. Il retire la publicité de l'application, pas du site. Le paiement et les remboursements suivent les règles du store. « Restaurer mes achats » le récupère sur un nouvel appareil. Un problème ? Écris à ",
+          field(legal, 'email'),
+          '.',
+        ),
+      ],
+    },
+    {
+      title: 'Données personnelles',
+      blocks: [p('Voir la ', link('politique de confidentialité', '/confidentialite'), '.')],
+    },
+    {
+      title: 'Modifications',
+      blocks: [
+        p(
+          'Ces conditions peuvent évoluer : la date de mise à jour est indiquée en haut de la page.',
+        ),
+      ],
+    },
+    {
+      title: 'Droit applicable',
+      blocks: [
+        p("Droit français. En cas de litige, écris-nous d'abord à ", field(legal, 'email'), '.'),
       ],
     },
   ];
