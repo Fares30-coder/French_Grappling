@@ -18,7 +18,12 @@ export type LegalText = ReadonlyArray<LegalInline>;
 export type LegalBlock =
   | { kind: 'paragraph'; text: LegalText }
   | { kind: 'list'; items: ReadonlyArray<LegalText> };
-export type LegalSection = { title: string; blocks: ReadonlyArray<LegalBlock> };
+export type LegalSection = {
+  title: string;
+  /** Anchor for links from outside, such as the Play Store's data deletion link. Never change it. */
+  id?: string;
+  blocks: ReadonlyArray<LegalBlock>;
+};
 
 /** The host is fixed by ADR 0006 (Cloudflare); its identity is public information (cloudflare.com/privacypolicy). */
 export const HOST = {
@@ -228,6 +233,7 @@ export function privacySections(
     },
     {
       title: 'Tes droits',
+      id: 'tes-droits',
       blocks: [
         p(
           "Tu peux demander l'accès, la rectification ou l'effacement de tes données, t'opposer à leur traitement ou en demander la limitation en écrivant à ",

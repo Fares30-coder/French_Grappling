@@ -211,7 +211,8 @@ function legalSections(sections: ReadonlyArray<LegalSection>): string {
       const blocks = s.blocks.map((b) =>
         b.kind === 'list' ? items(b.items.map(legalText)) : `<p>${legalText(b.text)}</p>`,
       );
-      return `<h2>${e(s.title)}</h2>${blocks.join('')}`;
+      const id = s.id ? ` id="${e(s.id)}"` : '';
+      return `<h2${id}>${e(s.title)}</h2>${blocks.join('')}`;
     })
     .join('');
 }

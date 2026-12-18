@@ -33,7 +33,9 @@ const inlines = (text: LegalText) =>
 export function LegalSections({ sections }: { sections: ReadonlyArray<LegalSection> }) {
   return sections.map((section) => (
     <section key={section.title} className={legalSectionClass}>
-      <h2 className={legalH2Class}>{section.title}</h2>
+      <h2 id={section.id} className={legalH2Class}>
+        {section.title}
+      </h2>
       {section.blocks.map((block, i) =>
         block.kind === 'list' ? (
           // biome-ignore lint/suspicious/noArrayIndexKey: static text
