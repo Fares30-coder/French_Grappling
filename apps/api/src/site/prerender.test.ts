@@ -127,6 +127,8 @@ describe('prerenderPages', () => {
     expect(privacy).toContain('<h2>Publicité sur le site (Google AdSense)</h2>');
     expect(privacy).toContain('<strong>Aucun autre traceur sur le site.</strong>');
     expect(privacy).toContain('en écrivant à contact@example.org.');
+    // Linked from the Play Store as the data deletion page: the anchor must not change.
+    expect(privacy).toContain('<h2 id="tes-droits">Tes droits</h2>');
     expect(privacy).toContain('Une colonne de publicité s&#39;affiche');
     expect(pages(false).get('confidentialite.html')).toContain('peut s&#39;afficher');
   });
