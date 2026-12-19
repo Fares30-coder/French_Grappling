@@ -8,6 +8,7 @@ Tâche 8 de `docs/plan-app-mobile.md`. Règles de Google vérifiées le 2026-12-
 - Google regarde aussi si les testeurs ont vraiment utilisé l'app, et demande ce qu'ils en ont dit. L'examen prend en général 7 jours au plus. Viser **15 à 20 inscrits** pour garder une marge.
 - Le test **interne** ne compte pas dans les 14 jours.
 - Pour le test fermé, il faut déjà une politique de confidentialité en ligne et le [formulaire « Sécurité des données »](https://support.google.com/googleplay/android-developer/answer/10787469?hl=fr).
+- **Compte d'organisation** (vérifié le 2026-12-19) : la règle ne vise, d'après la page de Google, que les comptes *personnels* créés après le 13 novembre 2023 ; aucune page officielle ne dit en toutes lettres qu'un compte d'organisation en est dispensé, ni qu'un compte personnel *converti* l'est pour une app déjà créée. À faire confirmer par l'assistance de la Play Console avant de compter dessus. Un compte personnel peut être [converti en compte d'organisation](https://support.google.com/googleplay/android-developer/answer/16260648?hl=fr) sans transfert d'app (« Détails du compte > À propos de vous ») : compte entièrement validé, site web officiel validé, nouveau profil de paiement d'organisation avec le numéro D-U-N-S (gratuit chez Dun & Bradstreet), téléphone et e-mail affichés sur Google Play, puis 72 h d'attente avant d'envoyer une nouvelle app. Retour impossible. Le [transfert d'app](https://support.google.com/googleplay/android-developer/answer/6230247?hl=fr) vers un autre compte existe aussi, mais les groupes de test n'y passent pas (testeurs à réinscrire) et les commandes passées restent dans l'ancien compte : la conversion est plus simple.
 - L'app doit viser [Android 16 (API 36)](https://support.google.com/googleplay/android-developer/answer/11926878?hl=fr) et accepter les [pages mémoire de 16 Ko](https://developer.android.com/guide/practices/page-sizes) : vérifiés tous les deux sur la version de développement arm64.
 
 ## À décider avant d'ouvrir la fiche
@@ -76,13 +77,28 @@ Collecte : oui ; chiffrement pendant le transfert : oui ; pas de compte ; suppre
 
 ### Après l'examen
 
+Version `1.0 (2)` acceptée par Google le 2026-12-19.
+
 1. Copier le lien d'inscription de la piste de test fermé et l'envoyer aux testeurs ; ajouter leurs adresses à la liste « Testeurs Tatamap ».
 2. Les 14 jours ne comptent qu'à partir de 12 inscrits : vérifier chaque semaine qu'ils sont toujours 12 au moins.
-3. Créer le produit « Sans pub » à 4,99 € (tâche 7d), et ajouter ton adresse aux [testeurs de licence](https://support.google.com/googleplay/android-developer/answer/6062777?hl=fr). **Un testeur absent de cette liste paierait pour de vrai.**
+3. Créer le produit « Sans pub » à 4,99 € (tâche 7d, section suivante), et ajouter ton adresse aux [testeurs de licence](https://support.google.com/googleplay/android-developer/answer/6062777?hl=fr). **Un testeur absent de cette liste paierait pour de vrai.**
+
+### Achat « Sans pub » sur Android (tâche 7d)
+
+État de RevenueCat le 2026-12-19 : projet « Tatamap » avec la seule app Test Store, droit `no_ads`, offre `default` (actuelle), paquet `$rc_lifetime`, produit `remove_ads`. La version `1.0 (2)` n'a pas de clé RevenueCat Android : pas de bouton d'achat, il faut une version 3.
+
+1. **Produit dans la Play Console** (Monétiser avec Play > Produits > Produits ponctuels) : ID `remove_ads` (définitif, jamais réutilisable), nom « Sans pub », description « Retire la publicité de l'app, pour toujours. », option d'achat « Acheter » (achat, non consommable), prix 4,99 € en France, les autres pays convertis par Google. Activer.
+2. **Testeur de licence** (Paramètres > Test de licence) : ajouter l'adresse Gmail du téléphone ou de l'émulateur, réponse « RESPOND_NORMALLY ».
+3. **Compte de service pour RevenueCat** ([guide RevenueCat](https://www.revenuecat.com/docs/service-credentials/creating-play-service-credentials)) : un projet Google Cloud « tatamap-play » (jamais celui de Pigé), où le script de RevenueCat (Cloud Shell) active les API Android Publisher, Play Developer Reporting et Pub/Sub, et crée `revenuecat-service-account` avec les rôles Pub/Sub Editor et Monitoring Viewer, plus sa clé JSON. Dans la Play Console (Utilisateurs et autorisations), inviter le `client_email` de la clé, app Tatamap, avec : voir les infos de l'app et télécharger les rapports groupés, voir les données financières, gérer les commandes et abonnements, gérer la présence sur le Play Store (RevenueCat la demande pour créer des produits ; facultative ici puisque le produit est créé à la main). Une fois la clé envoyée à RevenueCat, la supprimer du Mac (ou la ranger dans le gestionnaire de mots de passe), jamais dans le dépôt. Google peut mettre jusqu'à 36 h à accepter la clé.
+4. **App Play Store dans RevenueCat** (projet « Tatamap ») : nom de package `com.tatamap.app`, clé JSON envoyée, puis produit `remove_ads` (type non consommable) relié au droit `no_ads` et au paquet `$rc_lifetime`. Copier la clé publique (`goog_…`) dans `apps/mobile/.env.local` : `EXPO_PUBLIC_REVENUECAT_ANDROID=…`.
+5. **Version 3** : `versionCode` 3 dans `apps/mobile/app.json`, `pnpm --filter @tatamap/mobile build:android` (5 Go libres : émulateur fermé), lancer la version signée, puis l'envoyer sur la piste de test **interne** (pas d'examen, quelques minutes) et la promouvoir ensuite sur la piste de test fermé.
+6. **Essai** sur l'émulateur Pixel_PlayStore (toujours en `-read-only`), connecté au compte testeur de licence, app installée depuis le lien du test interne : prix 4,99 € affiché, achat avec « Carte de test, toujours approuvée », bannière partie ; puis effacer les données de l'app et faire « Restaurer mes achats ». L'achat de test se rembourse dans Gestion des commandes.
 
 ## 4. Trouver les testeurs
 
 Il faut un téléphone Android et un compte Google. Pistes : ton club d'abord, puis les clubs voisins et les groupes de JJB francophones.
+
+Premier message :
 
 > Salut ! Je pratique le jiu-jitsu brésilien et je prépare Tatamap, une app gratuite qui montre les techniques en 3D : tu tournes autour des combattants et tu avances étape par étape, même sans réseau au club.
 >
@@ -94,13 +110,24 @@ Il faut un téléphone Android et un compte Google. Pistes : ton club d'abord, p
 >
 > Pour voir à quoi ça ressemble : https://tatamap.fr. Merci, et à bientôt sur le tatami !
 
+Une fois l'adresse ajoutée à la liste « Testeurs Tatamap » (le lien ne marche qu'après) :
+
+> Merci ! Tu es inscrit. Depuis ton téléphone Android, ouvre ce lien avec le compte Gmail que tu m'as donné : [lien d'inscription de la piste de test fermé]
+>
+> 1. Touche « Devenir testeur ».
+> 2. Touche « Télécharger sur Google Play » et installe Tatamap (ça peut prendre quelques minutes avant d'apparaître).
+> 3. Ouvre l'app, regarde une ou deux techniques, essaie une fois sans réseau.
+>
+> Important : reste inscrit au moins 14 jours, sinon le compteur de Google repart de zéro. Tu peux me dire ce qui coince ici, ou laisser un commentaire privé depuis la page de l'app sur le Play Store.
+
 À demander vers le 5e et le 12e jour (Google pose ces questions ensuite) : qu'as-tu regardé ? qu'est-ce qui t'a bloqué ? l'animation est-elle fluide, et sur quel téléphone ? qu'est-ce qui te ferait revenir ?
 
 ## 5. Ce qui bloque
 
 **Avant d'inviter les testeurs**
 
-- Accepter le DPA de PostHog et celui de RevenueCat (durée de conservation et transferts hors UE à vérifier chez RevenueCat). Conservation PostHog : 1 an avec l'offre gratuite, donc sous les 25 mois ; une offre payante passe à 2 ans et demande de corriger le texte.
+- DPA de PostHog : à demander par le [formulaire](https://posthog.com/dpa) (au nom de la micro-entreprise) ; PostHog le signe et l'envoie par PandaDoc pour contre-signature. Conservation : 1 an avec l'offre gratuite, donc sous les 25 mois ; une offre payante passe à 2 ans et demande de corriger le texte.
+- DPA de RevenueCat : [rien à signer](https://www.revenuecat.com/docs/welcome/set-up-revenuecat/data-and-compliance), il fait partie des conditions acceptées à la création du compte ([texte en vigueur](https://www.revenuecat.com/dpa)). Le lire pour noter la durée de conservation et les transferts hors UE dans la politique de confidentialité si besoin.
 - Un essai sur au moins un vrai téléphone Android : le premier testeur inscrit peut le faire, depuis la piste de test fermé.
 
 **Avant la publication**
