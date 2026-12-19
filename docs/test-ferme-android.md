@@ -41,7 +41,7 @@ Un premier build sans les identifiants AdMob et RevenueCat est possible : l'app 
 
 ## 3. Dans la Play Console
 
-**Fait le 2026-12-18** : app créée (« Tatamap : JJB en 3D », `com.tatamap.app`, gratuite), toutes les déclarations remplies, fiche du store remplie avec `content/marketing/play-store/`, version `1.0 (1)` (`versionCode` 1) envoyée à l'examen sur la piste de test fermé, sans erreur ni avertissement, avec la seule adresse de Fares dans la liste « Testeurs Tatamap ». Les réponses ci-dessous servent à refaire ou corriger une déclaration (Play Console, « Contenu de l'application »).
+**Fait le 2026-12-18** : app créée (« Tatamap : JJB en 3D », `com.tatamap.app`, gratuite), toutes les déclarations remplies, fiche du store remplie avec `content/marketing/play-store/`, version `1.0 (1)` (`versionCode` 1) envoyée à l'examen sur la piste de test fermé, sans erreur ni avertissement, avec la seule adresse de Fares dans la liste « Testeurs Tatamap ». Remplacée le même jour par `1.0 (2)` (`versionCode` 2), avec les vrais identifiants AdMob et le message de consentement. Les réponses ci-dessous servent à refaire ou corriger une déclaration (Play Console, « Contenu de l'application »).
 
 | Déclaration | Réponse |
 | --- | --- |
@@ -52,7 +52,7 @@ Un premier build sans les identifiants AdMob et RevenueCat est possible : l'app 
 | Classification | « Autres applications ». Oui : contenu dans l'app, contenu en ligne (techniques téléchargées depuis tatamap.fr), violence (objet principal, visuelle, dans le texte), achats numériques, produit d'éducation. **Non** : violence sanglante ou dégoûtante (un « Oui » par erreur donnait PEGI 18), violence burlesque ou caricaturale (les corps sont réalistes), tout le reste. Résultat : PEGI « Accord parental », USK 12, ESRB 10+, IARC 12+ |
 | Fonctionnalités financières | Aucune |
 | Santé | Aucune fonctionnalité de santé |
-| Statut de professionnel | Oui. Conditions d'utilisation : `https://tatamap.fr/conditions` (page ajoutée le 2026-12-18, à saisir une fois en ligne) |
+| Statut de professionnel | Oui. Conditions d'utilisation : `https://tatamap.fr/conditions` (en ligne et saisie le 2026-12-18) |
 | Éléments d'IA | Ne pas signaler (images tirées de l'app, aucune image générée) |
 | Identifiant publicitaire | Oui (AdMob ajoute `AD_ID`) : publicité, prévention des fraudes |
 | Catégorie et tags | Sports ; Arts martiaux, Enseignement, Sports |
@@ -105,7 +105,7 @@ Il faut un téléphone Android et un compte Google. Pistes : ton club d'abord, p
 
 **Avant la publication**
 
-- 7b : apps AdMob et messages de consentement en français.
+- 7b : Android fait (AdMob, consentement, `app-ads.txt`) ; relier l'app AdMob à la fiche une fois publiée. iOS : app, bannière et message IDFA.
 - 7d : produit « Sans pub » dans les deux stores, relié à RevenueCat, puis achat et restauration essayés en sandbox.
 - 5 : mesure sur un Android d'entrée de gamme (ADR 0008).
 - 10 : fiches des deux stores et soumission.
