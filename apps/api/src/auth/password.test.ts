@@ -25,15 +25,15 @@ describe('password hashing', () => {
       await fn();
       return performance.now() - start;
     };
-    // Median of a few runs to smooth out noise.
-    const median = async (fn: () => Promise<unknown>) => {
-      const runs: number[] = [];
-      for (let i = 0; i < 5; i++) runs.push(await time(fn));
-      return runs.sort((a, b) => a - b)[2] ?? 0;
-    };
     await expect(verifyPassword(null, 'whatever')).resolves.toBe(false);
-    const real = await median(() => verifyPassword(hash, 'wrong'));
-    const dummy = await median(() => verifyPassword(null, 'wrong'));
+    // Taken in turns, so that a busy machine slows both down. Noise only ever adds time: the
+    // fastest run is the closest to the real cost.
+    let real = Number.POSITIVE_INFINITY;
+    let dummy = Number.POSITIVE_INFINITY;
+    for (let i = 0; i < 10; i++) {
+      real = Math.min(real, await time(() => verifyPassword(hash, 'wrong')));
+      dummy = Math.min(dummy, await time(() => verifyPassword(null, 'wrong')));
+    }
     expect(dummy).toBeGreaterThan(real * 0.5);
   });
 });
