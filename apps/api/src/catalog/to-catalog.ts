@@ -2,8 +2,10 @@ import {
   type Graph,
   graphSchema,
   matchesSearch,
+  type PositionDetail,
   type PositionList,
   poseSchema,
+  positionDetailSchema,
   positionListSchema,
   type TagList,
   type TechniqueList,
@@ -11,7 +13,12 @@ import {
   techniqueListSchema,
   upgradePose,
 } from '@tatamap/shared';
-import type { EdgeRow, PositionCountRow, TechniqueListRow } from './catalog-repository';
+import type {
+  EdgeRow,
+  PositionCountRow,
+  PositionRow,
+  TechniqueListRow,
+} from './catalog-repository';
 
 const byName = <T extends { name: string }>(a: T, b: T): number =>
   a.name.localeCompare(b.name, 'fr');
@@ -54,6 +61,14 @@ const toPositionItem = (p: PositionCountRow) => ({
 
 export function toPositionList(rows: PositionCountRow[]): PositionList {
   return positionListSchema.parse({ positions: [...rows].sort(byName).map(toPositionItem) });
+}
+
+export function toPositionDetail(row: PositionRow): PositionDetail {
+  return positionDetailSchema.parse({
+    ...toPositionSummary(row),
+    description: row.description,
+    guide: row.guide,
+  });
 }
 
 export function toGraph(positions: PositionCountRow[], edges: EdgeRow[]): Graph {

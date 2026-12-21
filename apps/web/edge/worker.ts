@@ -26,21 +26,20 @@ const PAGES = new Set([
   '/a-propos',
   '/mentions-legales',
   '/confidentialite',
+  '/conditions',
 ]);
-const TECHNIQUE = /^\/techniques\/([a-z0-9-]{1,100})$/;
+const DETAIL = /^\/((?:techniques|positions)\/[a-z0-9-]{1,100})$/;
 
 /**
  * 200 for a page the app can show, 404 otherwise (the app still renders its "not found" page):
- * no soft 404 for crawlers. A technique exists when its static JSON (ADR 0006 D1) does.
+ * no soft 404 for crawlers. A technique or position exists when its static JSON (ADR 0006 D1) does.
  */
 async function pageStatus(path: string, origin: string, env: Env): Promise<200 | 404> {
   const p = path.length > 1 ? path.replace(/\/+$/, '') : path;
   if (PAGES.has(p)) return 200;
-  const slug = TECHNIQUE.exec(p)?.[1];
-  if (!slug) return 404;
-  const data = await env.ASSETS.fetch(
-    new Request(new URL(`/data/v1/techniques/${slug}.json`, origin)),
-  );
+  const file = DETAIL.exec(p)?.[1];
+  if (!file) return 404;
+  const data = await env.ASSETS.fetch(new Request(new URL(`/data/v1/${file}.json`, origin)));
   return data.ok ? 200 : 404;
 }
 

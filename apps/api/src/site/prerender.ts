@@ -17,9 +17,12 @@ import {
   legalNoticeSections,
   legalTodo,
   POSITION_ROLE_LABELS_FR,
+  type PositionDetail,
   PRIVACY_DESCRIPTION,
   PRIVACY_LEAD,
   PRIVACY_TITLE,
+  positionPageDescription,
+  positionPageTitle,
   privacySections,
   TERMS_DESCRIPTION,
   TERMS_LEAD,
@@ -40,6 +43,7 @@ export type PrerenderInput = {
   template: string;
   list: TechniqueList;
   details: ReadonlyArray<TechniqueDetail>;
+  positions: ReadonlyArray<PositionDetail>;
   graph: Graph;
   /** e.g. https://tatamap.fr, no trailing slash. */
   origin: string;
@@ -76,6 +80,8 @@ const e = escapeHtml;
 const techniqueUrl = (slug: string) => `/techniques/${slug}`;
 const link = (t: Pick<TechniqueSummary, 'slug' | 'name'>) =>
   `<a href="${techniqueUrl(t.slug)}">${e(t.name)}</a>`;
+const positionLink = (p: Pick<PositionDetail, 'slug' | 'name'>) =>
+  `<a href="/positions/${p.slug}">${e(p.name)}</a>`;
 const items = (list: ReadonlyArray<string>) =>
   `<ul>${list.map((i) => `<li>${i}</li>`).join('')}</ul>`;
 const summaryLine = (t: TechniqueSummary) =>
@@ -115,9 +121,13 @@ const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
 
 /** "Par où commencer", as on the home page: techniques grouped by start position, busiest first. */
 function byStartPosition(list: TechniqueList): string {
-  const groups = new Map<string, { name: string; techniques: TechniqueList['techniques'] }>();
+  const groups = new Map<
+    string,
+    { slug: string; name: string; techniques: TechniqueList['techniques'] }
+  >();
   for (const t of list.techniques) {
     const group = groups.get(t.startPosition.slug) ?? {
+      slug: t.startPosition.slug,
       name: t.startPosition.name,
       techniques: [],
     };
@@ -128,7 +138,7 @@ function byStartPosition(list: TechniqueList): string {
     .sort((a, b) => b.techniques.length - a.techniques.length || a.name.localeCompare(b.name, 'fr'))
     .map(
       (g) =>
-        `<h3>${e(g.name)}</h3><p>${plural(g.techniques.length, 'technique')}</p>${items(
+        `<h3>${positionLink(g)}</h3><p>${plural(g.techniques.length, 'technique')}</p>${items(
           g.techniques.map(
             (t) => `${link(t)} : ${t.endPosition ? e(t.endPosition.name) : 'soumission'}`,
           ),
@@ -161,7 +171,7 @@ function libraryPage(list: TechniqueList): Page {
   return {
     path: '/bibliotheque',
     title: 'Bibliothèque · Tatamap',
-    description: `Les ${list.techniques.length} techniques de jiu-jitsu brésilien de Tatamap : soumissions, passages de garde, renversements et sorties, animés en 3D et expliqués en français.`,
+    description: `Les ${list.techniques.length} techniques de jiu-jitsu brésilien de Tatamap, animées étape par étape en 3D et expliquées en français.`,
     body: `${nav}<h1>Bibliothèque</h1>${items(rows)}`,
   };
 }
@@ -171,7 +181,7 @@ function mapPage(graph: Graph): Page {
     const from = graph.edges.filter((edge) => edge.from === p.slug);
     const to = graph.edges.filter((edge) => edge.to === p.slug);
     return [
-      `<h2>${e(p.name)}</h2>`,
+      `<h2>${positionLink(p)}</h2>`,
       `<p>${e(POSITION_ROLE_LABELS_FR[p.role])}. ${e(p.description)}</p>`,
       from.length
         ? `<h3>Depuis cette position</h3>${items(from.map((x) => link(x.technique)))}`
@@ -185,6 +195,33 @@ function mapPage(graph: Graph): Page {
     description:
       'La carte des positions du jiu-jitsu brésilien : chaque position est un lieu, chaque technique un chemin de l’une à l’autre.',
     body: `${nav}<h1>Carte des positions</h1>${sections.join('')}`,
+  };
+}
+
+function positionPage(p: PositionDetail, graph: Graph): Page {
+  const from = graph.edges.filter((edge) => edge.from === p.slug);
+  const to = graph.edges.filter((edge) => edge.to === p.slug);
+  const sections = (p.guide?.sections ?? []).map((s) =>
+    [
+      `<h2>${e(s.title)}</h2>`,
+      ...s.paragraphs.map((x) => `<p>${e(x)}</p>`),
+      s.items.length ? items(s.items.map(e)) : '',
+    ].join(''),
+  );
+  const techniques = (title: string, edges: Graph['edges']) =>
+    edges.length ? `<h2>${title}</h2>${items(edges.map((x) => link(x.technique)))}` : '';
+  return {
+    path: `/positions/${p.slug}`,
+    title: positionPageTitle(p),
+    description: positionPageDescription(p),
+    body: [
+      nav,
+      `<h1>${e(p.name)}</h1>`,
+      `<p>${e(POSITION_ROLE_LABELS_FR[p.role])}. ${e(p.description)}</p>`,
+      ...sections,
+      techniques('Techniques depuis cette position', from),
+      techniques('Techniques pour y arriver', to),
+    ].join(''),
   };
 }
 
@@ -250,8 +287,8 @@ function termsPage(legal: LegalIdentity): Page {
 
 function techniquePage(t: TechniqueDetail, list: TechniqueList): Page {
   const route = t.endPosition
-    ? `<p>Départ : ${e(t.startPosition.name)}. Arrivée : ${e(t.endPosition.name)}.</p>`
-    : `<p>Départ : ${e(t.startPosition.name)}.</p>`;
+    ? `<p>Départ : ${positionLink(t.startPosition)}. Arrivée : ${positionLink(t.endPosition)}.</p>`
+    : `<p>Départ : ${positionLink(t.startPosition)}.</p>`;
   const steps = t.steps
     .map((s) => `<li><h3>${e(s.title)}</h3>${s.text ? `<p>${e(s.text)}</p>` : ''}</li>`)
     .join('');
@@ -293,7 +330,7 @@ const FILE: Record<string, string> = {
 };
 
 export function prerenderPages(input: PrerenderInput): PrerenderedPages {
-  const { template, list, details, graph, origin, legal, adsense } = input;
+  const { template, list, details, positions, graph, origin, legal, adsense } = input;
   const pages = [
     homePage(list),
     libraryPage(list),
@@ -303,6 +340,7 @@ export function prerenderPages(input: PrerenderInput): PrerenderedPages {
     privacyPage(legal, adsense),
     termsPage(legal),
     ...details.map((t) => techniquePage(t, list)),
+    ...positions.map((p) => positionPage(p, graph)),
   ];
   const out: PrerenderedPages = new Map();
   for (const page of pages)
@@ -311,7 +349,11 @@ export function prerenderPages(input: PrerenderInput): PrerenderedPages {
 }
 
 /** The URLs of the prerendered pages, for crawlers. */
-export function renderSitemap(origin: string, list: TechniqueList): string {
+export function renderSitemap(
+  origin: string,
+  list: TechniqueList,
+  positions: ReadonlyArray<PositionDetail>,
+): string {
   const paths = [
     '/',
     '/bibliotheque',
@@ -321,6 +363,7 @@ export function renderSitemap(origin: string, list: TechniqueList): string {
     '/confidentialite',
     '/conditions',
     ...list.techniques.map((t) => techniqueUrl(t.slug)),
+    ...positions.map((p) => `/positions/${p.slug}`),
   ];
   const urls = paths.map((p) => `  <url><loc>${e(`${origin}${p}`)}</loc></url>`).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;

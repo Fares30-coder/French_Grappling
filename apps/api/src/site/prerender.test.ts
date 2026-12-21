@@ -1,4 +1,4 @@
-import type { Graph, TechniqueDetail, TechniqueList } from '@tatamap/shared';
+import type { Graph, PositionDetail, TechniqueDetail, TechniqueList } from '@tatamap/shared';
 import { describe, expect, it } from 'vitest';
 import { prerenderPages, renderSitemap } from './prerender';
 
@@ -68,6 +68,17 @@ const graph: Graph = {
   ],
 };
 
+const positions: PositionDetail[] = [
+  {
+    ...garde,
+    description: 'Les jambes croisées.',
+    guide: {
+      summary: 'Le guide de la garde.',
+      sections: [{ title: 'Contrôles', paragraphs: ['Casse <vite>'], items: ['Tiens la manche'] }],
+    },
+  },
+];
+
 const legal = {
   name: 'Jeanne <Test>',
   status: 'micro-entrepreneur',
@@ -76,7 +87,15 @@ const legal = {
   email: 'contact@example.org',
   director: 'Jeanne Test',
 };
-const input = { template: TEMPLATE, list, details: [ciseau], graph, origin: ORIGIN, legal };
+const input = {
+  template: TEMPLATE,
+  list,
+  details: [ciseau],
+  positions,
+  graph,
+  origin: ORIGIN,
+  legal,
+};
 const pages = (adsense = true) => prerenderPages({ ...input, adsense });
 
 describe('prerenderPages', () => {
@@ -90,6 +109,7 @@ describe('prerenderPages', () => {
       'confidentialite.html',
       'conditions.html',
       'techniques/ciseau.html',
+      'positions/garde-fermee.html',
     ]);
   });
 
@@ -115,6 +135,16 @@ describe('prerenderPages', () => {
     }
     expect(pages().get('carte.html')).toContain('Les jambes croisées.');
     expect(pages().get('a-propos.html')).toContain('<h2>Comment les animations sont faites</h2>');
+  });
+
+  it('writes a page per position with its guide and techniques', () => {
+    const html = pages().get('positions/garde-fermee.html') ?? '';
+    expect(html).toContain('content="Le guide de la garde."');
+    expect(html).toContain(
+      '<h2>Contrôles</h2><p>Casse &lt;vite&gt;</p><ul><li>Tiens la manche</li>',
+    );
+    expect(html).toContain('href="/techniques/ciseau"');
+    expect(pages().get('techniques/ciseau.html')).toContain('href="/positions/garde-fermee"');
   });
 
   it('writes the legal pages in full, with the publisher identity escaped', () => {
@@ -151,11 +181,12 @@ describe('prerenderPages', () => {
 
 describe('renderSitemap', () => {
   it('lists the pages and the techniques', () => {
-    const xml = renderSitemap(ORIGIN, list);
+    const xml = renderSitemap(ORIGIN, list, positions);
     expect(xml).toContain('<loc>https://tatamap.fr/</loc>');
     expect(xml).toContain('<loc>https://tatamap.fr/carte</loc>');
     expect(xml).toContain('<loc>https://tatamap.fr/techniques/kimura</loc>');
     expect(xml).toContain('<loc>https://tatamap.fr/conditions</loc>');
-    expect(xml.match(/<url>/g)).toHaveLength(9);
+    expect(xml).toContain('<loc>https://tatamap.fr/positions/garde-fermee</loc>');
+    expect(xml.match(/<url>/g)).toHaveLength(10);
   });
 });

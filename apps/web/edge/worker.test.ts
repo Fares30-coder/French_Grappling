@@ -55,10 +55,22 @@ describe('worker', () => {
     },
   );
 
+  it('answers 200 for a position whose JSON exists', async () => {
+    const { env: e } = env();
+    const fetchAsset = e.ASSETS.fetch;
+    e.ASSETS.fetch = async (request) =>
+      new URL(request.url).pathname === '/data/v1/positions/dos.json'
+        ? new Response('{}')
+        : fetchAsset(request);
+    const res = await worker.fetch(new Request('https://tatamap.fr/positions/dos'), e);
+    expect(res.status).toBe(200);
+  });
+
   it.each([
     '/.git/config',
     '/admin',
     '/techniques/inconnue',
+    '/positions/inconnue',
     '/techniques/../data',
     '/carte/x',
     '/_shell',

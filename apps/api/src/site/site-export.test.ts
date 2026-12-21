@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   graphSchema,
+  positionDetailSchema,
   positionListSchema,
   STARTER_POSE,
   tagListSchema,
@@ -62,6 +63,7 @@ describe('exportSite', () => {
     const list = techniqueListSchema.parse(await read('techniques.json'));
     expect(list.techniques.map((t) => t.slug)).toEqual([`${prefix}-pub`]);
     positionListSchema.parse(await read('positions.json'));
+    positionDetailSchema.parse(await read(`positions/${prefix}-guard.json`));
     tagListSchema.parse(await read('tags.json'));
     const graph = graphSchema.parse(await read('graph.json'));
     expect(graph.edges.map((e) => e.technique.slug)).toEqual([`${prefix}-pub`]);

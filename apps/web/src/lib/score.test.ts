@@ -13,7 +13,7 @@ describe('scoreOf', () => {
     });
     expect(scoreOf({ category: 'sweep', endPosition: end('montee') })).toMatchObject({
       points: 2,
-      next: 'puis +4 en montée (chaque position tenue 3\u00a0s)',
+      next: 'puis +4 en montée (3\u00a0s de contrôle à la fin)',
     });
   });
 

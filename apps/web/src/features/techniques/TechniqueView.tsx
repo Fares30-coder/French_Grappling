@@ -152,13 +152,22 @@ export function TechniqueView({
           className="mt-1"
           from={
             <Link
-              to={`/bibliotheque?position=${data.startPosition.slug}`}
+              to={`/positions/${data.startPosition.slug}`}
               className={`rounded text-inherit no-underline hover:underline ${focusRing}`}
             >
               {data.startPosition.name}
             </Link>
           }
-          to={data.endPosition?.name}
+          to={
+            data.endPosition && (
+              <Link
+                to={`/positions/${data.endPosition.slug}`}
+                className={`rounded text-inherit no-underline hover:underline ${focusRing}`}
+              >
+                {data.endPosition.name}
+              </Link>
+            )
+          }
         />
       </header>
 

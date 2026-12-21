@@ -1,28 +1,18 @@
-import { useQuery } from '@tanstack/react-query';
 import {
   CATEGORY_LABELS_FR,
-  graphSchema,
   POSITION_ROLE_LABELS_FR,
   type TechniqueSummary,
 } from '@tatamap/shared';
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { fetchJson } from '../../lib/api';
-import { publicUrl } from '../../lib/public-data';
 import { beltLabel } from '../../ui/Belt';
 import { buttonClass } from '../../ui/button';
 import { PageHeader } from '../../ui/text';
 import { type GraphLayout, type LaidNode, layoutGraph, type Orientation } from './graph-layout';
+import { useGraph } from './use-graph';
 
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand';
-
-function useGraph() {
-  return useQuery({
-    queryKey: ['graph'],
-    queryFn: ({ signal }) => fetchJson(publicUrl({ kind: 'graph' }), graphSchema, { signal }),
-  });
-}
 
 function useOrientation(): Orientation {
   const query = '(min-width: 768px)';
@@ -330,6 +320,9 @@ export function MapPage() {
                     <TechniqueLinks techniques={toHere} arrow="depuis" />
                   </section>
                 )}
+                <Link to={`/positions/${selected.slug}`} className={buttonClass('primary')}>
+                  Lire le guide de la position
+                </Link>
                 {selected.techniqueCount > 0 && (
                   <Link
                     to={`/bibliotheque?position=${selected.slug}`}

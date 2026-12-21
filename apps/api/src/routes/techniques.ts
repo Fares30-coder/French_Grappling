@@ -1,12 +1,19 @@
 import { techniqueListQuerySchema, techniqueSlugParamsSchema } from '@tatamap/shared';
 import type { FastifyInstance } from 'fastify';
 import {
+  findPosition,
   findPositionsWithCounts,
   findPublicTags,
   findPublishedEdges,
   findPublishedTechniques,
 } from '../catalog/catalog-repository';
-import { toGraph, toPositionList, toTagList, toTechniqueList } from '../catalog/to-catalog';
+import {
+  toGraph,
+  toPositionDetail,
+  toPositionList,
+  toTagList,
+  toTechniqueList,
+} from '../catalog/to-catalog';
 import { sendApiError } from '../errors';
 import type { PrismaClient } from '../generated/prisma/client';
 import { findPublishedTechnique } from '../techniques/technique-repository';
@@ -38,6 +45,15 @@ export function registerTechniqueRoutes(app: FastifyInstance, prisma: PrismaClie
     const rows = await findPositionsWithCounts(prisma);
     reply.header('Cache-Control', PUBLIC_CACHE_CONTROL);
     return toPositionList(rows);
+  });
+
+  app.get('/api/positions/:slug', async (request, reply) => {
+    const params = techniqueSlugParamsSchema.safeParse(request.params);
+    if (!params.success) return sendApiError(reply, 400, 'bad_request', 'Invalid request');
+    const row = await findPosition(prisma, params.data.slug);
+    if (!row) return sendApiError(reply, 404, 'not_found', 'Position not found');
+    reply.header('Cache-Control', PUBLIC_CACHE_CONTROL);
+    return toPositionDetail(row);
   });
 
   app.get('/api/graph', async (_request, reply) => {

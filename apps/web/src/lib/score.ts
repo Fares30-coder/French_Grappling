@@ -13,9 +13,10 @@ export type Score =
 
 /**
  * Points of the IBJJF rules: taking the back 4 (both hooks in, ankles not crossed),
- * guard pass 3, sweep 2, takedown 2, each position held 3 seconds. A sweep that lands in the mount
- * also scores the mount (4). Derived on the front from the category and the end position; checked
- * by the coach on 2026-12-14.
+ * guard pass 3, sweep 2, takedown 2, after 3 seconds of control. A sweep that lands in the mount
+ * also scores the mount (4), with a single 3-second count at the end of the sequence. Derived on
+ * the front from the category and the end position; checked by the coach on 2026-12-14 and against
+ * the IBJJF rules on 2026-12-21.
  */
 export function scoreOf(t: Scored): Score {
   if (t.category === 'submission') return { kind: 'submission' };
@@ -34,7 +35,7 @@ export function scoreOf(t: Scored): Score {
           kind: 'points',
           points: 2,
           label: 'Renversement',
-          next: 'puis +4 en montée (chaque position tenue 3\u00a0s)',
+          next: 'puis +4 en montée (3\u00a0s de contrôle à la fin)',
         }
       : { kind: 'points', points: 2, label: 'Renversement', next: 'position tenue 3\u00a0s' };
   }

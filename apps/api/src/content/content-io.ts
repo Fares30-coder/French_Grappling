@@ -12,7 +12,7 @@ import {
   upgradePose,
 } from '@tatamap/shared';
 import type { z } from 'zod';
-import type { Prisma, PrismaClient } from '../generated/prisma/client';
+import { Prisma, type PrismaClient } from '../generated/prisma/client';
 import { toStepCreateData } from '../techniques/step-data';
 import { toTechniqueWriteData } from '../techniques/technique-write';
 
@@ -103,7 +103,13 @@ export async function exportContent(
   const positions = contentPositionsFileSchema.parse(
     positionRows
       .filter((p) => filter(p.slug))
-      .map((p) => ({ slug: p.slug, name: p.name, description: p.description, role: p.role }))
+      .map((p) => ({
+        slug: p.slug,
+        name: p.name,
+        description: p.description,
+        role: p.role,
+        ...(p.guide === null ? {} : { guide: p.guide }),
+      }))
       .sort(bySlug),
   );
   const tags = contentTagsFileSchema.parse(
@@ -238,7 +244,12 @@ export async function importContent(
   await prisma.$transaction(
     async (tx) => {
       for (const p of bundle.positions) {
-        const data = { name: p.name, description: p.description, role: p.role };
+        const data = {
+          name: p.name,
+          description: p.description,
+          role: p.role,
+          guide: p.guide ?? Prisma.DbNull,
+        };
         await tx.position.upsert({
           where: { slug: p.slug },
           create: { slug: p.slug, ...data },

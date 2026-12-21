@@ -45,6 +45,12 @@ export function findPositionsWithCounts(prisma: PrismaClient): Promise<PositionC
   return prisma.position.findMany({ include: positionInclude });
 }
 
+export type PositionRow = Prisma.PositionGetPayload<object>;
+
+export function findPosition(prisma: PrismaClient, slug: string): Promise<PositionRow | null> {
+  return prisma.position.findUnique({ where: { slug } });
+}
+
 const edgeSelect = {
   slug: true,
   name: true,

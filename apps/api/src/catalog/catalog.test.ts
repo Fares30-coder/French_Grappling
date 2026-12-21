@@ -1,6 +1,7 @@
 import {
   apiErrorSchema,
   graphSchema,
+  positionDetailSchema,
   positionListSchema,
   STARTER_POSE,
   tagListSchema,
@@ -166,6 +167,14 @@ describe('GET /api/techniques', () => {
 });
 
 describe('GET /api/positions, /api/graph, /api/tags', () => {
+  it('answers a position by slug, 404 when unknown', async () => {
+    const res = await app.inject({ method: 'GET', url: '/api/positions/garde-fermee' });
+    expect(res.statusCode).toBe(200);
+    expect(positionDetailSchema.parse(res.json()).name).toBe('Garde fermée');
+    const missing = await app.inject({ method: 'GET', url: '/api/positions/inconnue' });
+    expect(missing.statusCode).toBe(404);
+  });
+
   it('lists every position with its published technique count', async () => {
     const res = await app.inject({ method: 'GET', url: '/api/positions' });
     expect(res.statusCode).toBe(200);

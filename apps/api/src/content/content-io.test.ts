@@ -49,7 +49,16 @@ const counts = async () => ({
 beforeAll(async () => {
   await wipe();
   const start = await prisma.position.create({
-    data: { slug: `${prefix}-guard`, name: 'Garde de test', description: 'Desc', role: 'bottom' },
+    data: {
+      slug: `${prefix}-guard`,
+      name: 'Garde de test',
+      description: 'Desc',
+      role: 'bottom',
+      guide: {
+        summary: 'Résumé',
+        sections: [{ title: 'Contrôles', paragraphs: ['Un paragraphe'], items: [] }],
+      },
+    },
   });
   const end = await prisma.position.create({
     data: { slug: `${prefix}-mount`, name: 'Montée de test', description: '', role: 'top' },
@@ -129,6 +138,7 @@ describe('export / import', () => {
     expect((JSON.parse(files['tags.json'] ?? '') as { slug: string }[]).map((t) => t.slug)).toEqual(
       [`${prefix}-a`, `${prefix}-b`],
     );
+    expect(files['positions.json']).toContain('"summary": "Résumé"');
     const parsed = JSON.parse(sweep) as { chains: { type: string }[]; tags: string[] };
     expect(parsed.chains.map((c) => c.type)).toEqual(['followup', 'alternative']);
     expect(parsed.tags).toEqual([`${prefix}-a`, `${prefix}-b`]);

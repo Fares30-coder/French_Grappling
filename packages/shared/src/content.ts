@@ -13,6 +13,7 @@ import {
   techniqueStatusSchema,
 } from './enums';
 import { poseSchema, upgradePose } from './pose/pose';
+import { positionGuideSchema } from './position-guide';
 import { END_POSITION_MESSAGE, hasConsistentEndPosition } from './technique';
 
 /**
@@ -21,7 +22,10 @@ import { END_POSITION_MESSAGE, hasConsistentEndPosition } from './technique';
  * slug, so the same files can be loaded into any database.
  */
 
-export const contentPositionSchema = positionInputSchema;
+/** The guide is written in the content files only: the admin neither shows nor changes it. */
+export const contentPositionSchema = positionInputSchema.extend({
+  guide: positionGuideSchema.optional(),
+});
 export type ContentPosition = z.infer<typeof contentPositionSchema>;
 
 export const contentTagSchema = tagInputSchema;
