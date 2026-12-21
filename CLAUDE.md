@@ -40,7 +40,7 @@ Décisions détaillées : `docs/adr/` (0001 outillage, 0002 modèle de données 
 
 Une technique est une **arête entre deux positions** (départ → arrivée, arrivée vide pour une soumission) : ça donne la carte des positions sans table supplémentaire.
 
-- **Position** : id, slug, nom, description, rôle (dessus / dessous / neutre)
+- **Position** : id, slug, nom, description, rôle (dessus / dessous / neutre), guide (JSONB optionnel, `PositionGuide`, écrit dans `content/positions.json` seulement)
 - **Technique** : id, slug, nom, catégorie, niveau, gi/no-gi, statut (brouillon/publié), version (concurrence optimiste), points clés, erreurs fréquentes ; positionDépart, positionArrivée (nullable) ; étapes ; tags
 - **Étape** : id, ordre, titre, texte, durée de transition (ms), pose (JSONB, document `Pose`), version du squelette (miroir de `pose.skeleton`)
 - **Pose** : document JSON validé par Zod (`@tatamap/shared`), stocké dans l'étape (pas de table dédiée, cf. ADR 0002)
@@ -107,6 +107,7 @@ En local seulement. En ligne, les lectures publiques sont des fichiers `/data/v1
 Public (techniques publiées uniquement) :
 - `GET /api/techniques?categorie=&position=&niveau=&gi=&q=`
 - `GET /api/techniques/:slug` (étapes, poses, enchaînements)
+- `GET /api/positions/:slug` (guide de la position ; ressource à part car l'app mobile publiée valide `positions.json` avec un schéma strict)
 - `GET /api/positions`, `GET /api/graph` (nœuds = positions, arêtes = techniques), `GET /api/tags`
 
 Auth : `POST /api/auth/login`, `POST /api/auth/logout`
@@ -123,6 +124,7 @@ Admin (cookie de session, toutes sous `/api/admin`, un seul hook d'auth, répons
 - `/` Bibliothèque : recherche, filtres (catégorie, position, gi/no-gi, niveau), grille de cartes avec vignette 3D
 - `/techniques/:slug` Page technique : viewer 3D (lecture/pause, étapes, vitesse, caméra libre), étapes synchronisées, points clés, erreurs fréquentes, enchaînements
 - `/carte` Carte des positions (graphe cliquable)
+- `/positions/:slug` Guide d'une position (contrôles, options, erreurs, règles) et ses techniques
 - `/admin/login`, `/admin/techniques` (liste, création, duplication), `/admin/techniques/:id` Éditeur de poses (articulations déplaçables, vues face/profil/dessus, aperçu, publier)
 
 Le viewer 3D est **un seul composant réutilisé** (page technique, vignettes au survol, éditeur).

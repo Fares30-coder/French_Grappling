@@ -7,6 +7,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   graphSchema,
+  positionDetailSchema,
   positionListSchema,
   tagListSchema,
   techniqueDetailSchema,
@@ -33,13 +34,14 @@ async function main(): Promise<void> {
 
   const list = techniqueListSchema.parse(await json('techniques.json'));
   if (list.techniques.length === 0) throw new Error('No published technique in the export');
-  positionListSchema.parse(await json('positions.json'));
+  const { positions } = positionListSchema.parse(await json('positions.json'));
+  for (const p of positions) positionDetailSchema.parse(await json(`positions/${p.slug}.json`));
   graphSchema.parse(await json('graph.json'));
   tagListSchema.parse(await json('tags.json'));
   for (const t of list.techniques)
     techniqueDetailSchema.parse(await json(`techniques/${t.slug}.json`));
 
-  // Prerendered pages (src/site/prerender.ts): the shell, the home and one page per technique.
+  // Prerendered pages (src/site/prerender.ts): the shell, the home and one page per technique and position.
   const pages = [
     '_shell.html',
     'index.html',
@@ -51,6 +53,7 @@ async function main(): Promise<void> {
     'sitemap.xml',
   ];
   for (const t of list.techniques) pages.push(`techniques/${t.slug}.html`);
+  for (const p of positions) pages.push(`positions/${p.slug}.html`);
   for (const page of pages) await readFile(join(dist, page), 'utf8');
   if (!(await readFile(join(dist, 'index.html'), 'utf8')).includes('data-prerender'))
     throw new Error('index.html is not the prerendered home page');

@@ -20,5 +20,6 @@ export * from './pose/skeleton-v2-21';
 export * from './pose/standard-body';
 export * from './pose/starter-pose';
 export * from './pose/upgrade-v1-v2';
+export * from './position-guide';
 export * from './slug';
 export * from './technique';

@@ -16,6 +16,7 @@ describe('publicUrl', () => {
     expect(publicUrl({ kind: 'technique', slug: 'ciseau' })).toBe(
       '/data/v1/techniques/ciseau.json',
     );
+    expect(publicUrl({ kind: 'position', slug: 'dos' })).toBe('/data/v1/positions/dos.json');
     expect(publicUrl({ kind: 'positions' })).toBe('/data/v1/positions.json');
     expect(publicUrl({ kind: 'graph' })).toBe('/data/v1/graph.json');
     expect(publicUrl({ kind: 'tags' })).toBe('/data/v1/tags.json');

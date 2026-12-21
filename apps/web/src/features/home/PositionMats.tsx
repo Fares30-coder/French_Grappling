@@ -22,7 +22,7 @@ export function PositionMats({ groups }: { groups: readonly PositionGroup[] }) {
         >
           <h3 className="m-0 font-display text-[64px] leading-[0.92] md:text-[96px]">
             <Link
-              to={`/bibliotheque?position=${group.slug}`}
+              to={`/positions/${group.slug}`}
               className={`rounded text-inherit no-underline hover:underline hover:decoration-4 hover:underline-offset-8 ${focusRing}`}
             >
               {group.name}

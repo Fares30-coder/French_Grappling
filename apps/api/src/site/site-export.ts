@@ -2,6 +2,7 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
   graphSchema,
+  positionDetailSchema,
   techniqueDetailSchema,
   techniqueListSchema,
   techniqueSlugParamsSchema,
@@ -12,7 +13,13 @@ import {
   findPublishedEdges,
   findPublishedTechniques,
 } from '../catalog/catalog-repository';
-import { toGraph, toPositionList, toTagList, toTechniqueList } from '../catalog/to-catalog';
+import {
+  toGraph,
+  toPositionDetail,
+  toPositionList,
+  toTagList,
+  toTechniqueList,
+} from '../catalog/to-catalog';
 import type { PrismaClient } from '../generated/prisma/client';
 import { findPublishedTechnique } from '../techniques/technique-repository';
 import { toTechniqueDetail } from '../techniques/to-technique-detail';
@@ -52,6 +59,11 @@ export async function exportSite(
     if (!row) throw new Error(`Technique ${slug} is no longer published`);
     await write(`techniques/${slug}.json`, toTechniqueDetail(row));
   }
+  await mkdir(join(outDir, 'positions'), { recursive: true });
+  for (const p of positions) {
+    const { slug } = techniqueSlugParamsSchema.parse({ slug: p.slug });
+    await write(`positions/${slug}.json`, toPositionDetail(p));
+  }
   await write('techniques.json', list);
   await write('positions.json', toPositionList(positions));
   await write('graph.json', toGraph(positions, publishedEdges));
@@ -86,9 +98,15 @@ export async function writePrerenderedSite(
       techniqueDetailSchema.parse(await json(`techniques/${t.slug}.json`)),
     ),
   );
-  const pages = prerenderPages({ template, list, details, graph, ...site });
+  const positions = await Promise.all(
+    graph.nodes.map(async (p) =>
+      positionDetailSchema.parse(await json(`positions/${p.slug}.json`)),
+    ),
+  );
+  const pages = prerenderPages({ template, list, details, positions, graph, ...site });
   await mkdir(join(dist, 'techniques'), { recursive: true });
+  await mkdir(join(dist, 'positions'), { recursive: true });
   for (const [file, html] of pages) await writeFile(join(dist, file), html);
-  await writeFile(join(dist, 'sitemap.xml'), renderSitemap(site.origin, list));
+  await writeFile(join(dist, 'sitemap.xml'), renderSitemap(site.origin, list, positions));
   return pages.size;
 }

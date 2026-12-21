@@ -3,6 +3,7 @@ import { HomePage } from './features/home/HomePage';
 import { PublicLayout } from './features/layout/PublicLayout';
 import { LibraryPage } from './features/library/LibraryPage';
 import { MapPage } from './features/map/MapPage';
+import { PositionPage } from './features/positions/PositionPage';
 import { TechniquePage } from './features/techniques/TechniquePage';
 import { isolateAdmin } from './lib/admin-isolation';
 import { AboutPage } from './pages/about';
@@ -94,6 +95,7 @@ export const router = createBrowserRouter([
           { index: true, element: <HomePage /> },
           { path: 'bibliotheque', element: <LibraryPage /> },
           { path: 'techniques/:slug', element: <KeyedTechniquePage /> },
+          { path: 'positions/:slug', element: <PositionPage /> },
           { path: 'carte', element: <MapPage /> },
           { path: 'a-propos', element: <AboutPage /> },
           { path: 'mentions-legales', element: <LegalNoticePage /> },
