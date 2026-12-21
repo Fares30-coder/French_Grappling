@@ -19,7 +19,7 @@ export const ABOUT_SECTIONS: ReadonlyArray<AboutSection> = [
   {
     title: 'Comment les animations sont faites',
     paragraphs: [
-      "Aucune animation n'est générée par une IA vidéo : le rendu serait faux sur des corps emmêlés. Chaque technique est une suite de poses construites à la main d'après des vidéos de référence. Pour chaque étape, on place les articulations des deux pratiquants, puis le site anime le passage d'une pose à la suivante.",
+      "Les animations ne sont pas des vidéos générées par une IA : le rendu serait faux sur des corps emmêlés. Chaque technique est une suite de poses en 3D, préparées à partir de vidéos de référence avec l'aide d'outils d'IA, puis contrôlées et corrigées. Pour chaque étape, on place les articulations des deux pratiquants, puis le site anime le passage d'une pose à la suivante.",
       "Chaque pose est contrôlée automatiquement : longueur des os identique pour les deux corps, genoux et coudes qui plient dans le bon sens, dos, poignets et tête dans des angles possibles. Une technique n'est publiée que lorsque l'animation, le texte des étapes, les points clés et les erreurs fréquentes disent la même chose : quelle main tient quoi, de quel côté on part, où finit chacun.",
     ],
   },
