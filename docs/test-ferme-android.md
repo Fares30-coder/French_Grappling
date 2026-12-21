@@ -149,7 +149,7 @@ Une fois l'adresse ajoutée à la liste « Testeurs Tatamap » (le lien ne march
 **Avant la publication**
 
 - 7b : Android fait (AdMob, consentement, `app-ads.txt`) ; relier l'app AdMob à la fiche une fois publiée. iOS : app, bannière et message IDFA.
-- 7d : fait le 2026-12-21 (Android et iOS). Reste la capture de vérification de l'achat dans App Store Connect, provisoire, à remplacer avant la soumission.
+- 7d : fait le 2026-12-21 (Android et iOS). Capture de vérification iPhone envoyée dans App Store Connect le même jour.
 - 5 : mesure sur un Android d'entrée de gamme (ADR 0008).
 - 10 : fiches des deux stores et soumission.
 - Adresse publique : le statut de professionnel affiche aux utilisateurs de l'UE les coordonnées du compte développeur. Domiciliation à prévoir si Fares ne veut pas montrer son domicile.
