@@ -1,6 +1,46 @@
 # Tatamap
 
-Site de techniques de jiu-jitsu brésilien / grappling en français, avec des animations 3D orientables. Contexte complet : `CLAUDE.md` ; décisions : `docs/adr/` ; plans : `docs/plan-phase-1.md`, `docs/plan-phase-2.md` (admin et saisie du contenu : ADR 0003).
+**Des techniques de jiu-jitsu brésilien en 3D orientable, en français : [tatamap.fr](https://tatamap.fr)**
+
+| Le site : tourner autour de chaque étape | L'éditeur : créer les mouvements |
+| --- | --- |
+| ![La souris fait tourner une clé de bras en 3D](docs/images/viewer.gif) | ![Une cheville est déplacée dans l'éditeur de poses](docs/images/editeur.gif) |
+
+## Le problème
+
+En jiu-jitsu, une vidéo ne montre qu'un seul angle, et c'est souvent l'autre qu'il faut voir. Tatamap montre chaque technique étape par étape, avec deux combattants en 3D autour desquels on tourne librement.
+
+Le plus difficile n'est pas d'afficher la 3D, mais de créer les mouvements sans studio de capture. Une technique est donc une suite de poses (21 points par combattant), placées dans un éditeur maison puis interpolées par le viewer.
+
+## Les choix techniques
+
+- **Des poses indépendantes du moteur 3D.** Une pose ne contient que des points en centimètres, validés par Zod. On peut changer de personnages ou de moteur sans ressaisir le contenu. ([ADR 0002](docs/adr/0002-modele-de-donnees-et-format-de-pose.md), [ADR 0004](docs/adr/0004-evolution-du-rendu-3d.md))
+- **Une technique est une arête entre deux positions.** La carte des positions sort directement du modèle de données, sans table supplémentaire.
+- **Un site public 100 % statique.** La CI génère des fichiers JSON servis par Cloudflare ; l'API, la base et l'éditeur ne tournent qu'en local. ([ADR 0006](docs/adr/0006-site-statique.md))
+- **Un contrôle automatique des mouvements.** Un outil vérifie les longueurs d'os, les articulations retournées et les corps qui se traversent, aux étapes comme pendant les transitions. ([Outils d'animation](#outils-danimation))
+
+| Brique | Choix |
+| --- | --- |
+| Front | React, Vite, TypeScript, Tailwind CSS |
+| 3D | Three.js, React Three Fiber |
+| Back (local) | Node, Fastify, Prisma, PostgreSQL |
+| Mobile (en cours) | Expo, React Native |
+| Partagé | schémas Zod communs au front et au back |
+| Qualité | Vitest, Biome, GitHub Actions |
+
+## Le dépôt
+
+```
+apps/web          le site, le viewer 3D et l'éditeur de poses
+apps/api          l'API locale et la génération du site statique
+apps/mobile       l'app iPhone et Android
+packages/shared   schémas, format de pose, interpolation
+tools/pose-kit    contrôle et rendu des poses en ligne de commande
+docs/adr          les décisions d'architecture
+```
+
+Le contenu des techniques est dans un dépôt privé ; un exemple (le ciseau) est fourni par le seed.
+Contexte complet : `CLAUDE.md`. Plans : `docs/plan-phase-1.md`, `docs/plan-phase-2.md`, `docs/plan-phase-3.md`, `docs/plan-app-mobile.md`.
 
 ## Démarrage rapide
 
