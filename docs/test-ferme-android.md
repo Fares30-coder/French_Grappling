@@ -85,24 +85,30 @@ Version `1.0 (2)` acceptée par Google le 2026-12-19.
 
 ### Achat « Sans pub » sur Android (tâche 7d)
 
-**Avancement le 2026-12-20** : étapes 1, 3 et 4 faites (testeur de licence, étape 2, à confirmer). Produit `remove_ads` actif dans la Play Console ; projet Google Cloud `tatamap-play` et `revenuecat-service-account` créés par le script ; compte de service invité (app Tatamap, 4 autorisations, dont données financières et gestion des commandes) ; app « Tatamap Android » ajoutée à RevenueCat, produit `remove_ads` relié à `no_ads` et `$rc_lifetime`, clé JSON envoyée. RevenueCat valide la lecture des catalogues, pas encore la validation des achats (délai de Google, jusqu'à 36 h). Version 3 construite le 2026-12-20 (`~/.tatamap/tatamap-1.0-vc3.aab`, clé RevenueCat Android présente, clé du Test Store absente, permission de facturation présente).
+**Fait le 2026-12-21** : achat et restauration essayés avec la version 3 (résultat à l'étape 6). Produit `remove_ads` actif dans la Play Console, projet Google Cloud `tatamap-play`, compte de service invité (app Tatamap, 4 autorisations), app « Tatamap Android » dans RevenueCat, identifiants Google validés.
 
 État de RevenueCat le 2026-12-19 : projet « Tatamap » avec la seule app Test Store, droit `no_ads`, offre `default` (actuelle), paquet `$rc_lifetime`, produit `remove_ads`. La version `1.0 (2)` n'a pas de clé RevenueCat Android : pas de bouton d'achat, il faut une version 3.
 
 1. **Produit dans la Play Console** (Monétiser avec Play > Produits > Produits ponctuels) : ID `remove_ads` (définitif, jamais réutilisable), nom « Sans pub », description « Retire la publicité de l'app, pour toujours. », option d'achat « Acheter » (achat, non consommable), prix 4,99 € en France, les autres pays convertis par Google. Activer.
-2. **Testeur de licence** (Paramètres > Test de licence) : ajouter l'adresse Gmail du téléphone ou de l'émulateur, réponse « RESPOND_NORMALLY ».
+2. **Testeur de licence** : réglage du compte développeur, pas de l'app. Play Console > Gérer le compte > Paramètres des applis Play > Paramètres de monétisation > Test de licence. Cocher une liste de diffusion qui contient l'adresse Gmail du téléphone ou de l'émulateur, réponse « RESPOND_NORMALLY » si elle est proposée, enregistrer. Être inscrit au test interne ne suffit pas.
 3. **Compte de service pour RevenueCat** ([guide RevenueCat](https://www.revenuecat.com/docs/service-credentials/creating-play-service-credentials)) : un projet Google Cloud « tatamap-play », propre à Tatamap, où le script de RevenueCat (Cloud Shell) active les API Android Publisher, Play Developer Reporting et Pub/Sub, et crée `revenuecat-service-account` avec les rôles Pub/Sub Editor et Monitoring Viewer, plus sa clé JSON. Dans la Play Console (Utilisateurs et autorisations), inviter le `client_email` de la clé, app Tatamap, avec : voir les infos de l'app et télécharger les rapports groupés, voir les données financières, gérer les commandes et abonnements, gérer la présence sur le Play Store (RevenueCat la demande pour créer des produits ; facultative ici puisque le produit est créé à la main). Une fois la clé envoyée à RevenueCat, la supprimer du Mac (ou la ranger dans le gestionnaire de mots de passe), jamais dans le dépôt. Google peut mettre jusqu'à 36 h à accepter la clé.
 4. **App Play Store dans RevenueCat** (projet « Tatamap ») : nom de package `com.tatamap.app`, clé JSON envoyée, puis produit `remove_ads` (type non consommable) relié au droit `no_ads` et au paquet `$rc_lifetime`. Copier la clé publique (`goog_…`) dans `apps/mobile/.env.local` : `EXPO_PUBLIC_REVENUECAT_ANDROID=…`.
 5. **Version 3** : `versionCode` 3 dans `apps/mobile/app.json`, `pnpm --filter @tatamap/mobile build:android` (5 Go libres : émulateur fermé), lancer la version signée, puis l'envoyer sur la piste de test **interne** (pas d'examen, quelques minutes) et la promouvoir ensuite sur la piste de test fermé.
-**Essai du 2026-12-20, échoué** : bouton et fenêtre Google Play à 5,99 €, et fenêtre sans « Carte de test » (vraie carte proposée) : achat annulé, rien de payé. Deux causes :
-- **Prix** : le 4,99 € saisi est celui des nouvelles régions ; Google a converti les pays existants (France 5,99 €, Allemagne 5,99 €, Finlande 6,49 €…). Corrigé le 2026-12-20 : 4,99 € dans les 23 pays facturés en euros (plan de prix RevenueCat ; le compte de service a reçu « Gérer la présence sur le Play Store » pour pouvoir écrire les prix). Les identifiants Google sont validés le même jour, validation des achats comprise.
-- **Test de licence** : la liste doit contenir exactement l'adresse du compte de l'émulateur (Paramètres > Comptes). Après l'ajout, attendre quelques minutes, effacer les données du Play Store (`adb shell pm clear com.android.vending`) et relancer l'app.
+
+**Deux pièges rencontrés** (essais du 2026-12-20 et du 2026-12-21, achats annulés, rien de payé) :
+- **Prix à 5,99 €** : le 4,99 € saisi est celui des nouvelles régions ; Google convertit les pays existants. Corrigé le 2026-12-20 : 4,99 € dans les 23 pays facturés en euros (plan de prix RevenueCat ; le compte de service a reçu « Gérer la présence sur le Play Store » pour pouvoir écrire les prix). L'app l'affichait encore à 5,99 € le soir même, et à 4,99 € le lendemain.
+- **Vraie carte proposée au lieu de la carte de test** : ne pas acheter. Vérifier la liste des testeurs de licence (étape 2), attendre quelques minutes, effacer les données du Play Store (`adb shell pm clear com.android.vending`) et relancer l'app.
 
 Astuce : si le Play Store propose une ancienne version de l'app, effacer ses données sur l'émulateur de la même façon (`pm clear com.android.vending`).
 
 Le journal affiche `Product not found: remove_ads - Product Type: subs` au lancement : sans gravité, RevenueCat cherche d'abord un abonnement puis trouve le produit ponctuel.
 
-6. **Essai** sur l'émulateur Pixel_PlayStore (toujours en `-read-only`), connecté au compte testeur de licence, app installée depuis le lien du test interne : prix 4,99 € affiché, achat avec « Carte de test, toujours approuvée », bannière partie ; puis effacer les données de l'app et faire « Restaurer mes achats ». L'achat de test se rembourse dans Gestion des commandes.
+6. **Essai** sur l'émulateur Pixel_PlayStore (toujours en `-read-only` : l'app installée et les réglages sont perdus à sa fermeture), connecté au compte testeur de licence, app installée depuis le test interne. **Réussi le 2026-12-21** :
+   - Avant l'achat : bouton à 4,99 €, annonce de test sur la page technique, « Choix publicitaires » sur l'accueil.
+   - Google Play demande d'abord d'accepter l'exécution immédiate du contrat et la perte du droit de rétractation (« Review and agree »), puis affiche 4,99 €, « Test card, always approves » et « This is a test order, you will not be charged ».
+   - Après l'achat : « Version sans pub. Merci ! », plus d'annonce ni de « Choix publicitaires ».
+   - Après `adb shell pm clear com.tatamap.app` : l'achat est reconnu tout seul au lancement, donc pas de bouton « Restaurer mes achats ». Pour essayer le bouton : effacer les données, lancer l'app hors ligne, rétablir le réseau, puis appuyer ; la version sans pub revient.
+   - L'achat de test se rembourse dans Gestion des commandes.
 
 ## 4. Trouver les testeurs
 
@@ -143,8 +149,8 @@ Une fois l'adresse ajoutée à la liste « Testeurs Tatamap » (le lien ne march
 **Avant la publication**
 
 - 7b : Android fait (AdMob, consentement, `app-ads.txt`) ; relier l'app AdMob à la fiche une fois publiée. iOS : app, bannière et message IDFA.
-- 7d : produit « Sans pub » dans les deux stores, relié à RevenueCat, puis achat et restauration essayés en sandbox.
+- 7d : fait le 2026-12-21 (Android et iOS). Reste la capture de vérification de l'achat dans App Store Connect, provisoire, à remplacer avant la soumission.
 - 5 : mesure sur un Android d'entrée de gamme (ADR 0008).
 - 10 : fiches des deux stores et soumission.
 - Adresse publique : le statut de professionnel affiche aux utilisateurs de l'UE les coordonnées du compte développeur. Domiciliation à prévoir si Fares ne veut pas montrer son domicile.
-- Conditions d'utilisation : page `/conditions` écrite le 2026-12-18 (texte validé par Fares, pas relu par un juriste). Avant de vendre « Sans pub » : vérifier l'obligation d'un médiateur de la consommation, et le droit de rétractation (l'app ne demande pas l'accord exprès de l'acheteur).
+- Conditions d'utilisation : page `/conditions` écrite le 2026-12-18 (texte validé par Fares, pas relu par un juriste). Avant de vendre « Sans pub » : vérifier l'obligation d'un médiateur de la consommation, et le droit de rétractation (l'app ne demande pas l'accord exprès de l'acheteur ; Google Play le demande lui-même, vu à l'essai du 2026-12-21 en France ; à vérifier sur l'App Store).
