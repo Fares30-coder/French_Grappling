@@ -142,6 +142,32 @@ pnpm --filter @tatamap/pose-kit exec playwright install chromium   # une seule f
 - `pose:render` : lance Vite sur un port libre (arrêté ensuite), ouvre la route **dev uniquement** `/dev/pose-preview` (absente du build de production) avec le vrai viewer, et écrit dans `.pose-renders/<slug>/` (ignoré par git, ou `--out`) un PNG par étape et par vue (`3d` = caméra conseillée, `face` = plan x/y, `profil` = plan z/y, `dessus`) plus `contact-sheet.png`, qui regroupe tout en une image. `--server http://127.0.0.1:5173` réutilise un serveur déjà lancé.
 - La bibliothèque (`@tatamap/pose-kit`) fournit `twoBoneIk`, `buildFighter`, `STANDARD_LENGTHS` (le corps standard, longueurs recommandées par défaut pour `buildFighter`), `rotateFighterX/Y/Z`, `translateFighter`, `boneLengthsOf`, `makePose` ; voir `tools/pose-kit/src/`.
 
+## Brouillons TikTok
+
+Envoie les vidéos rendues par `pnpm video:render` dans la boîte de réception TikTok du compte @tatamap6 (Content Posting API, mode brouillon). Dans l'app TikTok, on ouvre la notification, on ajoute le son et la légende, puis on publie. L'outil ne publie jamais : l'API ne permet ni son ni légende en brouillon (package `tools/tiktok`).
+
+```sh
+pnpm tiktok:draft --connect                      # une fois, puis tous les 180 jours
+pnpm tiktok:draft chemin/video.mp4 [...]         # chemins depuis la racine du dépôt, ou absolus
+pnpm tiktok:draft --status <publish_id>
+```
+
+Limites TikTok : 5 brouillons non publiés au plus sur 24 h (l'outil refuse plus de 5 vidéos par lancement), 6 envois par minute.
+
+Mise en place (une fois) : [developers.tiktok.com](https://developers.tiktok.com) → Manage apps → nouvelle app « Tatamap » (connecté avec le compte TikTok @tatamap6) → produits **Login Kit** (plateforme Desktop, Redirect URI `http://127.0.0.1:3456/callback/`) et **Content Posting API** (portée `video.upload` seulement, **sans** Direct Post) → soumettre l'app à la vérification de TikTok. Puis ranger le Client key et le Client secret hors dépôt, sans les afficher :
+
+```sh
+# zsh (terminal par défaut sur Mac) ; sous bash : read -rsp 'Client key : ' CK
+(
+  umask 077; mkdir -p ~/.config/tatamap
+  read -rs "CK?Client key : "; echo; read -rs "CS?Client secret : "; echo
+  CK=$CK CS=$CS node -e 'console.log(JSON.stringify({client_key:process.env.CK,client_secret:process.env.CS}))' > ~/.config/tatamap/tiktok-app.json
+  chmod 600 ~/.config/tatamap/tiktok-app.json
+)
+```
+
+Jetons dans `~/.config/tatamap/tiktok-token.json` (600, réécrit de façon atomique à chaque rafraîchissement : TikTok remplace le `refresh_token` à chaque fois). Fichiers refusés s'ils sont dans `~/projet`, pas en 600 ou à un autre utilisateur (dossier en 700) ; JSON abîmé signalé sans afficher son contenu ; jetons jamais affichés ; connexion PKCE, serveur de retour sur `127.0.0.1` seulement, requêtes au `state` invalide ignorées ; jeton refusé s'il porte `video.publish` (publication directe) ; envoi seulement vers `*.tiktokapis.com`, sans suivre de redirection ; signature des vidéos vérifiée. Si un secret fuit : régénérer le Client secret dans le portail TikTok, retirer l'accès de l'app dans TikTok (Paramètres → Sécurité → Apps autorisées), puis `--connect`.
+
 ## Commandes utiles
 
 | Commande | Effet |

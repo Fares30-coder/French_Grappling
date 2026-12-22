@@ -17,7 +17,8 @@ Chaque lot se termine par une PR relue par Fares, des captures téléphone et or
 ### Lot 0 — Prérequis côté Fares (en parallèle, sans code)
 
 - Réserver `tatamap.fr` (et `.com` si possible) ; une adresse de contact sur le domaine ou une redirection.
-- Réserver `@tatamap` sur Instagram et TikTok.
+- Comptes réservés (2026-12-22) : TikTok **@tatamap6**, Instagram **@tatamap.app**.
+- Envoi des vidéos en brouillon TikTok (2026-12-22) : outil `pnpm tiktok:draft` prêt (README, Brouillons TikTok) ; reste à créer l'app TikTok for Developers avec le compte `@tatamap6`, la faire vérifier, puis `--connect` et un premier envoi.
 - Choisir l'hébergeur (voir lot 8) et créer les comptes.
 
 ### Lot 1 — Identité visuelle et squelette de l'appli

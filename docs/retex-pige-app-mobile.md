@@ -26,7 +26,9 @@ Pour Tatamap, il faut faire l'inverse : **construire une audience et valider ava
 Ces deux erreurs de Pigé ont laissé de la dette définitive : le nom a changé après le scaffold (paquet `quizzeo` gardé pour toujours), et `com.pige.app` était déjà pris sur Google Play, ce qu'on n'a découvert qu'à la fin.
 
 - [ ] Vérifier le **nom** : TMview (marques FR/EM/WO), App Store, Google Play, sociétés, domaine. Surveiller Tatamy (tatamy.app).
-- [ ] Réserver **tatamap.fr / .com, @tatamap** sur Instagram et TikTok.
+- [ ] Réserver **tatamap.fr / .com**.
+- [x] Instagram : compte **@tatamap.app** (2026-12-22).
+- [x] TikTok : compte **@tatamap6** (2026-12-22, @tatamap pris).
 - [ ] Vérifier que l'**identifiant de l'app est libre sur les DEUX stores** avant de créer le projet : bundle ID iOS et applicationId Android (exemple `com.tatamap.app`). Créer tout de suite l'app dans App Store Connect et dans la Play Console pour le réserver.
 - [ ] Ne nommer paquets, produits in-app et URL qu'**après** la validation du nom.
 - [ ] Comptes développeur : Apple (99 €/an ; W-8BEN, banque, accord des apps payantes) et Google Play (25 €).

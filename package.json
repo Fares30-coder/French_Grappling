@@ -31,7 +31,8 @@
     "pose:separate": "pnpm --filter @tatamap/pose-kit exec tsx src/cli/separate.ts",
     "pose:legs": "pnpm --filter @tatamap/pose-kit exec tsx src/cli/legs.ts",
     "pose:render": "pnpm --filter @tatamap/pose-kit exec tsx src/cli/render.ts",
-    "video:render": "pnpm --filter @tatamap/pose-kit exec tsx src/cli/video.ts"
+    "video:render": "pnpm --filter @tatamap/pose-kit exec tsx src/cli/video.ts",
+    "tiktok:draft": "pnpm --filter @tatamap/tiktok exec tsx src/cli.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "~2.6.3"
