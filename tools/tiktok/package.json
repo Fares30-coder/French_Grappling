@@ -1,0 +1,17 @@
+{
+  "name": "@tatamap/tiktok",
+  "private": true,
+  "type": "module",
+  "description": "Sends rendered videos to the TikTok inbox as drafts (Content Posting API). Never posts directly.",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "draft": "tsx src/cli.ts"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "tsx": "~4.23.15",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}
