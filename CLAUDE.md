@@ -8,7 +8,7 @@ Documents de référence :
 
 ## Décisions prises
 
-- **Nom : Tatamap** (tatami + map). Concurrent au nom proche à surveiller : Tatamy (tatamy.app, journal d'entraînement arts martiaux). Pris : tatamap.fr (site en ligne), Instagram @tatamap.app, TikTok @tatamap. À faire : dépôt INPI plus tard.
+- **Nom : Tatamap** (tatami + map). Concurrent au nom proche à surveiller : Tatamy (tatamy.app, journal d'entraînement arts martiaux). Pris : tatamap.fr (site en ligne), Instagram @tatamap.app, TikTok @tatamap6. À faire : dépôt INPI plus tard.
 - **Site web d'abord**, pas d'app mobile native au départ : la 3D web (Three.js) est mature, ça colle au stack React/Node, pas de stores, l'éditeur de poses est plus confortable sur ordinateur. La PWA (hors ligne) a été retirée le 2026-11-23 : une app mobile équivalente prendra le hors ligne en charge.
 - **Différenciation** face au marché (Grapplearts, BJJ Fanatics, GrappleKit, BJJ OS, Your BJJ, Tatami…, presque tous en anglais) : le français, la 3D orientable, la carte des positions (graphe).
 - **Animations** : pas de vidéo générée par IA (rendu faux sur le grappling). Chaque technique = une suite de poses (articulations des 2 combattants), interpolées. Le contenu est créé via un **éditeur de poses admin**.
