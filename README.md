@@ -144,7 +144,7 @@ pnpm --filter @tatamap/pose-kit exec playwright install chromium   # une seule f
 
 ## Brouillons TikTok
 
-Envoie les vidéos rendues par `pnpm video:render` dans la boîte de réception TikTok du compte @tatamap (Content Posting API, mode brouillon). Dans l'app TikTok, on ouvre la notification, on ajoute le son et la légende, puis on publie. L'outil ne publie jamais : l'API ne permet ni son ni légende en brouillon (package `tools/tiktok`).
+Envoie les vidéos rendues par `pnpm video:render` dans la boîte de réception TikTok du compte @tatamap6 (Content Posting API, mode brouillon). Dans l'app TikTok, on ouvre la notification, on ajoute le son et la légende, puis on publie. L'outil ne publie jamais : l'API ne permet ni son ni légende en brouillon (package `tools/tiktok`).
 
 ```sh
 pnpm tiktok:draft --connect                      # une fois, puis tous les 180 jours
@@ -154,7 +154,7 @@ pnpm tiktok:draft --status <publish_id>
 
 Limites TikTok : 5 brouillons non publiés au plus sur 24 h (l'outil refuse plus de 5 vidéos par lancement), 6 envois par minute.
 
-Mise en place (une fois) : [developers.tiktok.com](https://developers.tiktok.com) → Manage apps → nouvelle app « Tatamap » (connecté avec le compte TikTok @tatamap) → produits **Login Kit** (plateforme Desktop, Redirect URI `http://127.0.0.1:3456/callback/`) et **Content Posting API** (portée `video.upload` seulement, **sans** Direct Post) → soumettre l'app à la vérification de TikTok. Puis ranger le Client key et le Client secret hors dépôt, sans les afficher :
+Mise en place (une fois) : [developers.tiktok.com](https://developers.tiktok.com) → Manage apps → nouvelle app « Tatamap » (connecté avec le compte TikTok @tatamap6) → produits **Login Kit** (plateforme Desktop, Redirect URI `http://127.0.0.1:3456/callback/`) et **Content Posting API** (portée `video.upload` seulement, **sans** Direct Post) → soumettre l'app à la vérification de TikTok. Puis ranger le Client key et le Client secret hors dépôt, sans les afficher :
 
 ```sh
 # zsh (terminal par défaut sur Mac) ; sous bash : read -rsp 'Client key : ' CK
