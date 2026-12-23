@@ -39,6 +39,7 @@
     "start": "pnpm build:viewer && expo start",
     "android": "pnpm build:viewer && expo run:android",
     "build:android": "scripts/build-android.sh",
+    "build:ios": "scripts/build-ios.sh",
     "ios": "pnpm build:viewer && expo run:ios",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
