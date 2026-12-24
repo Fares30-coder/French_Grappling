@@ -6,7 +6,13 @@ import {
 } from '@tatamap/shared';
 import { bentNecks, findContacts, jointsBelowMat, MAX_HEAD_BEND_DEG } from './analyze';
 import { formatAnatomyIssue, poseAnatomy, transitionAnatomy } from './anatomy';
-import { bodyPenetrations, transitionPenetration } from './volume';
+import {
+  bodyCrossings,
+  bodyPenetrations,
+  type Crossing,
+  transitionCrossings,
+  transitionPenetration,
+} from './volume';
 
 export type StepReport = {
   index: number;
@@ -22,11 +28,18 @@ export type StepReport = {
   contacts: string[];
   /** Body parts sunk into each other, with the mannequin's volume. */
   volume: string[];
-  /** The same inside the transition to the next step (deepest point only). */
+  /** Body parts going THROUGH each other, at the step or on the way to the next: blocking. */
+  crossings: string[];
+  /** Sinking inside the transition to the next step (deepest point only). */
   toNext: string[];
 };
 
 const cm = (n: number) => `${n.toFixed(1)} cm`;
+
+const formatCrossing = (c: Crossing): string =>
+  `${c.between}: ${cm(c.depthCm)} deep, ${Math.round(c.ratio * 100)} % of the thinner part${
+    c.at > 0 ? `, at ${Math.round(c.at * 100)} % of the way to the next step` : ''
+  }`;
 
 /** Pure: everything `pose:check` prints, per step. Bone lengths are checked against the standard body. */
 export function reportTechnique(
@@ -70,6 +83,10 @@ export function reportTechnique(
         (c) => `${c.between}: ${cm(c.distanceCm)} (< ${c.thresholdCm} cm)`,
       ),
       volume: bodyPenetrations(step.pose).map((p) => `${p.between}: ${cm(p.depthCm)} deep`),
+      crossings: [
+        ...bodyCrossings(step.pose),
+        ...(next ? transitionCrossings(step.pose, next.pose) : []),
+      ].map(formatCrossing),
       toNext: ((hit) =>
         hit
           ? [`${hit.between}: ${cm(hit.depthCm)} deep at ${Math.round(hit.at * 100)} % of the way`]
@@ -82,6 +99,7 @@ export function formatReport(technique: ContentTechnique, reports: StepReport[])
   const lines = [`${technique.slug} (${technique.name}), ${reports.length} steps`];
   for (const r of reports) {
     const all = [
+      ...r.crossings,
       ...r.boneWarnings,
       ...r.mirrored,
       ...r.underMat,
@@ -93,6 +111,7 @@ export function formatReport(technique: ContentTechnique, reports: StepReport[])
       ...r.toNext,
     ];
     lines.push(`step ${r.index}  ${r.title}${all.length === 0 ? '  OK' : ''}`);
+    for (const w of r.crossings) lines.push(`  CROSSING     ${w}`);
     for (const w of r.boneWarnings) lines.push(`  bone length  ${w}`);
     for (const w of r.mirrored) lines.push(`  mirrored     ${w}`);
     for (const w of r.underMat) lines.push(`  mat          ${w}`);
@@ -106,6 +125,11 @@ export function formatReport(technique: ContentTechnique, reports: StepReport[])
   return lines.join('\n');
 }
 
+/** Body parts going through each other: `pose:check` fails on any. */
+export const countCrossings = (reports: StepReport[]): number =>
+  reports.reduce((n, r) => n + r.crossings.length, 0);
+
+/** Every non-blocking warning (crossings are counted apart). */
 export const countIssues = (reports: StepReport[]): number =>
   reports.reduce(
     (n, r) =>

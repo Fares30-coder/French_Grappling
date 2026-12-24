@@ -1,5 +1,5 @@
 import { loadTechnique, resolveTechniqueFile } from '../load';
-import { countIssues, formatReport, reportTechnique } from '../report';
+import { countCrossings, countIssues, formatReport, reportTechnique } from '../report';
 
 const USAGE = `Usage: pnpm pose:check <slug|path.json> [--strict] [--steps-only]
 
@@ -7,9 +7,11 @@ Checks one technique of CONTENT_DIR (default content/): schema (blocking), bone 
 the standard body (same 12 % rule as the editor), joints under the mat, joints outside the human
 range (back, knees turned round, feet, elbows, wrists, head; at the steps and inside transitions), rough overlap between fighters,
 body parts sinking into each other (the mannequin's volume; pnpm pose:separate pushes them apart).
-Overlap detection is an APPROXIMATE heuristic on the bare skeleton: treat it as a hint.
+Body parts going THROUGH each other (CROSSING, at the steps and inside transitions, shorts included)
+are blocking: a grip or a contact is fine, a limb coming out of the other side is not.
+The rest of the overlap detection is an APPROXIMATE heuristic on the bare skeleton: treat it as a hint.
 --steps-only skips the transitions (steps that do not follow each other, as poses-de-reference).
-Exit code 1 on an invalid file, or on any warning with --strict.`;
+Exit code 1 on an invalid file, on any crossing, or on any warning with --strict.`;
 
 const args = process.argv.slice(2);
 const strict = args.includes('--strict');
@@ -39,4 +41,6 @@ const reports = reportTechnique(loaded.technique, { stepsOnly });
 console.log(formatReport(loaded.technique, reports));
 const issues = countIssues(reports);
 console.log(issues === 0 ? '\nNo warning.' : `\n${issues} warning(s) (not blocking).`);
-process.exit(strict && issues > 0 ? 1 : 0);
+const crossings = countCrossings(reports);
+if (crossings > 0) console.error(`${crossings} CROSSING(S): bodies go through each other, to fix.`);
+process.exit(crossings > 0 || (strict && issues > 0) ? 1 : 0);

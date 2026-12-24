@@ -38,6 +38,12 @@ Usage exact : section « Outils d'animation » du README. Scripts de travail dan
 - Corriger ne doit jamais casser la technique : liste d'abord les contrôles de chaque étape (membre piégé, verrou, crochet, prise, appui) et **teste-les directement** (côté d'un membre, contact). `pose:check` et `transitions.py` passent parfois sur un verrou faux.
 - `pose:check` ne voit pas tout : l'œil sur les captures reste obligatoire.
 
+## Règle absolue : aucun corps ne traverse un autre
+
+- **Zéro ligne `CROSSING`** dans `pose:check`, aux étapes et pendant les transitions (short compris) : elle est bloquante. Une prise ou un appui passe ; un membre qui ressort de l'autre côté, non. Vaut aussi pour un combattant avec lui-même (bras dans son propre buste). Ne relâche jamais `CROSSING_RATIO`.
+- Un membre contourne l'autre : trouve de quel côté il passe, fais de la place (genou qui s'ouvre, buste qui se relève, bassin qui recule), sinon ajoute une étape intermédiaire.
+- Corriger un membre peut en faire traverser un autre : relance le contrôle sur toute la technique, puis regarde le passage de près à 25, 50 et 75 % de la transition.
+
 ## Conventions
 
 - Contacts : genou au sol y ≈ 5, tête posée y ≈ 15-17, bassin allongé y ≈ 12 ; `buildFighter` et `rotateFighter` ramènent les y négatifs à 0, passe `yMin`. Corps en contact séparés de 10-15 cm entre segments, sauf prises volontaires.
@@ -49,7 +55,7 @@ Usage exact : section « Outils d'animation » du README. Scripts de travail dan
 
 1. Lis les textes et décris en une phrase par étape les prises et appuis des deux combattants.
 2. Pars de la pose précédente et ne bouge que ce qui change.
-3. `pose:check` jusqu'à zéro `anatomy`, avec le moins d'alertes possible.
+3. `pose:check` jusqu'à zéro `anatomy` et zéro `CROSSING`, avec le moins d'alertes possible.
 4. `pose:render` des étapes touchées, regarde, corrige (au moins une itération visuelle).
 
 ## Rapport (français, court)
