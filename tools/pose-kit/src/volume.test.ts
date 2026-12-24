@@ -10,7 +10,14 @@ import {
 } from './fighter';
 import { separateBodies, separateTechnique } from './separate';
 import { distance } from './vec';
-import { bodyFrame, bodyPenetrations, maxPenetration, transitionPenetration } from './volume';
+import {
+  bodyCrossings,
+  bodyFrame,
+  bodyPenetrations,
+  maxPenetration,
+  transitionCrossings,
+  transitionPenetration,
+} from './volume';
 
 // Standing, facing +x (left is -z), arms forward and down, feet apart.
 const spec: FighterSpec = {
@@ -153,5 +160,47 @@ describe('separateTechnique and necks', () => {
     const tucked = { ...me, head: [me.neck[0] + 20, me.neck[1] - 8, me.neck[2]] as Vec3 };
     const out = separateBodies(makePose(tucked, facing(30)));
     expect(bentNecks(out)).toEqual([]);
+  });
+});
+
+describe('crossings', () => {
+  // The other fighter's left forearm, lying across my right thigh: `gap` cm between the two axes.
+  const far = translateFighter(me, [0, 0, 300]);
+  const mid = (a: Vec3, b: Vec3, k: number): Vec3 => [
+    a[0] + (b[0] - a[0]) * k,
+    a[1] + (b[1] - a[1]) * k,
+    a[2] + (b[2] - a[2]) * k,
+  ];
+  const across = (k: number, gap: number): CurrentFighterPose => {
+    const [x, y, z] = mid(me.hipR, me.kneeR, k);
+    return {
+      ...far,
+      elbowL: [x + gap, y, z + 14],
+      handL: [x + gap, y, z - 14],
+      handTipL: [x + gap, y, z - 22],
+    };
+  };
+  const pairs = (gap: number, k = 0.85) =>
+    bodyCrossings(makePose(me, across(k, gap))).map((c) => c.between);
+  const PAIR = 'me thighR x opponent forearmL';
+
+  it('flags a forearm through a thigh, not one resting on it', () => {
+    expect(pairs(0)).toContain(PAIR);
+    expect(pairs(10)).not.toContain(PAIR);
+  });
+
+  it('counts the shorts on the upper thigh only', () => {
+    expect(pairs(8.5, 0.3)).toContain(PAIR);
+    expect(pairs(8.5, 0.85)).not.toContain(PAIR);
+  });
+
+  it('finds a crossing inside a transition whose two ends are clean', () => {
+    const before = makePose(me, across(0.85, 25));
+    const after = makePose(me, across(0.85, -25));
+    expect(bodyCrossings(before)).toEqual([]);
+    expect(bodyCrossings(after)).toEqual([]);
+    const hit = transitionCrossings(before, after).find((c) => c.between === PAIR);
+    expect(hit?.at).toBeGreaterThan(0.2);
+    expect(hit?.at).toBeLessThan(0.8);
   });
 });

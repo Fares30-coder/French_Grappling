@@ -256,3 +256,62 @@ export function transitionPenetration(
   }
   return worst;
 }
+
+/**
+ * A part goes THROUGH another (not a grip, not flesh pressed together) once this share of the
+ * thinner part's thickness is inside the other: at 0.5 its axis is on the skin (a palm on a head, an
+ * arm squeezed in a triangle: fine), at 1 it is swallowed. The animation rule is zero crossing.
+ */
+export const CROSSING_RATIO = 0.75;
+/** The shorts stand off the bare thigh the capsules measure, over its upper part. */
+const SHORTS_CM = 4;
+const SHORTS_LENGTH = 0.65;
+/** Transitions are sampled finely: a hand goes through a forearm in a tenth of the way. */
+const CROSSING_SAMPLES = 20;
+
+export type Crossing = {
+  /** e.g. "me thighR x opponent forearmL". */
+  between: string;
+  depthCm: number;
+  /** Depth over the thickness of the thinner part: 1 = that part is entirely inside. */
+  ratio: number;
+  /** Fraction of the transition to the next step, 0 at the step itself. */
+  at: number;
+};
+
+const inShorts = (side: PenetrationSide): boolean =>
+  side.capsule.part.startsWith('thigh') && side.t <= SHORTS_LENGTH;
+/** An arm, shin or foot: what visibly comes out of the other side of the cloth. */
+const isThinLimb = (side: PenetrationSide): boolean =>
+  /^(upperArm|forearm|hand|shin|foot)[LR]$/.test(side.capsule.part);
+
+/** Body parts that go through each other in one pose, deepest (relative to their size) first. */
+export function bodyCrossings(pose: CurrentPose, at = 0): Crossing[] {
+  return bodyPenetrations(pose, -SHORTS_CM)
+    .map(({ between, depthCm: bare, sides: [a, b] }) => {
+      const cloth = (inShorts(a) && isThinLimb(b)) || (inShorts(b) && isThinLimb(a));
+      const depthCm = bare + (cloth ? SHORTS_CM : 0);
+      const ratio = depthCm / (2 * Math.min(a.capsule.radius, b.capsule.radius));
+      return { between, depthCm, ratio, at };
+    })
+    .filter((c) => c.ratio > CROSSING_RATIO)
+    .sort((x, y) => y.ratio - x.ratio);
+}
+
+/**
+ * Crossings inside the transition from a to b (the ends excluded): worst moment of each pair. A pair
+ * already crossing at either end is reported there, not again here.
+ */
+export function transitionCrossings(a: CurrentPose, b: CurrentPose): Crossing[] {
+  const ends = new Set([...bodyCrossings(a), ...bodyCrossings(b)].map((c) => c.between));
+  const worst = new Map<string, Crossing>();
+  for (let i = 1; i < CROSSING_SAMPLES; i++) {
+    const at = i / CROSSING_SAMPLES;
+    for (const crossing of bodyCrossings(poseBetween(a, b, at), at)) {
+      if (ends.has(crossing.between)) continue;
+      const known = worst.get(crossing.between);
+      if (!known || crossing.ratio > known.ratio) worst.set(crossing.between, crossing);
+    }
+  }
+  return [...worst.values()].sort((x, y) => y.ratio - x.ratio);
+}
