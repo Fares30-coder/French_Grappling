@@ -203,4 +203,44 @@ describe('crossings', () => {
     expect(hit?.at).toBeGreaterThan(0.2);
     expect(hit?.at).toBeLessThan(0.8);
   });
+
+  // Right upper arm folded across the own chest: joints as [forward, out to the right, up] of the chest.
+  const folded = (shoulder: Vec3, elbow: Vec3): CurrentFighterPose => {
+    const { up, fwd, left } = bodyFrame(me);
+    const place = ([f, out, u]: Vec3): Vec3 =>
+      me.chest.map(
+        (c, i) => c + f * (fwd[i] ?? 0) - out * (left[i] ?? 0) + u * (up[i] ?? 0),
+      ) as Vec3;
+    return { ...me, shoulderR: place(shoulder), elbowR: place(elbow) };
+  };
+  const OWN_CHEST = 'me upperArmR x me trunk';
+  const ownChest = (f: CurrentFighterPose) => bodyCrossings(makePose(f, far)).map((c) => c.between);
+
+  it.each<[string, Vec3, Vec3]>([
+    ['elbow past the midline', [0.4, 17, 10.7], [17, -1.7, -6.6]],
+    ['elbow past the midline, lower', [0.3, 17, 10.8], [15.7, -1.1, -8.1]],
+  ])('flags an upper arm through its own chest: %s', (_, shoulder, elbow) => {
+    expect(ownChest(folded(shoulder, elbow))).toContain(OWN_CHEST);
+  });
+
+  it.each<[string, Vec3, Vec3]>([
+    ['resting on the ribs', [0.3, 17, 10.8], [21, 8.3, -9.9]],
+    ['pressed against the belly', [-2.5, 16.6, 10.7], [13.7, 6.6, -12.5]],
+    ['raised across the chest', [-2.7, 16.5, 11], [21.9, -0.3, 17.3]],
+    ['level across the chest', [-2.6, 16.1, 12.1], [23.3, 0.2, 10.8]],
+  ])('leaves an upper arm touching its own chest: %s', (_, shoulder, elbow) => {
+    expect(ownChest(folded(shoulder, elbow))).not.toContain(OWN_CHEST);
+  });
+
+  it('reports it at the step that crosses, not again on the way there', () => {
+    // The elbow swings from the right side to across the chest, close to the body.
+    const from = makePose(folded([0.3, 17, 10.8], [3, 24, -19]), far);
+    const to = makePose(folded([0.3, 17, 10.8], [15.7, -1.1, -8.1]), far);
+    expect(ownChest(from.fighters.me)).not.toContain(OWN_CHEST);
+    const middle = makePose(folded([0.3, 17, 10.8], [21, 8.3, -9.9]), far);
+    expect(transitionCrossings(from, middle).map((c) => c.between)).not.toContain(OWN_CHEST);
+    // Reported at the step that crosses, not a second time on the way to it.
+    expect(ownChest(to.fighters.me)).toContain(OWN_CHEST);
+    expect(transitionCrossings(from, to).map((c) => c.between)).not.toContain(OWN_CHEST);
+  });
 });

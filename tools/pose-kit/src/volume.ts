@@ -122,10 +122,17 @@ export function bodyCapsules(f: CurrentFighterPose): Capsule[] {
   return capsules;
 }
 
-/** The part of the upper arm that starts outside the trunk: the rest leaves from the shoulder. */
-const UPPER_ARM_FREE_FROM = 0.35;
+/** Where the upper arm is clear of the trunk: the rest leaves from the shoulder, always close to it. */
+const UPPER_ARM_FREE_FROM = 0.55;
 /** Radius of the trunk's core: an arm hanging at the side stays clear of it, one through the chest does not. */
 const TRUNK_CORE_RADIUS_CM = 9;
+/**
+ * Chest around that core, counted by the crossing rule only (`bodyCrossings`): an upper arm whose
+ * axis comes within 12 cm of the spine is a crossing. Set against the site's body mesh: at 11.7 cm
+ * the arm vanishes into the chest and the forearm comes out of it, at 12.9 cm it is pressed
+ * against it with its outline still showing.
+ */
+const CHEST_FLESH_CM = 5.6;
 
 /**
  * The upper arm against the fighter's own trunk, which `bodyCapsules` cannot tell apart from a
@@ -290,7 +297,9 @@ export function bodyCrossings(pose: CurrentPose, at = 0): Crossing[] {
   return bodyPenetrations(pose, -SHORTS_CM)
     .map(({ between, depthCm: bare, sides: [a, b] }) => {
       const cloth = (inShorts(a) && isThinLimb(b)) || (inShorts(b) && isThinLimb(a));
-      const depthCm = bare + (cloth ? SHORTS_CM : 0);
+      // Only upperArmThroughTrunk makes a part named `trunk`, always on the second side.
+      const chest = b.capsule.part === 'trunk';
+      const depthCm = bare + (cloth ? SHORTS_CM : 0) + (chest ? CHEST_FLESH_CM : 0);
       const ratio = depthCm / (2 * Math.min(a.capsule.radius, b.capsule.radius));
       return { between, depthCm, ratio, at };
     })
