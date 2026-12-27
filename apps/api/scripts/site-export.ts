@@ -40,11 +40,13 @@ async function main(): Promise<void> {
   const prisma = createPrisma(databaseUrl);
   try {
     const result = await exportSite(prisma, outDir);
-    const pages = await writePrerenderedSite(resolve(outDir, '../..'), {
-      origin: SITE_ORIGIN,
-      legal: LEGAL,
-      adsense: Boolean(env.VITE_ADSENSE_CLIENT),
-    });
+    // Not resolveContentDir: CI exports the seeded database without any content repo (no dates then).
+    const contentDir = resolve(REPO_ROOT, env.CONTENT_DIR?.trim() || 'content');
+    const pages = await writePrerenderedSite(
+      resolve(outDir, '../..'),
+      { origin: SITE_ORIGIN, legal: LEGAL, adsense: Boolean(env.VITE_ADSENSE_CLIENT) },
+      contentDir,
+    );
     // Counters only: the CI logs must not carry content.
     console.log(
       `Exported ${result.techniques} techniques, ${result.positions} positions, ${result.tags} tags to ${outDir}, ${pages} prerendered pages`,

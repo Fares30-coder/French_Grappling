@@ -115,7 +115,7 @@ describe('prerenderPages', () => {
 
   it('puts the technique text, escaped, inside #root and keeps the rest of the template', () => {
     const html = pages().get('techniques/ciseau.html') ?? '';
-    expect(html).toContain('<title data-prerender>Ciseau &lt;garde&gt; · Tatamap</title>');
+    expect(html).toContain('<title data-prerender>Ciseau &lt;garde&gt; (JJB) · Tatamap</title>');
     expect(html).toContain('<link rel="canonical" href="https://tatamap.fr/techniques/ciseau">');
     expect(html).toContain('<h1>Ciseau &lt;garde&gt;</h1>');
     expect(html).toContain('Tire &quot;fort&quot; &amp; vite');
@@ -188,5 +188,12 @@ describe('renderSitemap', () => {
     expect(xml).toContain('<loc>https://tatamap.fr/conditions</loc>');
     expect(xml).toContain('<loc>https://tatamap.fr/positions/garde-fermee</loc>');
     expect(xml.match(/<url>/g)).toHaveLength(10);
+    expect(xml).not.toContain('<lastmod>');
+  });
+
+  it('dates the techniques whose last change is known', () => {
+    const xml = renderSitemap(ORIGIN, list, positions, new Map([['ciseau', '2026-12-25']]));
+    expect(xml).toContain('/techniques/ciseau</loc><lastmod>2026-12-25</lastmod></url>');
+    expect(xml.match(/<lastmod>/g)).toHaveLength(1);
   });
 });

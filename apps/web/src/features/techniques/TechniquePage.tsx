@@ -1,3 +1,4 @@
+import { techniquePageDescription, techniquePageTitle } from '@tatamap/shared';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { ApiRequestError } from '../../lib/api';
 import { buttonClass } from '../../ui/button';
@@ -52,11 +53,10 @@ export function TechniquePage() {
     );
   }
 
-  const description = `${data.name} : ${data.steps.length} étapes animées en 3D, points clés et erreurs fréquentes.`;
   return (
     <>
-      <title>{`${data.name} · Tatamap`}</title>
-      <meta name="description" content={description} />
+      <title>{techniquePageTitle(data)}</title>
+      <meta name="description" content={techniquePageDescription(data)} />
       <TechniqueView
         technique={data}
         initialStep={stepFromParam(params.get('etape'))}
