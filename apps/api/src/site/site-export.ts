@@ -23,6 +23,7 @@ import {
 import type { PrismaClient } from '../generated/prisma/client';
 import { findPublishedTechnique } from '../techniques/technique-repository';
 import { toTechniqueDetail } from '../techniques/to-technique-detail';
+import { techniqueDates } from './content-dates';
 import { type PrerenderInput, prerenderPages, renderSitemap } from './prerender';
 
 export type SiteExportResult = { techniques: number; positions: number; tags: number };
@@ -77,11 +78,13 @@ export const SHELL_FILE = '_shell.html';
 /**
  * Writes the prerendered pages and sitemap.xml into `dist` from the JSON already exported into
  * `dist/data/v1`. Keeps the Vite index.html as `_shell.html` first (re-runnable: once index.html
- * is the prerendered home, the shell is the template).
+ * is the prerendered home, the shell is the template). `contentDir`: clone of the content repo, for
+ * the sitemap dates.
  */
 export async function writePrerenderedSite(
   dist: string,
   site: Pick<PrerenderInput, 'origin' | 'legal' | 'adsense'>,
+  contentDir: string,
 ): Promise<number> {
   const shellPath = join(dist, SHELL_FILE);
   const template = await readFile(shellPath, 'utf8').catch(() =>
@@ -107,6 +110,10 @@ export async function writePrerenderedSite(
   await mkdir(join(dist, 'techniques'), { recursive: true });
   await mkdir(join(dist, 'positions'), { recursive: true });
   for (const [file, html] of pages) await writeFile(join(dist, file), html);
-  await writeFile(join(dist, 'sitemap.xml'), renderSitemap(site.origin, list, positions));
+  const dates = await techniqueDates(
+    contentDir,
+    list.techniques.map((t) => t.slug),
+  );
+  await writeFile(join(dist, 'sitemap.xml'), renderSitemap(site.origin, list, positions, dates));
   return pages.size;
 }

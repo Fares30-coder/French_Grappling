@@ -30,6 +30,8 @@ import {
   type TechniqueDetail,
   type TechniqueList,
   type TechniqueSummary,
+  techniquePageDescription,
+  techniquePageTitle,
   termsSections,
 } from '@tatamap/shared';
 
@@ -86,10 +88,6 @@ const items = (list: ReadonlyArray<string>) =>
   `<ul>${list.map((i) => `<li>${i}</li>`).join('')}</ul>`;
 const summaryLine = (t: TechniqueSummary) =>
   [CATEGORY_LABELS_FR[t.category], LEVEL_LABELS_FR[t.level], GI_MODE_LABELS_FR[t.gi]].join(' · ');
-
-/** Same wording as TechniquePage, so the static and the rendered description agree. */
-export const techniqueDescription = (t: TechniqueDetail) =>
-  `${t.name} : ${t.steps.length} étapes animées en 3D, points clés et erreurs fréquentes.`;
 
 type Page = { path: string; title: string; description: string; body: string };
 
@@ -313,8 +311,8 @@ function techniquePage(t: TechniqueDetail, list: TechniqueList): Page {
   ].join('');
   return {
     path: techniqueUrl(t.slug),
-    title: `${t.name} · Tatamap`,
-    description: techniqueDescription(t),
+    title: techniquePageTitle(t),
+    description: techniquePageDescription(t),
     body,
   };
 }
@@ -348,13 +346,14 @@ export function prerenderPages(input: PrerenderInput): PrerenderedPages {
   return out;
 }
 
-/** The URLs of the prerendered pages, for crawlers. */
+/** The URLs of the prerendered pages, for crawlers. `dates`: technique slug → YYYY-MM-DD. */
 export function renderSitemap(
   origin: string,
   list: TechniqueList,
   positions: ReadonlyArray<PositionDetail>,
+  dates: ReadonlyMap<string, string> = new Map(),
 ): string {
-  const paths = [
+  const paths: string[] = [
     '/',
     '/bibliotheque',
     '/carte',
@@ -362,9 +361,13 @@ export function renderSitemap(
     '/mentions-legales',
     '/confidentialite',
     '/conditions',
-    ...list.techniques.map((t) => techniqueUrl(t.slug)),
     ...positions.map((p) => `/positions/${p.slug}`),
   ];
-  const urls = paths.map((p) => `  <url><loc>${e(`${origin}${p}`)}</loc></url>`).join('\n');
+  const url = (path: string, date?: string) =>
+    `  <url><loc>${e(`${origin}${path}`)}</loc>${date ? `<lastmod>${e(date)}</lastmod>` : ''}</url>`;
+  const urls = [
+    ...paths.map((p) => url(p)),
+    ...list.techniques.map((t) => url(techniqueUrl(t.slug), dates.get(t.slug))),
+  ].join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
