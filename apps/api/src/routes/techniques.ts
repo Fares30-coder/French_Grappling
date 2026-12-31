@@ -5,6 +5,7 @@ import {
   findPositionsWithCounts,
   findPublicTags,
   findPublishedEdges,
+  findPublishedGuide,
   findPublishedTechniques,
 } from '../catalog/catalog-repository';
 import {
@@ -12,6 +13,7 @@ import {
   toPositionDetail,
   toPositionList,
   toTagList,
+  toTechniqueGuide,
   toTechniqueList,
 } from '../catalog/to-catalog';
 import { sendApiError } from '../errors';
@@ -39,6 +41,15 @@ export function registerTechniqueRoutes(app: FastifyInstance, prisma: PrismaClie
     if (!row) return sendApiError(reply, 404, 'not_found', 'Technique not found');
     reply.header('Cache-Control', PUBLIC_CACHE_CONTROL);
     return toTechniqueDetail(row);
+  });
+
+  app.get('/api/guides/:slug', async (request, reply) => {
+    const params = techniqueSlugParamsSchema.safeParse(request.params);
+    if (!params.success) return sendApiError(reply, 400, 'bad_request', 'Invalid request');
+    const row = await findPublishedGuide(prisma, params.data.slug);
+    if (!row) return sendApiError(reply, 404, 'not_found', 'Technique not found');
+    reply.header('Cache-Control', PUBLIC_CACHE_CONTROL);
+    return toTechniqueGuide(row);
   });
 
   app.get('/api/positions', async (_request, reply) => {

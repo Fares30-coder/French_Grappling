@@ -7,6 +7,7 @@ import {
   CHAIN_TYPE_LABELS_FR,
   GI_MODE_LABELS_FR,
   type Graph,
+  type GuideParagraph,
   LEGAL_NOTICE_DESCRIPTION,
   LEGAL_NOTICE_TITLE,
   LEVEL_LABELS_FR,
@@ -24,10 +25,12 @@ import {
   positionPageDescription,
   positionPageTitle,
   privacySections,
+  TECHNIQUE_GUIDE_TITLES,
   TERMS_DESCRIPTION,
   TERMS_LEAD,
   TERMS_TITLE,
   type TechniqueDetail,
+  type TechniqueGuide,
   type TechniqueList,
   type TechniqueSummary,
   techniquePageDescription,
@@ -45,6 +48,8 @@ export type PrerenderInput = {
   template: string;
   list: TechniqueList;
   details: ReadonlyArray<TechniqueDetail>;
+  /** Long texts by technique slug; absent or null = the page has none. */
+  guides?: ReadonlyMap<string, TechniqueGuide | null>;
   positions: ReadonlyArray<PositionDetail>;
   graph: Graph;
   /** e.g. https://tatamap.fr, no trailing slash. */
@@ -283,7 +288,23 @@ function termsPage(legal: LegalIdentity): Page {
   };
 }
 
-function techniquePage(t: TechniqueDetail, list: TechniqueList): Page {
+const guideParagraph = (pieces: GuideParagraph): string =>
+  pieces
+    .map((p) => {
+      if (typeof p === 'string') return e(p);
+      if ('technique' in p) return link({ slug: p.technique, name: p.text });
+      return `<a href="${e(p.href)}" rel="noreferrer noopener">${e(p.text)}</a>`;
+    })
+    .join('');
+const guideSection = (title: string, html: string) => `<h2>${e(title)}</h2>${html}`;
+const guideParagraphs = (list: ReadonlyArray<GuideParagraph>) =>
+  list.map((p) => `<p>${guideParagraph(p)}</p>`).join('');
+
+function techniquePage(
+  t: TechniqueDetail,
+  list: TechniqueList,
+  guide: TechniqueGuide | null,
+): Page {
   const route = t.endPosition
     ? `<p>Départ : ${positionLink(t.startPosition)}. Arrivée : ${positionLink(t.endPosition)}.</p>`
     : `<p>Départ : ${positionLink(t.startPosition)}.</p>`;
@@ -299,8 +320,18 @@ function techniquePage(t: TechniqueDetail, list: TechniqueList): Page {
     `<p>${e(summaryLine(t))}</p>`,
     route,
     `<h2>Les étapes</h2><ol>${steps}</ol>`,
+    guide ? guideSection(TECHNIQUE_GUIDE_TITLES.intro, guideParagraphs(guide.intro)) : '',
     t.keyPoints.length ? `<h2>Points clés</h2>${items(t.keyPoints.map(e))}` : '',
     t.commonMistakes.length ? `<h2>Erreurs fréquentes</h2>${items(t.commonMistakes.map(e))}` : '',
+    guide
+      ? guideSection(
+          TECHNIQUE_GUIDE_TITLES.reactions,
+          (guide.reactionsIntro ? guideParagraphs([guide.reactionsIntro]) : '') +
+            items(
+              guide.reactions.map((r) => `<strong>${e(r.lead)}</strong> ${guideParagraph(r.text)}`),
+            ),
+        ) + guideSection(TECHNIQUE_GUIDE_TITLES.safety, guideParagraphs(guide.safety))
+      : '',
     t.chains.length
       ? `<h2>Enchaînements</h2>${items(t.chains.map((c) => `${e(CHAIN_TYPE_LABELS_FR[c.type])} : ${link(c.technique)}`))}`
       : '',
@@ -328,7 +359,7 @@ const FILE: Record<string, string> = {
 };
 
 export function prerenderPages(input: PrerenderInput): PrerenderedPages {
-  const { template, list, details, positions, graph, origin, legal, adsense } = input;
+  const { template, list, details, guides, positions, graph, origin, legal, adsense } = input;
   const pages = [
     homePage(list),
     libraryPage(list),
@@ -337,7 +368,7 @@ export function prerenderPages(input: PrerenderInput): PrerenderedPages {
     legalNoticePage(legal),
     privacyPage(legal, adsense),
     termsPage(legal),
-    ...details.map((t) => techniquePage(t, list)),
+    ...details.map((t) => techniquePage(t, list, guides?.get(t.slug) ?? null)),
     ...positions.map((p) => positionPage(p, graph)),
   ];
   const out: PrerenderedPages = new Map();

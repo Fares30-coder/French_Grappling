@@ -7,10 +7,12 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   graphSchema,
+  guideTechniqueLinks,
   positionDetailSchema,
   positionListSchema,
   tagListSchema,
   techniqueDetailSchema,
+  techniqueGuideResponseSchema,
   techniqueListSchema,
 } from '@tatamap/shared';
 
@@ -40,6 +42,12 @@ async function main(): Promise<void> {
   tagListSchema.parse(await json('tags.json'));
   for (const t of list.techniques)
     techniqueDetailSchema.parse(await json(`techniques/${t.slug}.json`));
+  const published = new Set(list.techniques.map((t) => t.slug));
+  for (const t of list.techniques) {
+    const { guide } = techniqueGuideResponseSchema.parse(await json(`guides/${t.slug}.json`));
+    if (guide && guideTechniqueLinks(guide).some((slug) => !published.has(slug)))
+      throw new Error(`guides/${t.slug}.json links to an unpublished technique`);
+  }
 
   // Prerendered pages (src/site/prerender.ts): the shell, the home and one page per technique and position.
   const pages = [

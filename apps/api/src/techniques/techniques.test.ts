@@ -28,6 +28,14 @@ describe('GET /api/techniques/:slug', () => {
     expect(JSON.stringify(res.json())).not.toMatch(/"id"/);
   });
 
+  it('serves the guide apart, null without text, 404 for an unknown slug', async () => {
+    const res = await app.inject({ method: 'GET', url: '/api/guides/ciseau-garde-fermee' });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ guide: null });
+    const unknown = await app.inject({ method: 'GET', url: '/api/guides/inconnue' });
+    expect(unknown.statusCode).toBe(404);
+  });
+
   it('returns 404 for an unknown slug', async () => {
     const res = await app.inject({ method: 'GET', url: '/api/techniques/inconnue' });
     expect(res.statusCode).toBe(404);

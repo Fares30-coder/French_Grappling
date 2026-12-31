@@ -4,6 +4,7 @@ import {
   CHAIN_TYPE_LABELS_FR,
   GI_MODE_LABELS_FR,
   type TechniqueDetail,
+  type TechniqueGuide,
 } from '@tatamap/shared';
 import { lazy, type ReactNode, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
@@ -15,6 +16,7 @@ import { FightersLegend } from '../../ui/FightersLegend';
 import { RouteLine } from '../../ui/RouteLine';
 import { ScorePanel } from '../../ui/Score';
 import { InlineAd } from '../ads/AdRail';
+import { GuideIntro, GuideReactionsAndSafety } from './TechniqueGuideSections';
 
 // three.js is loaded with the viewer, after the text: it never weighs on the first paint.
 const TechniqueViewer = lazy(() =>
@@ -76,6 +78,8 @@ function ListSection({
 
 type TechniqueViewProps = {
   technique: TechniqueDetail;
+  /** Long text; absent in the admin preview, which does not edit it. */
+  guide?: TechniqueGuide | null;
   /** Step shown first (0-based), e.g. from `?etape=` in the URL. */
   initialStep?: number;
   /** Called when the user picks a step (not on playback), to mirror it in the URL. */
@@ -88,6 +92,7 @@ type TechniqueViewProps = {
  */
 export function TechniqueView({
   technique: data,
+  guide = null,
   initialStep = 0,
   onStepPicked,
 }: TechniqueViewProps) {
@@ -375,10 +380,14 @@ export function TechniqueView({
           </section>
         </div>
 
+        {guide && <GuideIntro guide={guide} />}
+
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-10">
           <ListSection title="Points clés" items={data.keyPoints} tone="good" />
           <ListSection title="Erreurs fréquentes" items={data.commonMistakes} tone="bad" />
         </div>
+
+        {guide && <GuideReactionsAndSafety guide={guide} />}
 
         <InlineAd key={data.slug} />
 
