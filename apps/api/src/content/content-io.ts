@@ -8,6 +8,7 @@ import {
   contentPositionsFileSchema,
   contentTagsFileSchema,
   contentTechniqueSchema,
+  guideTechniqueLinks,
   poseSchema,
   upgradePose,
 } from '@tatamap/shared';
@@ -82,6 +83,7 @@ function toContentTechnique(row: ExportRow): ContentTechnique {
       .sort(
         (a, b) => chainRank(a.type) - chainRank(b.type) || (a.to < b.to ? -1 : a.to > b.to ? 1 : 0),
       ),
+    ...(row.guide === null ? {} : { guide: row.guide }),
   });
 }
 
@@ -223,6 +225,9 @@ export async function readContent(dir: string): Promise<ContentBundle> {
     for (const c of t.chains) {
       if (!techniques.has(c.to)) problems.push(`${where}: unknown chain target "${c.to}"`);
     }
+    for (const slug of t.guide ? guideTechniqueLinks(t.guide) : []) {
+      if (!techniques.has(slug)) problems.push(`${where}: unknown guide link "${slug}"`);
+    }
   }
   if (problems.length > 0) throw new ContentError(problems);
   return bundle;
@@ -293,6 +298,7 @@ export async function importContent(
             endPositionId: t.endPosition === null ? null : idOf(positionIds, t.endPosition),
           }),
           status: t.status,
+          guide: t.guide ?? Prisma.DbNull,
           publishedAt: t.publishedAt === null ? null : new Date(t.publishedAt),
         };
         const tagConnections = t.tags.map((slug) => ({ id: idOf(tagIds, slug) }));

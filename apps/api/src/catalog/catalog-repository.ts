@@ -67,6 +67,18 @@ export function findPublishedEdges(prisma: PrismaClient): Promise<EdgeRow[]> {
   return prisma.technique.findMany({ where: { status: 'published' }, select: edgeSelect });
 }
 
+/** The guide of a published technique (null otherwise), and the slugs its links may point to. */
+export async function findPublishedGuide(prisma: PrismaClient, slug: string) {
+  const [row, published] = await Promise.all([
+    prisma.technique.findFirst({
+      where: { slug, status: 'published' },
+      select: { guide: true },
+    }),
+    prisma.technique.findMany({ where: { status: 'published' }, select: { slug: true } }),
+  ]);
+  return row && { guide: row.guide, published: new Set(published.map((t) => t.slug)) };
+}
+
 /** Tags used by at least one published technique. */
 export function findPublicTags(prisma: PrismaClient) {
   return prisma.tag.findMany({

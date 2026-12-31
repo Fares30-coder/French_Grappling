@@ -71,6 +71,9 @@ model Technique {
   status         TechniqueStatus @default(draft)
   keyPoints      String[]
   commonMistakes String[]
+  /// Long text of the technique page (`TechniqueGuide`), written in the content files. Never written
+  /// by the admin: a save keeps it.
+  guide          Json?
   /// Optimistic concurrency token, incremented by every admin write.
   version        Int             @default(1)
 

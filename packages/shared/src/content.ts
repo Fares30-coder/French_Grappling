@@ -15,6 +15,7 @@ import {
 import { poseSchema, upgradePose } from './pose/pose';
 import { positionGuideSchema } from './position-guide';
 import { END_POSITION_MESSAGE, hasConsistentEndPosition } from './technique';
+import { guideTechniqueLinks, techniqueGuideSchema } from './technique-guide';
 
 /**
  * Exported content (`pnpm content:export`, files of the private repo tatamap-content): the admin
@@ -58,6 +59,8 @@ export const contentTechniqueSchema = z
     tags: z.array(slugSchema).max(20),
     steps: z.array(contentStepSchema).min(1).max(40),
     chains: z.array(contentChainSchema).max(30),
+    /** Written in the content files only, like the position guide. */
+    guide: techniqueGuideSchema.optional(),
   })
   .refine((t) => hasConsistentEndPosition(t.category, t.endPosition !== null), {
     message: END_POSITION_MESSAGE,
@@ -71,6 +74,10 @@ export const contentTechniqueSchema = z
   .refine((t) => t.chains.every((c) => c.to !== t.slug), {
     message: 'a technique cannot chain to itself',
     path: ['chains'],
+  })
+  .refine((t) => !t.guide || !guideTechniqueLinks(t.guide).includes(t.slug), {
+    message: 'a guide cannot link to its own technique',
+    path: ['guide'],
   })
   .refine((t) => t.status === 'draft' || t.publishedAt !== null, {
     message: 'a published technique has a publishedAt date',

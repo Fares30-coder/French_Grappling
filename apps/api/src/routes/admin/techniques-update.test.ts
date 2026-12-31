@@ -103,6 +103,19 @@ describe('PUT /api/admin/techniques/:id', () => {
     expect(saved.steps.map((s) => s.title)).toEqual(['C', 'A', 'B']);
   });
 
+  it('keeps the guide, which the editor does not send', async () => {
+    const { id } = await make();
+    const guide = {
+      intro: [['Texte.']],
+      reactions: [{ lead: 'Il recule.', text: ['Avance.'] }],
+      safety: [['Doucement.']],
+    };
+    await prisma.technique.update({ where: { id }, data: { guide } });
+    expect((await put(id, toInput(await getAdmin(id)))).statusCode).toBe(200);
+    const row = await prisma.technique.findUniqueOrThrow({ where: { id } });
+    expect(row.guide).toEqual(guide);
+  });
+
   it('refuses the same version twice (version_mismatch)', async () => {
     const { id } = await make();
     const input = toInput(await getAdmin(id));

@@ -8,6 +8,7 @@ import {
   STARTER_POSE,
   tagListSchema,
   techniqueDetailSchema,
+  techniqueGuideResponseSchema,
   techniqueListSchema,
 } from '@tatamap/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -46,6 +47,16 @@ beforeAll(async () => {
   const step = [{ title: 'A', text: '', transitionMs: 1000, pose: STARTER_POSE }];
   await prisma.step.createMany({ data: toStepCreateData(published.id, step) });
   await prisma.step.createMany({ data: toStepCreateData(draft.id, step) });
+  await prisma.technique.update({
+    where: { id: published.id },
+    data: {
+      guide: {
+        intro: [['SENTINEL-GUIDE ', { technique: draft.slug, text: 'brouillon cité' }]],
+        reactions: [{ lead: 'Il recule.', text: ['Avance.'] }],
+        safety: [['Doucement.']],
+      },
+    },
+  });
 });
 
 afterAll(async () => {
@@ -72,6 +83,19 @@ describe('exportSite', () => {
     const detail = techniqueDetailSchema.parse(await read(`techniques/${prefix}-pub.json`));
     expect(detail.steps).toHaveLength(1);
     expect(detail.steps[0]?.pose.skeleton).toBe('v2-21');
+  });
+
+  // The released mobile app reads these files with strict schemas: the guide has its own.
+  it('keeps the guide out of every other file, without links to drafts', async () => {
+    await exportSite(prisma, out, mine);
+    const files = await readdir(out, { recursive: true });
+    for (const file of files.filter((f) => f.endsWith('.json') && !f.startsWith('guides'))) {
+      const text = await readFile(join(out, file), 'utf8');
+      expect(text, file).not.toContain('SENTINEL-GUIDE');
+      if (!file.startsWith('positions')) expect(text, file).not.toContain('"guide"');
+    }
+    const { guide } = techniqueGuideResponseSchema.parse(await read(`guides/${prefix}-pub.json`));
+    expect(guide?.intro).toEqual([['SENTINEL-GUIDE ', 'brouillon cité']]);
   });
 
   it('replaces the previous export', async () => {

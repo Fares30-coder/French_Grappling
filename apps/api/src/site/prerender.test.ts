@@ -127,6 +127,43 @@ describe('prerenderPages', () => {
     expect(html).not.toContain('<div id="root"></div>');
   });
 
+  it('puts the long text in page order, escaped, with its links', () => {
+    const guides = new Map([
+      [
+        'ciseau',
+        {
+          intro: [['Intro <vite> ', { technique: 'kimura', text: 'la kimura' }, '.']],
+          reactionsIntro: ['Avant la liste.'],
+          reactions: [{ lead: 'Il <recule>.', text: ['Avance.'] }],
+          safety: [[{ href: 'https://example.org/?a="b', text: 'Règles' }]],
+        },
+      ],
+    ]);
+    const html =
+      prerenderPages({ ...input, guides, adsense: false }).get('techniques/ciseau.html') ?? '';
+    expect(html).toContain(
+      '<h2>Introduction</h2><p>Intro &lt;vite&gt; <a href="/techniques/kimura">la kimura</a>.</p>',
+    );
+    expect(html).toContain(
+      '<h2>Si l’adversaire réagit</h2><p>Avant la liste.</p><ul><li><strong>Il &lt;recule&gt;.</strong> Avance.</li></ul>',
+    );
+    expect(html).toContain(
+      '<a href="https://example.org/?a=&quot;b" rel="noreferrer noopener">Règles</a>',
+    );
+    const order = [
+      'Les étapes',
+      'Introduction',
+      'Points clés',
+      'Erreurs fréquentes',
+      'Si l’adversaire réagit',
+      'Sécurité et règles',
+      'Enchaînements',
+    ].map((title) => html.indexOf(`<h2>${title}</h2>`));
+    expect(order).toEqual([...order].sort((x, y) => x - y));
+    expect(order).not.toContain(-1);
+    expect(pages().get('techniques/ciseau.html')).not.toContain('Introduction');
+  });
+
   it('links every technique from the home page and the library', () => {
     for (const file of ['index.html', 'bibliotheque.html']) {
       const html = pages().get(file) ?? '';
