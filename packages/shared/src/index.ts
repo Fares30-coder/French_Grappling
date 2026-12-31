@@ -23,4 +23,5 @@ export * from './pose/upgrade-v1-v2';
 export * from './position-guide';
 export * from './slug';
 export * from './technique';
+export * from './technique-guide';
 export * from './technique-page';

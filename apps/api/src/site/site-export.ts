@@ -4,6 +4,7 @@ import {
   graphSchema,
   positionDetailSchema,
   techniqueDetailSchema,
+  techniqueGuideResponseSchema,
   techniqueListSchema,
   techniqueSlugParamsSchema,
 } from '@tatamap/shared';
@@ -11,6 +12,7 @@ import {
   findPositionsWithCounts,
   findPublicTags,
   findPublishedEdges,
+  findPublishedGuide,
   findPublishedTechniques,
 } from '../catalog/catalog-repository';
 import {
@@ -18,6 +20,7 @@ import {
   toPositionDetail,
   toPositionList,
   toTagList,
+  toTechniqueGuide,
   toTechniqueList,
 } from '../catalog/to-catalog';
 import type { PrismaClient } from '../generated/prisma/client';
@@ -50,6 +53,7 @@ export async function exportSite(
 
   await rm(outDir, { recursive: true, force: true });
   await mkdir(join(outDir, 'techniques'), { recursive: true });
+  await mkdir(join(outDir, 'guides'), { recursive: true });
   const write = (name: string, data: unknown) =>
     writeFile(join(outDir, name), `${JSON.stringify(data)}\n`);
 
@@ -59,6 +63,9 @@ export async function exportSite(
     const row = await findPublishedTechnique(prisma, slug);
     if (!row) throw new Error(`Technique ${slug} is no longer published`);
     await write(`techniques/${slug}.json`, toTechniqueDetail(row));
+    const guide = await findPublishedGuide(prisma, slug);
+    if (!guide) throw new Error(`Technique ${slug} is no longer published`);
+    await write(`guides/${slug}.json`, toTechniqueGuide(guide));
   }
   await mkdir(join(outDir, 'positions'), { recursive: true });
   for (const p of positions) {
@@ -101,12 +108,23 @@ export async function writePrerenderedSite(
       techniqueDetailSchema.parse(await json(`techniques/${t.slug}.json`)),
     ),
   );
+  const guides = new Map(
+    await Promise.all(
+      list.techniques.map(
+        async (t) =>
+          [
+            t.slug,
+            techniqueGuideResponseSchema.parse(await json(`guides/${t.slug}.json`)).guide,
+          ] as const,
+      ),
+    ),
+  );
   const positions = await Promise.all(
     graph.nodes.map(async (p) =>
       positionDetailSchema.parse(await json(`positions/${p.slug}.json`)),
     ),
   );
-  const pages = prerenderPages({ template, list, details, positions, graph, ...site });
+  const pages = prerenderPages({ template, list, details, guides, positions, graph, ...site });
   await mkdir(join(dist, 'techniques'), { recursive: true });
   await mkdir(join(dist, 'positions'), { recursive: true });
   for (const [file, html] of pages) await writeFile(join(dist, file), html);

@@ -1,5 +1,6 @@
 import {
   type Graph,
+  type GuideParagraph,
   graphSchema,
   matchesSearch,
   type PositionDetail,
@@ -8,8 +9,11 @@ import {
   positionDetailSchema,
   positionListSchema,
   type TagList,
+  type TechniqueGuideResponse,
   type TechniqueList,
   tagListSchema,
+  techniqueGuideResponseSchema,
+  techniqueGuideSchema,
   techniqueListSchema,
   upgradePose,
 } from '@tatamap/shared';
@@ -68,6 +72,26 @@ export function toPositionDetail(row: PositionRow): PositionDetail {
     ...toPositionSummary(row),
     description: row.description,
     guide: row.guide,
+  });
+}
+
+/** A link to a technique that is not published becomes plain text: no dead link on the site. */
+export function toTechniqueGuide(row: {
+  guide: unknown;
+  published: ReadonlySet<string>;
+}): TechniqueGuideResponse {
+  const guide = row.guide === null ? null : techniqueGuideSchema.parse(row.guide);
+  const paragraph = (pieces: GuideParagraph): GuideParagraph =>
+    pieces.map((p) =>
+      typeof p !== 'string' && 'technique' in p && !row.published.has(p.technique) ? p.text : p,
+    );
+  return techniqueGuideResponseSchema.parse({
+    guide: guide && {
+      intro: guide.intro.map(paragraph),
+      ...(guide.reactionsIntro ? { reactionsIntro: paragraph(guide.reactionsIntro) } : {}),
+      reactions: guide.reactions.map((r) => ({ lead: r.lead, text: paragraph(r.text) })),
+      safety: guide.safety.map(paragraph),
+    },
   });
 }
 

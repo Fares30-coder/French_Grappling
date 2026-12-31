@@ -101,6 +101,16 @@ beforeAll(async () => {
   });
   await prisma.step.createMany({ data: toStepCreateData(published.id, stepsOf(3)) });
   await prisma.step.createMany({ data: toStepCreateData(draft.id, stepsOf(1)) });
+  await prisma.technique.update({
+    where: { id: published.id },
+    data: {
+      guide: {
+        intro: [['Voir ', { technique: draft.slug, text: 'l’étranglement' }, '.']],
+        reactions: [{ lead: 'Il recule.', text: ['Avance.'] }],
+        safety: [[{ href: 'https://example.org/regles', text: 'Règles' }]],
+      },
+    },
+  });
   await prisma.chain.createMany({
     data: [
       { fromId: published.id, toId: draft.id, type: 'alternative' },
@@ -139,6 +149,7 @@ describe('export / import', () => {
       [`${prefix}-a`, `${prefix}-b`],
     );
     expect(files['positions.json']).toContain('"summary": "Résumé"');
+    expect(sweep).toContain('"href": "https://example.org/regles"');
     const parsed = JSON.parse(sweep) as { chains: { type: string }[]; tags: string[] };
     expect(parsed.chains.map((c) => c.type)).toEqual(['followup', 'alternative']);
     expect(parsed.tags).toEqual([`${prefix}-a`, `${prefix}-b`]);
@@ -203,6 +214,21 @@ describe('export / import', () => {
     expect(await counts()).toEqual(before);
     const row = await prisma.technique.findUniqueOrThrow({ where: { slug: `${prefix}-choke` } });
     expect(row.name).toBe('Étranglement de test');
+  });
+
+  it('refuses a guide link to an unknown technique', async () => {
+    const dir = await tmp();
+    await exportContent(prisma, dir, mine);
+    const path = join(dir, 'techniques', `${prefix}-sweep.json`);
+    const sweep = await readFile(path, 'utf8');
+    await writeFile(
+      path,
+      sweep.replace(`"technique": "${prefix}-choke"`, '"technique": "inconnue"'),
+    );
+    const error = (await importContent(prisma, dir).catch((e: unknown) => e)) as ContentError;
+    expect(error.problems).toEqual([
+      `techniques/${prefix}-sweep.json: unknown guide link "inconnue"`,
+    ]);
   });
 
   it('reports unknown references and a mismatching file name, all at once', async () => {

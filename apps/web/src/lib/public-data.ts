@@ -2,6 +2,7 @@
 export type PublicResource =
   | { kind: 'techniques' }
   | { kind: 'technique'; slug: string }
+  | { kind: 'guide'; slug: string }
   | { kind: 'positions' }
   | { kind: 'position'; slug: string }
   | { kind: 'graph' }
@@ -12,8 +13,6 @@ const isStatic = (): boolean => import.meta.env.VITE_DATA_SOURCE === 'static';
 
 export function publicUrl(resource: PublicResource): string {
   const path =
-    resource.kind === 'technique' || resource.kind === 'position'
-      ? `${resource.kind}s/${encodeURIComponent(resource.slug)}`
-      : resource.kind;
+    'slug' in resource ? `${resource.kind}s/${encodeURIComponent(resource.slug)}` : resource.kind;
   return isStatic() ? `/data/v1/${path}.json` : `/api/${path}`;
 }

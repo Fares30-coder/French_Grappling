@@ -4,7 +4,7 @@ import { ApiRequestError } from '../../lib/api';
 import { buttonClass } from '../../ui/button';
 import { PageHeader } from '../../ui/text';
 import { TechniqueView } from './TechniqueView';
-import { useTechnique } from './use-technique';
+import { useTechnique, useTechniqueGuide } from './use-technique';
 
 /** `?etape=3` (1-based, as shown on screen) -> 2; anything else -> 0. */
 export function stepFromParam(value: string | null): number {
@@ -16,6 +16,7 @@ export function TechniquePage() {
   const { slug = '' } = useParams();
   const [params, setParams] = useSearchParams();
   const { data, error, isPending, refetch } = useTechnique(slug);
+  const guide = useTechniqueGuide(slug).data?.guide ?? null;
 
   if (isPending) {
     return (
@@ -59,6 +60,7 @@ export function TechniquePage() {
       <meta name="description" content={techniquePageDescription(data)} />
       <TechniqueView
         technique={data}
+        guide={guide}
         initialStep={stepFromParam(params.get('etape'))}
         onStepPicked={(i) =>
           setParams(

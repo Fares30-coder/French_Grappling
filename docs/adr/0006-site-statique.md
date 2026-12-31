@@ -200,3 +200,13 @@ AdSense a refusé le site (« contenu à faible valeur informative ») : chaque 
 - Le `index.html` vide de Vite est gardé sous `_shell.html` : le Worker le sert pour les routes sans fichier (mentions légales, 404), et répond 404 à `/_shell` lui-même.
 - (2026-12-27) Le sitemap date chaque technique (`<lastmod>`) du dernier commit de son fichier dans `tatamap-content` (`content-dates.ts`) : le workflow `site` clone ce repo avec tout son historique. Clone superficiel ou absent : pas de date.
 - `robots.txt` déclare le sitemap ; `pnpm site:check` vérifie que les pages pré-rendues existent.
+
+## Addendum 2026-12-31 : textes longs des fiches techniques
+
+Introduction, « Si l'adversaire réagit », « Sécurité et règles » : `Technique.guide` (JSONB optionnel, `TechniqueGuide` de `@tatamap/shared`), écrit dans `content/techniques/<slug>.json` seulement, comme le guide de position. L'admin ne le montre pas et ne le modifie pas : un PUT le conserve, une duplication ne le copie pas (le texte est propre à la fiche, en particulier sa partie sécurité).
+
+- Ressource à part : `GET /api/guides/:slug`, en ligne `/data/v1/guides/<slug>.json`. `techniques.json`, `techniques/<slug>.json`, `positions.json` et `graph.json` ne changent pas : l'app mobile publiée les valide avec des schémas stricts.
+- Chaque technique publiée a son fichier, `{ "guide": null }` sans texte : la page ne provoque jamais de 404.
+- Texte brut échappé, ni HTML ni Markdown : chaque paragraphe est une suite de chaînes, de liens internes (`{ technique, text }`) et de sources https (`{ href, text }`). L'import refuse un lien vers un slug inconnu ; à l'export, un lien vers une technique non publiée devient du texte.
+- Le pré-rendu et l'app affichent les mêmes titres et le même ordre ; `pnpm site:check` valide les fichiers et leurs liens.
+- Ordre de publication : le code d'abord (l'ancien code refuse un fichier de contenu avec `guide`), puis le contenu et le workflow `site`.
