@@ -164,6 +164,12 @@ describe('prerenderPages', () => {
     expect(pages().get('techniques/ciseau.html')).not.toContain('Introduction');
   });
 
+  it('links the App Store from the home page', () => {
+    expect(pages().get('index.html')).toContain(
+      '<a href="https://apps.apple.com/app/id6849978541">Télécharger sur l&#39;App Store</a>',
+    );
+  });
+
   it('links every technique from the home page and the library', () => {
     for (const file of ['index.html', 'bibliotheque.html']) {
       const html = pages().get(file) ?? '';

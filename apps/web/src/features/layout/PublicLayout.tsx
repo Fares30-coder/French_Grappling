@@ -1,3 +1,4 @@
+import { APP_STORE_LABEL, APP_STORE_URL } from '@tatamap/shared';
 import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { useOnline } from '../../lib/use-online';
 import { LogoMark } from '../../ui/Logo';
@@ -111,6 +112,9 @@ export function PublicLayout() {
         <Link to="/conditions" className={`rounded text-ink-muted ${focusRing}`}>
           Conditions d'utilisation
         </Link>
+        <a href={APP_STORE_URL} className={`rounded text-ink-muted ${focusRing}`}>
+          {APP_STORE_LABEL}
+        </a>
         <span className="md:ml-auto">
           © {new Date().getFullYear()} Tatamap, créé par Fares Haouari
         </span>
