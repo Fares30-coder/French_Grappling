@@ -3,6 +3,8 @@ import {
   ABOUT_LEAD,
   ABOUT_SECTIONS,
   ABOUT_TITLE,
+  APP_STORE_LABEL,
+  APP_STORE_URL,
   CATEGORY_LABELS_FR,
   CHAIN_TYPE_LABELS_FR,
   GI_MODE_LABELS_FR,
@@ -156,7 +158,8 @@ function homePage(list: TechniqueList): Page {
     // The blue first screen, at the size of the app's (index.css): no dark-to-blue flash.
     '<div class="prerender-hero"><h1>Le jiu-jitsu brésilien en 3D, expliqué en français</h1>',
     `<p>${list.techniques.length} techniques décomposées étape par étape, à regarder sous tous les angles, et la carte des positions qui les relie.</p>`,
-    '<p><a href="/bibliotheque">Ouvrir la bibliothèque</a> <a href="/carte">Voir la carte des positions</a></p></div>',
+    '<p><a href="/bibliotheque">Ouvrir la bibliothèque</a> <a href="/carte">Voir la carte des positions</a></p>',
+    `<p><a href="${APP_STORE_URL}">${e(APP_STORE_LABEL)}</a></p></div>`,
     '<h2>Par où commencer</h2>',
     byStartPosition(list),
     "<h2>Tu donnes des cours ?</h2><p>Projette une technique sur l'écran du dojo, mets-la en pause sur chaque étape, puis envoie le lien à tes élèves pour qu'ils la revoient chez eux.</p>",

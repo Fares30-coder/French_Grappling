@@ -11,6 +11,7 @@ export * from './content';
 export * from './defaults';
 export * from './enums';
 export * from './legal';
+export * from './mobile-app';
 export * from './pose/edit';
 export * from './pose/handedness';
 export * from './pose/interpolate';

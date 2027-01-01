@@ -1,3 +1,4 @@
+import { APP_STORE_URL } from '@tatamap/shared';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { twoLines } from '../../lib/typography';
@@ -95,12 +96,21 @@ export function Hero({
             <h1 className="m-0 font-display text-[30px] leading-none md:text-[40px]">
               Le jiu-jitsu brésilien en&nbsp;3D, expliqué en&nbsp;français
             </h1>
-            <Link
-              to="/bibliotheque"
-              className={`pointer-events-auto inline-flex min-h-12 items-center self-start rounded-full bg-field-ink px-6 font-bold text-field no-underline ${focusRing}`}
-            >
-              {count ? `Voir les ${count} techniques` : 'Voir les techniques'}
-            </Link>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                to="/bibliotheque"
+                className={`pointer-events-auto inline-flex min-h-12 items-center rounded-full bg-field-ink px-4 md:px-6 font-bold text-field no-underline ${focusRing}`}
+              >
+                {count ? `Voir les ${count} techniques` : 'Voir les techniques'}
+              </Link>
+              <a
+                href={APP_STORE_URL}
+                className={`pointer-events-auto relative inline-flex min-h-12 items-center rounded-full border-2 border-field-ink px-4 md:px-6 font-bold text-field-ink no-underline ${focusRing}`}
+              >
+                {/* Phones: short label, so both buttons stay on one row above the position bar. */}
+                <span className="whitespace-pre max-md:sr-only">Télécharger sur l'</span>App Store
+              </a>
+            </div>
           </div>
           {data && step && (
             <p className="m-0 hidden max-w-[24em] flex-col text-right text-[15px] leading-snug md:flex">
